@@ -127,7 +127,7 @@ The check does not see raw SQL (`$executeRaw`).
 |---|---|---|
 | `users`: `email`, `google_sub`, `name`, `picture_url`, `role`, `banned_at` | `auth` | The sign-in columns. A ban goes through `auth`. |
 | `users`: `handle`, `show_adult`, `adult_confirmed_at`, `reply_choices_*`, `active_proxy_id`, `free_model_id` | `me` | The profile columns. `me` also deletes the account. |
-| `users`: `energy`, `energy_refilled_at`, `daily_energy` | `energy` | The spend transactions change the balance. |
+| `users`: `energy`, `energy_refilled_at`, `daily_energy`, `plan_energy`, `pack_energy` | `energy` | The spend transactions change the three balances. |
 | `sessions`, `terms_acceptances` | `auth` | |
 | `characters` (all columns but the two counts below), `character_openings`, `character_tags`, `character_likes`, `tags` | `characters` | |
 | `characters.chat_count` | `chats` | A count of the chats. It changes in the transaction that saves a chat. |

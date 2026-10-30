@@ -39,6 +39,10 @@ model User {
   energyRefilledAt   DateTime? @map("energy_refilled_at")
   /// The own daily amount of the user in hundredths, set by an admin. Null means the daily energy of the settings.
   dailyEnergy        Int?      @map("daily_energy")
+  /// The plan energy in hundredths. Each plan renewal sets it. The daily refill does not change it.
+  planEnergy         Int       @default(0) @map("plan_energy")
+  /// The pack energy in hundredths. It never expires. A refund of a pack can make it go below 0.
+  packEnergy         Int       @default(0) @map("pack_energy")
   /// The free model that the user picked. Null means the default free model.
   freeModelId        String?   @map("free_model_id") @db.Uuid
   createdAt          DateTime  @default(now()) @map("created_at")
@@ -448,6 +452,13 @@ model SceneImage {
   @@map("scene_images")
 }
 
+/// The balance of the user that an energy entry changes.
+enum EnergyBucket {
+  daily
+  plan
+  pack
+}
+
 enum EnergyReason {
   reply
   choices
@@ -467,6 +478,7 @@ model EnergyEntry {
   /// The change in hundredths of energy.
   amount      Int
   reason      EnergyReason
+  bucket      EnergyBucket @default(daily)
   chatId      String?      @map("chat_id") @db.Uuid
   /// The free model of a text call. Null for an own model and for a refill.
   freeModelId String?      @map("free_model_id") @db.Uuid

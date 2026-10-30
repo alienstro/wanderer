@@ -52,6 +52,37 @@ describe("schema for energy and free models", () => {
     ).rejects.toThrow();
   });
 
+  describe("the three balances", () => {
+    const newUser = () =>
+      prisma.user.create({ data: { email: "balances@example.com", googleSub: "balances", name: "Balances" } });
+
+    beforeEach(async () => {
+      await prisma.user.deleteMany({ where: { email: "balances@example.com" } });
+    });
+
+    it("rejects a plan balance below 0", async () => {
+      const user = await newUser();
+
+      await expect(prisma.user.update({ where: { id: user.id }, data: { planEnergy: -1 } })).rejects.toThrow();
+    });
+
+    it("accepts a pack balance below 0", async () => {
+      const user = await newUser();
+
+      const updated = await prisma.user.update({ where: { id: user.id }, data: { packEnergy: -500 } });
+
+      expect(updated.packEnergy).toBe(-500);
+    });
+
+    it("gives a new entry the daily bucket", async () => {
+      const user = await newUser();
+
+      const entry = await prisma.energyEntry.create({ data: { userId: user.id, amount: -10, reason: "reply" } });
+
+      expect(entry.bucket).toBe("daily");
+    });
+  });
+
   it("refuses a manual price below 0", async () => {
     await expect(
       prisma.freeModel.create({ data: { openrouterId: "a/one:free", displayName: "One", manualEnergyPrice: -1 } }),
