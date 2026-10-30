@@ -99,7 +99,7 @@ export class ReplyService {
         ...promptUser(chat, user),
         history: promptHistory,
       });
-      const result = await this.generate(target, prompt, res, sse);
+      const result = await this.generate(this.charge.targetFor(target, free, spend), prompt, res, sse);
       // An empty result keeps the old reply. Only a reply with text replaces it.
       const reply = result.text.trim()
         ? replaced
@@ -112,7 +112,7 @@ export class ReplyService {
       if (!replied && !result.clientGone) {
         await this.charge.refund(spend);
       }
-      const error = result.error && (await this.charge.callError(result.error, user, free));
+      const error = result.error && (await this.charge.callError(result.error, user, free, spend));
       // A Stop of the user is not a failure, so it gives no error and no event.
       if (error) {
         await sendAppEvent(this.emitter, "ai_reply_failed", { userId: user.id, characterId: chat.characterId, reason: error });

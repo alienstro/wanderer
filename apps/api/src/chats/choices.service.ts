@@ -4,6 +4,7 @@ import type { ChoicesResponse } from "@wanderer/shared";
 import { AI_CLIENT_FACTORY, type AiClientFactory } from "../ai/ai-client.js";
 import { aiErrorLogFields, toAiError } from "../ai/ai-errors.js";
 import { AiChargeService } from "../energy/ai-charge.service.js";
+import type { EnergySpend } from "../energy/energy.service.js";
 import { sendAppEvent } from "../events/app-events.js";
 import type { User } from "../generated/prisma/client.js";
 import { type LoadedTarget, ProxiesService } from "../proxies/proxies.service.js";
@@ -39,16 +40,22 @@ export class ChoicesService {
     }
     const spend = await this.charge.chargeText(user, loaded.free, "choices", context.chat.id);
     try {
-      return await this.ask(user, context, loaded);
+      return await this.ask(user, context, loaded, spend);
     } catch (error) {
       await this.charge.refund(spend);
       throw error;
     }
   }
 
-  private async ask(user: User, context: ReplyContext, loaded: LoadedTarget): Promise<ChoicesResponse> {
+  private async ask(
+    user: User,
+    context: ReplyContext,
+    loaded: LoadedTarget,
+    spend: EnergySpend | null,
+  ): Promise<ChoicesResponse> {
     const { chat, character, history } = context;
-    const { target, customPrompt, contextTokens, free } = loaded;
+    const { customPrompt, contextTokens, free } = loaded;
+    const target = this.charge.targetFor(loaded.target, free, spend);
     const messages = buildChoicesPrompt(
       {
         character,
@@ -71,7 +78,7 @@ export class ChoicesService {
         text = completion.choices[0]?.message.content ?? "";
       } catch (error) {
         this.logger.warn({ msg: "Proxy choices failed", ...aiErrorLogFields(error) });
-        const code = await this.charge.callError(toAiError(error), user, free);
+        const code = await this.charge.callError(toAiError(error), user, free, spend);
         await sendAppEvent(this.emitter, "choices_failed", { userId: user.id, characterId: chat.characterId, reason: code });
         throw new HttpException({ error: code }, 502);
       }
