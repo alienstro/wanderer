@@ -1,3 +1,4 @@
+import type { EnergyView } from "@wanderer/shared";
 import { ApiError } from "@/lib/api";
 
 /** The title of the toast when an action costs more than the balance. */
@@ -17,6 +18,27 @@ interface EnergyLowBody {
   balance: number;
   price: number;
   nextRefillAt: string;
+}
+
+/** One paid balance of the energy card, such as Plan 300. */
+export interface PaidEnergyLine {
+  label: "Plan" | "Pack";
+  value: number;
+}
+
+/** The plan and pack balances that are not 0. A pack below 0 shows, so the user sees the debt of a refund. */
+export function paidEnergyLines(energy: Pick<EnergyView, "planEnergy" | "packEnergy">): PaidEnergyLine[] {
+  const lines: PaidEnergyLine[] = [
+    { label: "Plan", value: energy.planEnergy },
+    { label: "Pack", value: energy.packEnergy },
+  ];
+  return lines.filter((line) => line.value !== 0);
+}
+
+/** All the energy that the user can spend. A pack below 0 counts as 0. Rounded to 2 decimal places. */
+export function totalEnergy(energy: Pick<EnergyView, "balance" | "planEnergy" | "packEnergy">): number {
+  const total = energy.balance + energy.planEnergy + Math.max(energy.packEnergy, 0);
+  return Math.round(total * 100) / 100;
 }
 
 /** The refill time as the clock time of the user, such as "8:00 AM". The refill is always less than 24 hours away. */

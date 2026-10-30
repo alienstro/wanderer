@@ -44,12 +44,26 @@ function FormMessage({ message }: { message: Message }) {
   );
 }
 
+/** The balance that an admin change goes to. Only a plan renewal sets the plan balance. */
+type AdjustBucket = "daily" | "pack";
+
+const ADJUST_BUCKETS: Array<{ value: AdjustBucket; label: string }> = [
+  { value: "daily", label: "Daily" },
+  { value: "pack", label: "Pack" },
+];
+
+const BUCKET_HINT: Record<AdjustBucket, string> = {
+  daily: "A change lasts until the next refill at 00:00 UTC.",
+  pack: "Pack energy stays after the refill and never expires.",
+};
+
 /** The changes of one user: the balance now, the own daily amount, and the last changes of the balance. */
 function UserEnergyPanel({ user, onChanged }: { user: AdminUserEnergy; onChanged: () => void }) {
   const queryClient = useQueryClient();
   const historyKey = [QUERY_KEY, "history", user.id];
   const history = useQuery({ queryKey: historyKey, queryFn: () => apiFetch<AdminEnergyEntry[]>(`/admin/energy/users/${user.id}/history`) });
   const [amount, setAmount] = useState("");
+  const [bucket, setBucket] = useState<AdjustBucket>("daily");
   const [daily, setDaily] = useState(user.ownDailyEnergy === null ? "" : String(user.ownDailyEnergy));
   const [balanceMessage, setBalanceMessage] = useState<Message>(null);
   const [dailyMessage, setDailyMessage] = useState<Message>(null);
@@ -76,7 +90,9 @@ function UserEnergyPanel({ user, onChanged }: { user: AdminUserEnergy; onChanged
       setBalanceMessage({ error: true, text: "Type an amount of 0 or more." });
       return;
     }
-    void save("adjust", "POST", { mode, amount: sign * value }, setBalanceMessage, (updated) => `The balance is now ${updated.balance}.`);
+    void save("adjust", "POST", { mode, amount: sign * value, bucket }, setBalanceMessage, (updated) =>
+      bucket === "pack" ? `The pack balance is now ${updated.packEnergy}.` : `The balance is now ${updated.balance}.`,
+    );
   }
 
   function saveDaily(event: FormEvent) {
@@ -95,7 +111,22 @@ function UserEnergyPanel({ user, onChanged }: { user: AdminUserEnergy; onChanged
     <section aria-label={`Energy of ${user.name}`} className="grid gap-6 p-5 lg:grid-cols-3">
       <form className="flex flex-col gap-3" noValidate onSubmit={(event) => event.preventDefault()}>
         <h3 className="m-0 text-[17px] font-bold">Change the balance</h3>
-        <Field name="amount" label="Amount (energy)" hint="A change lasts until the next refill at 00:00 UTC.">
+        <fieldset className="m-0 flex gap-4 border-0 p-0 text-[15px]">
+          <legend className="sr-only">Balance</legend>
+          {ADJUST_BUCKETS.map((option) => (
+            <label key={option.value} className="flex min-h-11 items-center gap-1.5">
+              <input
+                type="radio"
+                name={`bucket-${user.id}`}
+                value={option.value}
+                checked={bucket === option.value}
+                onChange={() => setBucket(option.value)}
+              />
+              {option.label}
+            </label>
+          ))}
+        </fieldset>
+        <Field name="amount" label="Amount (energy)" hint={BUCKET_HINT[bucket]}>
           {({ inputId, describedBy }) => (
             <input
               id={inputId}

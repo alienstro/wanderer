@@ -11,6 +11,8 @@ function energy(nextRefillAt: string): EnergyView {
   return {
     balance: 12,
     dailyEnergy: 50,
+    planEnergy: 0,
+    packEnergy: 0,
     nextRefillAt,
     model: "free",
     freeModelName: "Gemma",

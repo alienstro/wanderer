@@ -142,6 +142,8 @@ describe("MemoryButton", () => {
     const energy: EnergyView = {
       balance: 0.5,
       dailyEnergy: 50,
+      planEnergy: 0,
+      packEnergy: 0,
       nextRefillAt: REFILL,
       model: "free",
       freeModelName: "Gemma",

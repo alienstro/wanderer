@@ -1,7 +1,7 @@
 import type { EnergyView } from "@wanderer/shared";
 import Link from "next/link";
 import { BoltIcon } from "@/components/ui/icons";
-import { refillTimeText } from "./energy-text";
+import { paidEnergyLines, refillTimeText, totalEnergy } from "./energy-text";
 
 /** A user with an own model spends energy only on scene images. */
 function energyLabel(energy: EnergyView): string {
@@ -16,7 +16,14 @@ function fillPercent(energy: EnergyView): number {
   return Math.min(Math.max((energy.balance / energy.dailyEnergy) * 100, 0), 100);
 }
 
-/** The energy lines of the "You" page: the label and "12 / 50", a bar, and the refill time. */
+/** The paid balances as text, such as " Plan 3. Pack 5.". Empty when both are 0. */
+function paidText(energy: EnergyView): string {
+  return paidEnergyLines(energy)
+    .map((line) => ` ${line.label} ${line.value}.`)
+    .join("");
+}
+
+/** The energy lines of the "You" page: the label and "12 / 50", a bar, the paid balances, and the refill time. */
 export function EnergyMeter({ energy }: { energy: EnergyView }) {
   const percent = fillPercent(energy);
   return (
@@ -38,12 +45,18 @@ export function EnergyMeter({ energy }: { energy: EnergyView }) {
           style={{ width: `${Math.round(percent)}%` }}
         />
       </span>
+      {paidEnergyLines(energy).map((line) => (
+        <span key={line.label} className="flex items-baseline justify-between gap-2 text-[15px]">
+          <span className="text-muted">{line.label}</span>
+          <span className="font-semibold">{line.value}</span>
+        </span>
+      ))}
       <span className="text-[15px] text-muted">Refills at {refillTimeText(energy.nextRefillAt)}</span>
     </span>
   );
 }
 
-/** The energy in the top bar: a bolt and the balance. A user with no model sees "Add a model" in its place. */
+/** The energy in the top bar: a bolt and all the energy that the user can spend. A user with no model sees "Add a model" in its place. */
 export function EnergyLink({ energy }: { energy: EnergyView }) {
   if (energy.model === null) {
     return (
@@ -52,7 +65,7 @@ export function EnergyLink({ energy }: { energy: EnergyView }) {
       </Link>
     );
   }
-  const text = `${energyLabel(energy)} ${energy.balance} / ${energy.dailyEnergy}. Refills at ${refillTimeText(energy.nextRefillAt)}.`;
+  const text = `${energyLabel(energy)} ${energy.balance} / ${energy.dailyEnergy}.${paidText(energy)} Refills at ${refillTimeText(energy.nextRefillAt)}.`;
   return (
     <Link
       href="/settings/models"
@@ -61,7 +74,7 @@ export function EnergyLink({ energy }: { energy: EnergyView }) {
       className="flex min-h-11 items-center gap-1.5 px-1.5 font-semibold text-text no-underline [&>svg]:text-accent"
     >
       <BoltIcon />
-      {energy.balance}
+      {totalEnergy(energy)}
     </Link>
   );
 }

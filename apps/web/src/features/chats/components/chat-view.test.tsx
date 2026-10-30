@@ -573,6 +573,8 @@ describe("chat page", () => {
     const energy: EnergyView = {
       balance: 12,
       dailyEnergy: 50,
+      planEnergy: 0,
+      packEnergy: 0,
       nextRefillAt: REFILL,
       model: "free",
       freeModelName: "Gemma",
