@@ -71,7 +71,7 @@ export class FreeModelsService {
 
   /** The balance, after a refill that is due, and the price of each action for this user. */
   async energyView(user: User): Promise<EnergyView> {
-    const [{ balance, dailyEnergy, nextRefillAt }, settings] = await Promise.all([
+    const [{ balance, dailyEnergy, planEnergy, packEnergy, nextRefillAt }, settings] = await Promise.all([
       this.energy.balance(user.id),
       this.energy.settings(),
     ]);
@@ -80,6 +80,8 @@ export class FreeModelsService {
     return {
       balance: toEnergy(balance),
       dailyEnergy: toEnergy(dailyEnergy),
+      planEnergy: toEnergy(planEnergy),
+      packEnergy: toEnergy(packEnergy),
       nextRefillAt: nextRefillAt.toISOString(),
       model: user.activeProxyId ? "own" : free ? "free" : null,
       freeModelName: free?.displayName ?? null,

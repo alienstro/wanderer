@@ -62,8 +62,12 @@ export function energyPrice(costUsd: number, markupPercent: number): number {
 
 /** GET /energy: the balance of the user and the price of each action, in energy. */
 export interface EnergyView {
+  /** The daily balance. */
   balance: number;
   dailyEnergy: number;
+  /** The plan and pack balances. The daily refill does not change them. */
+  planEnergy: number;
+  packEnergy: number;
   /** The next refill time, 00:00 UTC. */
   nextRefillAt: string;
   /** The text model of the user: an own model, a free model, or none. */

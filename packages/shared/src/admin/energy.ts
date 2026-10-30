@@ -134,10 +134,16 @@ export interface AdminEnergyView {
   sceneModels: AdminSceneModel[];
 }
 
-/** POST /admin/energy/users/:id/adjust: add an amount (below 0 takes energy away), or set an exact balance. */
+/** The balances that an admin can change. Only a plan renewal sets the plan balance. */
+const adjustBucketSchema = z.enum(["daily", "pack"]).default("daily");
+
+/**
+ * POST /admin/energy/users/:id/adjust: add an amount (below 0 takes energy away), or set an exact balance. The change
+ * goes to the daily balance, or to the pack balance with `bucket: "pack"`.
+ */
 export const userEnergyAdjustSchema = z.discriminatedUnion("mode", [
-  z.object({ mode: z.literal("add"), amount: signedEnergySchema }),
-  z.object({ mode: z.literal("set"), amount: energySchema }),
+  z.object({ mode: z.literal("add"), amount: signedEnergySchema, bucket: adjustBucketSchema }),
+  z.object({ mode: z.literal("set"), amount: energySchema, bucket: adjustBucketSchema }),
 ]);
 
 export type UserEnergyAdjustInput = z.input<typeof userEnergyAdjustSchema>;
@@ -167,6 +173,9 @@ export interface AdminUserEnergy {
   dailyEnergy: number;
   /** The own daily amount. Null means the daily energy of the settings. */
   ownDailyEnergy: number | null;
+  /** The plan and pack balances. The daily refill does not change them. */
+  planEnergy: number;
+  packEnergy: number;
 }
 
 /** GET /admin/energy/users: one page of users, the newest first. A page after the last one has no users. */
