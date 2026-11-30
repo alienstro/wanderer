@@ -15,6 +15,6 @@ import { SessionService } from "./session.service.js";
     AuthService,
     { provide: GOOGLE_OIDC, useFactory: (env: Env) => new OpenIdGoogleOidc(env), inject: [ENV] },
   ],
-  exports: [SessionService, SessionGuard, OptionalSessionGuard],
+  exports: [AuthService, SessionService, SessionGuard, OptionalSessionGuard],
 })
 export class AuthModule {}
