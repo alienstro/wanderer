@@ -1,5 +1,10 @@
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { characterInputSchema, TAGS } from "@wanderer/shared";
+import { characterInputSchema } from "@wanderer/shared";
+import sharp from "sharp";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { STARTER_CHARACTERS, StarterCharactersService } from "../../src/characters/starter-characters.service.js";
 import { PrismaService } from "../../src/prisma/prisma.service.js";
@@ -24,15 +29,23 @@ describe("StarterCharactersService", () => {
     await app.close();
   });
 
-  it("has 20 to 30 valid characters with unique titles that use each tag", () => {
-    expect(STARTER_CHARACTERS.length).toBeGreaterThanOrEqual(20);
-    expect(STARTER_CHARACTERS.length).toBeLessThanOrEqual(30);
-    expect(new Set(STARTER_CHARACTERS.map((sample) => sample.title)).size).toBe(STARTER_CHARACTERS.length);
+  it("has 24 valid fantasy characters, half men and half women, with unique titles and slugs", () => {
+    expect(STARTER_CHARACTERS).toHaveLength(24);
+    expect(new Set(STARTER_CHARACTERS.map((sample) => sample.title)).size).toBe(24);
+    expect(new Set(STARTER_CHARACTERS.map((sample) => sample.slug)).size).toBe(24);
+    expect(STARTER_CHARACTERS.filter((sample) => sample.gender === "female")).toHaveLength(12);
     for (const sample of STARTER_CHARACTERS) {
       expect(characterInputSchema.safeParse({ ...sample, publish: true }).success, sample.title).toBe(true);
+      expect(sample.tags, sample.title).toContain("fantasy");
     }
-    const used = new Set(STARTER_CHARACTERS.flatMap((sample) => sample.tags));
-    expect([...used].sort()).toEqual(TAGS.map((tag) => tag.slug).sort());
+  });
+
+  it("has one image prompt in the manifest for each character", async () => {
+    const manifest = JSON.parse(await readFile(new URL("../../starter-avatars/manifest.json", import.meta.url), "utf8")) as {
+      characters: { slug: string; prompt: string }[];
+    };
+    expect(manifest.characters.map((row) => row.slug).sort()).toEqual(STARTER_CHARACTERS.map((sample) => sample.slug).sort());
+    expect(manifest.characters.every((row) => row.prompt.length > 100)).toBe(true);
   });
 
   it("writes nothing in a dry run", async () => {
@@ -63,5 +76,27 @@ describe("StarterCharactersService", () => {
     await prisma.character.updateMany({ where: { title }, data: { bio: "Edited." } });
     await service.seed({ dryRun: false });
     expect((await prisma.character.findFirstOrThrow({ where: { title } })).bio).toBe("Edited.");
+  });
+
+  it("adds a missing avatar on a re-run and does not add it twice", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "starter-avatars-"));
+    const first = STARTER_CHARACTERS[0]!;
+    const image = await sharp({ create: { width: 60, height: 80, channels: 3, background: "#456" } }).webp().toBuffer();
+    await writeFile(join(dir, `${first.slug}.webp`), image);
+    const avatarDir = pathToFileURL(`${dir}/`);
+
+    await service.seed({ dryRun: false });
+    expect((await prisma.character.findFirstOrThrow({ where: { title: first.title } })).avatarFileId).toBeNull();
+
+    const added = await service.seed({ dryRun: false, avatarDir });
+    expect(added.created).toHaveLength(0);
+    expect(added.avatarsAdded).toEqual([first.title]);
+    const withAvatar = await prisma.character.findFirstOrThrow({ where: { title: first.title } });
+    expect(withAvatar.avatarFileId).not.toBeNull();
+    expect(await prisma.file.count()).toBe(1);
+
+    const again = await service.seed({ dryRun: false, avatarDir });
+    expect(again.avatarsAdded).toHaveLength(0);
+    expect(await prisma.file.count()).toBe(1);
   });
 });

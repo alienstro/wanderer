@@ -1,0 +1,103 @@
+{
+  "model": "openai/gpt-image-2.6-sunburst",
+  "aspectRatio": "3:4",
+  "style": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character.",
+  "characters": [
+    {
+      "slug": "maren-ashvale",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult woman in her early 30s, a sky-sailor, windswept black braids, tan skin, goggles pushed up on her forehead, a weathered blue leather coat with brass buttons."
+    },
+    {
+      "slug": "ilsabet-thorn",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an elderly woman in her 70s, a hedge witch, white hair in a loose bun, round glasses, deep smile lines, a patched brown shawl, a small black crow on her shoulder."
+    },
+    {
+      "slug": "rhosyn-vale",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult woman in her late 30s, a border captain, short dark red hair, a scar on her chin, a gray steel gorget and a fur-trimmed blue cloak."
+    },
+    {
+      "slug": "veyra-nightloom",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult woman in her 40s, an archivist, pale skin, long straight black hair, narrow silver spectacles, a deep purple high-collared robe with tiny star embroidery."
+    },
+    {
+      "slug": "kesh-dunmarrow",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult woman in her 30s, a marsh seer, dark brown skin, many thin braids with small bone beads, a gray hooded cloak, a faint pale-blue lantern glow on her face."
+    },
+    {
+      "slug": "tamsin-holloway",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult woman in her late 20s, a baker, round friendly face, freckles, curly strawberry-blond hair tied in a kerchief, a flour-dusted apron over a cream blouse, a faint golden glow."
+    },
+    {
+      "slug": "oriel-fenwick",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult woman in her mid 30s, a court spy, sleek dark hair in an elegant updo, a half-smile, a high-necked burgundy velvet gown, a small jeweled pin."
+    },
+    {
+      "slug": "sunniva-brightmoor",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult woman in her mid 20s, a dragon rider, red-gold hair in a messy ponytail, freckles, a leather flying cap with goggles, a fleece-collared jacket, a tiny orange dragon head peeking over her shoulder."
+    },
+    {
+      "slug": "anwen-corrick",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult woman in her 50s, a retired knight, gray-streaked brown hair cropped short, a scar across one cheek, a worn gray tunic with a simple steel pauldron."
+    },
+    {
+      "slug": "edda-marlowe",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult woman in her late 40s, an academy professor, light brown skin, graying curls pinned up, half-moon glasses, a dark green scholar's robe with a chalk-dusted sleeve."
+    },
+    {
+      "slug": "nadiya-qarsh",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult woman in her mid 30s, a desert caravan guide, warm bronze skin, dark eyes with kohl, a sand-colored head wrap, a layered ochre scarf."
+    },
+    {
+      "slug": "brenna-coldwater",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult woman in her early 30s, a frost alchemist, pale skin with rosy cheeks, long silver-blond hair with frost, a fur-lined teal coat, small glass vials on a collar chain."
+    },
+    {
+      "slug": "dorrin-ashgrip",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult man in his 50s, a mountain smith, broad shoulders, a thick gray-streaked red beard in two braids, soot on his cheek, a leather apron over a rough tunic."
+    },
+    {
+      "slug": "aldric-voss",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult man in his 40s, an exiled court mage, tired gray eyes, short salt-and-pepper beard, a frayed dark blue robe with silver trim, a thin silver circlet tarnished."
+    },
+    {
+      "slug": "garrick-thorne",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult man in his late 40s, a mercenary captain, weathered tan face, short gray stubble, a shaved head, a dented steel shoulder plate and a red scarf."
+    },
+    {
+      "slug": "finnian-pell",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult man in his late 20s, a wandering bard, wavy chestnut hair, a roguish smile, a feathered green cap, a patched velvet jacket, the neck of a lute behind his shoulder."
+    },
+    {
+      "slug": "anselm-hale",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult man in his 60s, a monastery herbalist, a bald head with a white fringe, a kind face with a short white beard, a simple brown habit, a sprig of herbs in his hand."
+    },
+    {
+      "slug": "lucan-dray",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult man in his mid 40s, a crypt warden, gaunt, dark brown skin, a close-cropped beard, a long black coat with a high collar, holding a glowing lantern that lights his face from below-left."
+    },
+    {
+      "slug": "sevrin-quillfeather",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult man in his early 30s, a rooftop thief, olive skin, a thin mustache, tousled black hair, a dark hooded jacket, a wry smirk, a few raindrops on his shoulders."
+    },
+    {
+      "slug": "odric-vane",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult man in his 50s, a spell-duel instructor, silver hair swept back, a trimmed gray goatee, sharp pale eyes, a tailored gray coat with a high collar."
+    },
+    {
+      "slug": "ruadh-merrin",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult man in his mid 30s, a wolf tracker, messy copper hair and beard, green eyes, a wolf-fur mantle over a dark green jacket, braided leather cord."
+    },
+    {
+      "slug": "emeric-solace",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult man in his mid 30s, a tower astronomer, thin build, dark curly hair, round brass spectacles, a navy robe patterned with small gold stars, ink-stained fingers."
+    },
+    {
+      "slug": "hobb-underbough",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult man in his 50s, a jolly innkeeper, a round ruddy face, a big brown mustache, a white apron over a rolled-sleeve linen shirt, a warm grin."
+    },
+    {
+      "slug": "idris-kovach",
+      "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult man in his early 40s, a desert road warden, dark skin, a trimmed black beard, a white head cloth, a long sand-colored coat with a bronze clasp, a spear tip behind his shoulder."
+    }
+  ]
+}

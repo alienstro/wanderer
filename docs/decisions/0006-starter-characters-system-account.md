@@ -5,7 +5,7 @@
 
 ## Context
 
-Discover had few characters. We want about 24 original starter characters in production. The app has
+Discover had few characters. We want 24 original fantasy starter characters in production, 12 women and 12 men. The app has
 no admin import, and a migration cannot make the account rows that the sign-in code owns.
 
 ## Decision
@@ -14,8 +14,14 @@ no admin import, and a migration cannot make the account rows that the sign-in c
   The text of the characters is in `apps/api/src/characters/starter-characters-*.ts`.
 - The creator is a system account with the handle `wanderer`. `AuthService.ensureSystemUser()` makes it.
   Its Google sub starts with `system:`, and its email ends with `.invalid`, so nobody can sign in as it.
-- The key is the creator and the title. A second run adds nothing and keeps each edit of an admin.
-- The characters have no avatar, and the chat count starts at 0.
+- The key is the creator and the title. A second run adds no character and keeps each edit of an admin.
+  The one exception is an avatar that is missing.
+- Each character has the tag `fantasy`, and some have one more tag. Each one is an adult.
+- Each character has a painted avatar in `apps/api/starter-avatars/<slug>.webp`. The command stores it with
+  `FilesService.saveAvatar()`, the same path as an upload. When a character has no avatar, a re-run adds it.
+  A missing image file is skipped, and the character is still added. `manifest.json` in that folder holds
+  the prompt of each image, so the set can be made again in one art style.
+- The chat count starts at 0.
 - Each character follows ADR 0005: safe for work, and original, with no franchise and no real person.
 
 ## Other options
