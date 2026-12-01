@@ -163,7 +163,21 @@ Do the steps in this order. Each step needs the step before it.
 8. On your computer, in the repository, run `pnpm smoke`. Expected: five lines with `200`, and exit
    code 0.
 9. Do the checks in "Check after the deploy".
-10. Make the first characters in the Create page. Use only images that you have the right to use.
+10. Add the starter characters (see "Add the starter characters"). Make more characters in the Create page.
+    Use only images that you have the right to use.
+
+## Add the starter characters
+
+The command adds 24 original fantasy characters, with an avatar for each one. The system account `wanderer` is the creator (ADR 0006).
+Run it in the API container. Take a database backup first.
+
+1. Run `node dist/scripts/seed-starter-characters.js --dry-run`.
+   Expected: "The command would add 24 characters and skipped 0 that exist. 24 avatars would be added."
+2. Run `node dist/scripts/seed-starter-characters.js`.
+   Expected: "The command added 24 characters and skipped 0 that exist. 24 avatars were added."
+3. Open Discover. Expected: the 24 characters show, each with its avatar.
+
+A second run adds no character. It adds only an avatar that is missing. To remove the characters, delete the user with the handle `wanderer`.
 
 ## Check after the deploy
 

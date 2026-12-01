@@ -6,11 +6,12 @@ import { CharacterLikesService } from "./character-likes.service.js";
 import { CharacterListService } from "./character-list.service.js";
 import { CharactersController, MyCharactersController } from "./characters.controller.js";
 import { CharactersService } from "./characters.service.js";
+import { StarterCharactersService } from "./starter-characters.service.js";
 
 @Module({
   imports: [AuthModule, FilesModule],
   controllers: [CharactersController, MyCharactersController, TagsController],
-  providers: [CharactersService, CharacterListService, CharacterLikesService],
-  exports: [CharactersService],
+  providers: [CharactersService, CharacterListService, CharacterLikesService, StarterCharactersService],
+  exports: [CharactersService, StarterCharactersService],
 })
 export class CharactersModule {}
