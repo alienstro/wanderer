@@ -85,7 +85,8 @@ describe("StarterCharactersService", () => {
     await writeFile(join(dir, `${first.slug}.webp`), image);
     const avatarDir = pathToFileURL(`${dir}/`);
 
-    await service.seed({ dryRun: false });
+    const emptyDir = pathToFileURL(`${await mkdtemp(join(tmpdir(), "no-avatars-"))}/`);
+    await service.seed({ dryRun: false, avatarDir: emptyDir });
     expect((await prisma.character.findFirstOrThrow({ where: { title: first.title } })).avatarFileId).toBeNull();
 
     const added = await service.seed({ dryRun: false, avatarDir });
