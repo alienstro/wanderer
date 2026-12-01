@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: Inter; font-weight: 400; src: url(assets/fonts/inter-latin-400-normal.woff2) format("woff2"); }
+      @font-face { font-family: Inter; font-weight: 500; src: url(assets/fonts/inter-latin-500-normal.woff2) format("woff2"); }
+      @font-face { font-family: Inter; font-weight: 600; src: url(assets/fonts/inter-latin-600-normal.woff2) format("woff2"); }
+
+      :root { --bg: #050507; --text: #f4f4f5; --muted: #a1a1aa; --accent: #6ea4ff; --gold: #f0c27a; }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+
+      /* The screenshots are 1920x940. The caption strip is the 140 px below them. */
+      .shot { position: absolute; left: 0; top: 0; width: 1920px; height: 940px; opacity: 0; }
+      #strip { position: absolute; left: 0; top: 940px; width: 1920px; height: 140px; background: #0b0b10; border-top: 1px solid #23232b; }
+      .cap { position: absolute; left: 96px; right: 96px; top: 0; height: 140px; display: flex; flex-direction: column; justify-content: center; gap: 8px; opacity: 0; }
+      .cap b { font-size: 44px; font-weight: 600; letter-spacing: -0.01em; }
+      .cap span { font-size: 26px; font-weight: 400; color: var(--muted); }
+      .cap i { color: var(--accent); font-style: normal; }
+
+      .card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; background: radial-gradient(ellipse at 50% 35%, #15122a 0%, var(--bg) 62%); opacity: 0; text-align: center; }
+      .card img { width: 168px; height: 168px; border-radius: 50%; }
+      .card h1 { font-size: 112px; font-weight: 600; letter-spacing: 0.14em; color: var(--gold); }
+      .card p { font-size: 40px; font-weight: 400; color: var(--text); }
+      .card small { font-size: 28px; color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="42" data-width="1920" data-height="1080" data-fps="30">
+      <img class="shot" id="s1" src="assets/shots/1-landing.jpg" />
+      <img class="shot" id="s2" src="assets/shots/2-landing-portraits.jpg" />
+      <img class="shot" id="s3" src="assets/shots/3-discover.jpg" />
+      <img class="shot" id="s4" src="assets/shots/4-character.jpg" />
+      <img class="shot" id="s5" src="assets/shots/5-chat.jpg" />
+      <img class="shot" id="s6" src="assets/shots/6-create.jpg" />
+
+      <div id="strip">
+        <div class="cap" id="c1"><b>Talk with characters. Write the story together.</b><span>Wanderer is a text roleplay app for adults (18+).</span></div>
+        <div class="cap" id="c2"><b>See the <i>portraits</i> before you log in.</b><span>The landing page shows the popular characters.</span></div>
+        <div class="cap" id="c3"><b>Find a character on <i>Discover</i>.</b><span>Filter by tag, sort by chats or likes, or search by name.</span></div>
+        <div class="cap" id="c4"><b>Read the bio, then start a chat.</b><span>Each character page has a bio, the tags, and a place for comments.</span></div>
+        <div class="cap" id="c5"><b>Chat with the character.</b><span>Add your own AI model, then write the first message.</span></div>
+        <div class="cap" id="c6"><b>Or <i>make your own</i> character.</b><span>Write the personality and the scenario. The card shows what people see.</span></div>
+      </div>
+
+      <div class="card" id="intro">
+        <img src="assets/logo.webp" alt="" />
+        <h1>WANDERER</h1>
+        <p>Text roleplay with AI characters</p>
+      </div>
+      <div class="card" id="outro">
+        <img src="assets/logo.webp" alt="" />
+        <h1>WANDERER</h1>
+        <p>Pick a character. Write the story together.</p>
+        <small>Free to use. You bring your own model. For users 18 or older.</small>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power2.out" } });
+
+      // [start, end] in seconds for each screenshot and its caption.
+      const scenes = [[3.5, 10], [10, 16], [16, 23], [23, 28.5], [28.5, 34.5], [34.5, 39.5]];
+
+      // Intro
+      tl.set("#intro", { opacity: 1 }, 0);
+      tl.fromTo("#intro > *", { opacity: 0, y: 18 }, { opacity: 1, y: 0, stagger: 0.25, duration: 0.7 }, 0.2);
+      tl.to("#intro", { opacity: 0, duration: 0.5, ease: "power2.in" }, 3.1);
+
+      scenes.forEach(([start, end], i) => {
+        const n = i + 1;
+        tl.fromTo(`#s${n}`, { opacity: 0 }, { opacity: 1, duration: 0.5 }, start);
+        tl.fromTo(`#c${n}`, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5 }, start + 0.3);
+        tl.to(`#c${n}`, { opacity: 0, duration: 0.3, ease: "power2.in" }, end - 0.2);
+        tl.to(`#s${n}`, { opacity: 0, duration: 0.4, ease: "power2.in" }, end + 0.1);
+      });
+
+      // Outro
+      tl.to("#outro", { opacity: 1, duration: 0.5 }, 39.6);
+      tl.fromTo("#outro > *", { opacity: 0, y: 18 }, { opacity: 1, y: 0, stagger: 0.2, duration: 0.7 }, 39.7);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
