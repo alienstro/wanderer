@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { ENV, type Env } from "../config/env.js";
 import { sendAppEvent } from "../events/app-events.js";
-import { Prisma } from "../generated/prisma/client.js";
+import { Prisma, type User } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import type { GoogleProfile } from "./google-oidc.js";
 import { SessionService } from "./session.service.js";
@@ -51,5 +51,17 @@ export class AuthService {
     const session = await this.sessions.create(user.id);
     await sendAppEvent(this.emitter, "login", { userId: user.id });
     return { kind: "ok", ...session, hasHandle: user.handle !== null };
+  }
+
+  /**
+   * Finds or creates a system account that owns content, for example the starter characters.
+   * The Google sub has a prefix that Google never uses, so nobody can sign in as this account.
+   */
+  async ensureSystemUser(account: { email: string; googleSub: string; name: string; handle: string }): Promise<User> {
+    return this.prisma.user.upsert({
+      where: { googleSub: account.googleSub },
+      create: account,
+      update: {},
+    });
   }
 }

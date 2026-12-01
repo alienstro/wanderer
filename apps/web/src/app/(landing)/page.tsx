@@ -4,12 +4,12 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { serverApiFetch } from "@/lib/server-api";
 import { SIGNED_IN_HINT_COOKIE } from "@/lib/signed-in-hint";
-import { LANDING_DEFINITION, LandingView } from "@/features/landing";
+import { LANDING_DEFINITION, LandingView, pickHeroCharacters } from "@/features/landing";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const TITLE = "Wanderer: text roleplay with AI characters";
-const HERO_COUNT = 10;
+const HERO_COUNT = 12;
 /** The filters of Discover. Discover was at `/` before, so old links have them on `/`. */
 const DISCOVER_PARAMS = ["q", "tag", "sort"] as const;
 
@@ -30,11 +30,11 @@ function discoverHref(raw: Record<string, string | string[] | undefined>): strin
   return query ? `/discover?${query}` : "/discover";
 }
 
-/** The most popular public characters. */
+/** The most popular public characters, with the ones that have an avatar first. */
 async function heroCharacters(): Promise<CharacterCard[]> {
   try {
     const list = await serverApiFetch<CharacterListResponse>("/characters?sort=most_chats");
-    return list.items.slice(0, HERO_COUNT);
+    return pickHeroCharacters(list.items, HERO_COUNT);
   } catch {
     // The page works without the row of characters.
     return [];

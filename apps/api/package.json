@@ -6,7 +6,8 @@
   "files": [
     "dist",
     "prisma",
-    "prisma.config.ts"
+    "prisma.config.ts",
+    "starter-avatars"
   ],
   "scripts": {
     "postinstall": "prisma generate",

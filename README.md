@@ -9,6 +9,10 @@ AI provider key of the user.
 - `packages/shared`: the zod schemas, types and error codes that both apps use
 - `e2e`: the Playwright tests
 
+[![Wanderer demo: the landing page, Discover, a character, a chat and the character editor](docs/media/wanderer-demo.gif)](docs/media/wanderer-demo.mp4)
+
+*A 42-second tour. Click the picture to play the video.*
+
 ## Run it locally
 
 You need Node 24 (`.nvmrc`), pnpm (`corepack enable`), and Docker.

@@ -20,8 +20,8 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/query-provider", () => ({ useMe: () => ({ data: undefined }) }));
 
-function card(n: number): CharacterCard {
-  return { id: `c${n}`, title: `Character ${n}`, chatName: "", avatarUrl: null, tags: [], chatCount: n, likeCount: 0, creatorHandle: "tian", bioPreview: "" };
+function card(n: number, avatarUrl: string | null = null): CharacterCard {
+  return { id: `c${n}`, title: `Character ${n}`, chatName: "", avatarUrl, tags: [], chatCount: n, likeCount: 0, creatorHandle: "tian", bioPreview: "" };
 }
 
 async function renderPage(searchParams: Record<string, string> = {}) {
@@ -70,6 +70,17 @@ describe("the landing page", () => {
     expect(serverApiFetch).toHaveBeenCalledWith("/characters?sort=most_chats");
     const row = screen.getByRole("region", { name: "Popular characters" });
     expect(within(row).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/characters/c1", "/characters/c2", "/characters/c3"]);
+  });
+
+  it("the hero row shows the characters with a portrait before the ones with no portrait", async () => {
+    serverApiFetch.mockResolvedValue({ items: [card(1), card(2, "/files/f2"), card(3), card(4, "/files/f4")], nextCursor: null });
+    await renderPage();
+
+    const row = screen.getByRole("region", { name: "Popular characters" });
+    expect(within(row).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/characters/c2", "/characters/c4", "/characters/c1", "/characters/c3"]);
+    const portrait = within(row).getByRole("img", { name: "Character 2" });
+    expect(portrait.getAttribute("src")).toContain("/files/f2");
+    expect(portrait).toHaveAttribute("loading", "lazy");
   });
 
   it("still renders, with no character row, when the API fails", async () => {
