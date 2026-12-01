@@ -1,0 +1,4 @@
+.hyperframes/
+node_modules/
+# The PNG files of capture.mjs. The video uses the JPEG files in assets/shots/.
+/shots/
