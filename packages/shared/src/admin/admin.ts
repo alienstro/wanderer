@@ -69,7 +69,7 @@ export const OVERVIEW_METRICS = [
     label: "Failed AI replies",
     help: "AI replies that stopped with an error or a time limit. A Stop of the user is not a failure.",
   },
-  { key: "failedChoices", kind: "failure", label: "Failed reply choices", help: "Times the four reply choices did not load." },
+  { key: "failedChoices", kind: "failure", label: "Failed reply choices", help: "Times the three reply choices did not load." },
   { key: "failedSummaries", kind: "failure", label: "Failed memory summaries", help: "Times the memory summary did not load." },
   { key: "failedProxyTests", kind: "failure", label: "Failed proxy tests", help: "Times the Test button of a proxy got an error." },
   { key: "failedModelLists", kind: "failure", label: "Failed model lists", help: "Times the model list of a proxy did not load." },
@@ -131,7 +131,7 @@ export const OVERVIEW_PROBLEM_LABELS: Record<OverviewProblemType, string> = {
 /** The reasons that only an app event has. The AI error codes have their text in PROXY_MODELS_ERROR_TEXT. */
 const EVENT_REASON_TEXT: Record<string, string> = {
   internal_error: "Wanderer had an internal error.",
-  bad_choices: "The AI did not give four choices.",
+  bad_choices: "The AI did not give three choices.",
   empty_summary: "The AI gave an empty summary.",
 };
 

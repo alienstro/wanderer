@@ -23,6 +23,8 @@ approved a canvas with each screen and each edge case.
   full openings and the arrows stay in the chat.
 - **Navigation:** a top bar with the faces of the newest chats replaces the sidebar. A phone has a bar
   at the bottom.
+- **Three reply choices:** the chat shows three choices in place of four. They stay on one screen with
+  the last reply on a phone, and a set costs fewer tokens.
 - **Tokens:** the colors and fonts are tokens in `apps/web/src/app/globals.css`. A component uses a
   token and no color code of its own.
 

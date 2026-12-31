@@ -10,7 +10,7 @@ import { WEB_ORIGIN } from "../support/env.js";
 import { type FakeAiServer, startFakeAiServer, UnguardedAiClientFactory } from "../support/fake-ai-server.js";
 import { type TestUser, userWithSession } from "../support/users.js";
 
-const FOUR = '["Yes", "No", "Maybe", "Run!"]';
+const THREE = '["Yes", "No", "Maybe"]';
 
 describe("reply choices", () => {
   let app: NestExpressApplication;
@@ -40,14 +40,14 @@ describe("reply choices", () => {
     await fake.close();
   });
 
-  it("a JSON array of four strings gives the four choices", async () => {
-    fake.next({ pieces: [FOUR] });
+  it("a JSON array of three strings gives the three choices", async () => {
+    fake.next({ pieces: [THREE] });
     const res = await choices().expect(200);
-    expect(res.body).toEqual({ choices: ["Yes", "No", "Maybe", "Run!"] });
+    expect(res.body).toEqual({ choices: ["Yes", "No", "Maybe"] });
     const sent = fake.requests.at(-1)!.body;
     expect(sent.stream).toBeFalsy();
     expect(sent.max_tokens).toBe(400);
-    expect(sent.messages?.at(-1)?.content).toContain("Write four short replies that User 1 could say next");
+    expect(sent.messages?.at(-1)?.content).toContain("Write three short replies that User 1 could say next");
   });
 
   it("the prompt keeps only the newest history that fits in the context size of the proxy", async () => {
@@ -61,7 +61,7 @@ describe("reply choices", () => {
         position,
       })),
     });
-    fake.next({ pieces: [FOUR] });
+    fake.next({ pieces: [THREE] });
     await choices().expect(200);
     const sent = fake.requests.at(-1)!.body.messages!;
     // The system message, the newest message, and the choices instruction.
@@ -70,14 +70,14 @@ describe("reply choices", () => {
   });
 
   it("prose, then a fenced array, gives the choices after one more try", async () => {
-    fake.next({ pieces: ["Sure! Here are some ideas."] }, { pieces: ["```json\n", FOUR, "\n```"] });
+    fake.next({ pieces: ["Sure! Here are some ideas."] }, { pieces: ["```json\n", THREE, "\n```"] });
     const res = await choices().expect(200);
-    expect(res.body.choices).toHaveLength(4);
+    expect(res.body.choices).toHaveLength(3);
   });
 
-  it("three items two times gives 502 choices_failed, and the fake server got two requests", async () => {
+  it("two items two times gives 502 choices_failed, and the fake server got two requests", async () => {
     const count = fake.requests.length;
-    fake.next({ pieces: ['["a", "b", "c"]'] }, { pieces: ['["a", "b", "c"]'] });
+    fake.next({ pieces: ['["a", "b"]'] }, { pieces: ['["a", "b"]'] });
     const res = await choices().expect(502);
     expect(res.body).toEqual({ error: "choices_failed" });
     expect(fake.requests.length - count).toBe(2);
@@ -114,11 +114,11 @@ describe("reply choices", () => {
     await me().send({ replyChoicesPrompt: "  Write each choice as an action in *asterisks*.  " }).expect(200);
     const saved = await request(app.getHttpServer()).get("/me").set("Cookie", user.cookie).expect(200);
     expect(saved.body.replyChoicesPrompt).toBe("Write each choice as an action in *asterisks*.");
-    fake.next({ pieces: [FOUR] });
+    fake.next({ pieces: [THREE] });
     await choices().expect(200);
     const instruction = String(fake.requests.at(-1)!.body.messages?.at(-1)?.content);
     expect(instruction).toContain("Write each choice as an action in *asterisks*.");
-    expect(instruction.endsWith("Answer only with a JSON array of four strings.")).toBe(true);
+    expect(instruction.endsWith("Answer only with a JSON array of three strings.")).toBe(true);
   });
 
   it("PATCH /me with a 501-character replyChoicesPrompt gives 400 and saves nothing", async () => {

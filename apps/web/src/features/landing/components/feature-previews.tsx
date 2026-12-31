@@ -58,7 +58,6 @@ const CHOICES: { action?: string; text: string }[] = [
   { action: "I take the cup.", text: "Thank you, Mira." },
   { text: "Who else came here in a storm?" },
   { action: "I look out at the sea.", text: "Is my boat safe?" },
-  { text: "Can I see the lamp?" },
 ];
 
 export function ReplyChoicesPreview() {

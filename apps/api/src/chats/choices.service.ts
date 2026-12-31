@@ -14,7 +14,7 @@ const ATTEMPTS = 2;
 const CHOICES_MAX_TOKENS = 400;
 const CHOICES_TIMEOUT_MS = 30_000;
 
-/** Makes four short replies in the user's voice with a second, short call to the same proxy. */
+/** Makes three short replies in the user's voice with a second, short call to the same proxy. */
 @Injectable()
 export class ChoicesService {
   private readonly logger = new Logger(ChoicesService.name);

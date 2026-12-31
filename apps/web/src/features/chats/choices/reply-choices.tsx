@@ -17,7 +17,7 @@ export interface ReplyChoicesState {
 }
 
 /**
- * The four short replies for the last AI reply. A new AI reply (a new round) asks for a new set.
+ * The three short replies for the last AI reply. A new AI reply (a new round) asks for a new set.
  * An error gives no set and no message, because the chat still works.
  */
 export function useReplyChoices(chatId: string, round: number, visible: boolean): ReplyChoicesState {
@@ -72,7 +72,7 @@ export function ReplyChoices({ state, onPick }: { state: ReplyChoicesState; onPi
               <ChoiceText text={choice} />
             </button>
           ))
-        : [0, 1, 2, 3].map((slot) => (
+        : [0, 1, 2].map((slot) => (
             <div key={slot} className="choice-placeholder" aria-hidden="true">
               <span className="typing">
                 <span />

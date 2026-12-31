@@ -604,7 +604,7 @@ describe("chat page", () => {
           return Response.json(view);
         }
         if (url.endsWith("/chats/chat1/choices") && init?.method === "POST") {
-          return Response.json({ choices: ["*nods* Yes.", "No.", "Maybe.", "Tell me more."] });
+          return Response.json({ choices: ["*nods* Yes.", "No.", "Tell me more."] });
         }
         if (url.endsWith("/chats/chat1/scenes") && init?.method === "POST") {
           return sceneAnswer();

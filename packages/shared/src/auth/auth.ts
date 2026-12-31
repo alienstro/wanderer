@@ -31,7 +31,7 @@ export const meResponseSchema = z.object({
   pictureUrl: z.string().nullable(),
   handle: z.string().nullable(),
   role: z.enum(["user", "admin"]),
-  /** True when the chat page shows four reply choices after each AI reply. */
+  /** True when the chat page shows three reply choices after each AI reply. */
   replyChoicesOn: z.boolean(),
   /** The user instructions for the style and the content of the reply choices. It is empty when the user has none. */
   replyChoicesPrompt: z.string(),
