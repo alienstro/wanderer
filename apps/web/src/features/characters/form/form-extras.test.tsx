@@ -102,6 +102,5 @@ describe("form extras", () => {
     await userEvent.type(screen.getByLabelText(/^Title/), "Mira");
 
     expect(preview).toHaveTextContent("Mira");
-    expect(preview).toHaveTextContent("@tian");
   });
 });

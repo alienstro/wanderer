@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./motion.css";
+@import "./stage.css";
 
 /* The colors and fonts of the redesign, named "The stage". See docs/decisions/0007-the-stage-look.md. */
 @theme {
@@ -282,64 +283,6 @@
     color: var(--color-text);
   }
 
-  /* The grid of character cards. A phone shows two or more columns, so the user sees more than one card at a time. */
-  .card-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  @media (max-width: 760px) {
-    .card-grid {
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 10px;
-    }
-  }
-
-  .se-card {
-    position: relative;
-    display: block;
-    width: 100%;
-    aspect-ratio: 3 / 4;
-    border-radius: 10px;
-    overflow: hidden;
-    color: #ffffff;
-    text-decoration: none;
-  }
-
-  .se-card .shot {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    overflow: hidden;
-    background: var(--color-surface);
-  }
-
-  /* A thin line on top of the image, as the frames of the landing page. */
-  .se-card .shot::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
-    pointer-events: none;
-  }
-
-  .se-card .shot img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.25s ease;
-  }
-
-  .se-card:hover .shot img {
-    transform: scale(1.04);
-  }
-
   .seg {
     min-height: 30px;
     padding: 0 12px;
@@ -405,7 +348,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .se-card .shot img,
     .switch .track,
     .switch .knob {
       transition: none;

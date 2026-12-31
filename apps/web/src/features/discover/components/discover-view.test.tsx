@@ -3,10 +3,12 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { CharacterCard, CharacterListResponse, TagSlug } from "@wanderer/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { takeFirstMessage } from "@/lib/first-message";
 import { DiscoverView } from "./discover-view";
 
 const replace = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }), usePathname: () => "/discover" }));
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, push }), usePathname: () => "/discover" }));
 
 function card(n: number): CharacterCard {
   return {
@@ -14,12 +16,11 @@ function card(n: number): CharacterCard {
     title: `Character ${n}`,
     chatName: "",
     avatarUrl: null,
-   
     tags: [],
     chatCount: 0,
     likeCount: 0,
     creatorHandle: "tian",
-    bioPreview: "",
+    bioPreview: "", openingPreview: "",
   };
 }
 
@@ -49,7 +50,7 @@ const chats = {
 };
 
 /** A logged-in user: /me gives the user, /chats?latestPerCharacter=true the chats, /characters/for-you the For you list. */
-function stubUser(options: { chats?: typeof chats; forYou?: CharacterCard[] } = {}) {
+function stubUser(options: { chats?: typeof chats; forYou?: CharacterCard[]; list?: CharacterCard[] } = {}) {
   const fetchMock = vi.fn(async (url: string) => {
     if (url.endsWith("/me")) {
       return Response.json({ id: "u1", name: "Robin", handle: "robin", replyChoicesOn: true, activeProxy: null });
@@ -60,7 +61,7 @@ function stubUser(options: { chats?: typeof chats; forYou?: CharacterCard[] } = 
     if (url.endsWith("/characters/for-you")) {
       return Response.json({ items: options.forYou ?? [] });
     }
-    return Response.json({ items: [], nextCursor: null });
+    return Response.json({ items: options.list ?? [], nextCursor: null });
   });
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
@@ -78,6 +79,8 @@ function renderView(initial: CharacterListResponse, query: { q?: string; tag?: T
 describe("DiscoverView", () => {
   beforeEach(() => {
     replace.mockReset();
+    push.mockReset();
+    sessionStorage.clear();
   });
 
   afterEach(() => {
@@ -91,10 +94,10 @@ describe("DiscoverView", () => {
     expect(replace).toHaveBeenCalledWith("/discover?tag=noir", { scroll: false });
   });
 
-  it("a click on Most liked puts sort=most_liked in the URL", async () => {
+  it("the sort Most liked puts sort=most_liked in the URL", async () => {
     stubFetch();
     renderView({ items: [card(1)], nextCursor: null });
-    await userEvent.click(screen.getByRole("button", { name: "Most liked" }));
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Sort" }), "Most liked");
     expect(replace).toHaveBeenCalledWith("/discover?sort=most_liked", { scroll: false });
   });
 
@@ -166,7 +169,7 @@ describe("DiscoverView", () => {
       ),
     );
     renderView({ items: [card(1)], nextCursor: null });
-    expect(await screen.findByText("The characters did not load. Reload the page to try again.")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "The characters did not load" })).toBeInTheDocument();
     expect(screen.queryByText("Character 1")).not.toBeInTheDocument();
   });
 
@@ -183,54 +186,55 @@ describe("DiscoverView", () => {
     expect(screen.queryByRole("button", { name: "Load more" })).not.toBeInTheDocument();
   });
 
-  it("the featured banner shows the first character, and a dot under it shows the next character", async () => {
+  it("the stage shows the first character with the opening, and a face puts another character on it", async () => {
     stubFetch();
-    renderView({ items: [card(1), card(2)], nextCursor: null });
-    const banner = screen.getByRole("region", { name: "Featured" });
-    expect(within(banner).getByRole("heading", { name: "Character 1" })).toBeInTheDocument();
-    expect(within(banner).getByRole("link", { name: "View character" })).toHaveAttribute("href", "/characters/c1");
+    const second = { ...card(2), title: "Mira Vale, Ship Mechanic", chatName: "Mira", openingPreview: "*Mira looks up.* Hand me the wrench." };
+    renderView({ items: [card(1), second], nextCursor: null });
+    const stage = screen.getByRole("region", { name: "On stage" });
+    expect(within(stage).getByRole("heading", { name: "Character 1" })).toBeInTheDocument();
+    expect(within(stage).getByRole("link", { name: "Read about Character 1" })).toHaveAttribute("href", "/characters/c1");
 
-    await userEvent.click(within(banner).getByRole("button", { name: "Slide 2: Character 2" }));
+    await userEvent.click(within(stage).getByRole("button", { name: "Mira Vale, Ship Mechanic" }));
 
-    expect(within(banner).getByRole("heading", { name: "Character 2" })).toBeInTheDocument();
-    expect(within(banner).getByRole("link", { name: "View character" })).toHaveAttribute("href", "/characters/c2");
+    expect(within(stage).getByRole("heading", { name: "Mira Vale" })).toBeInTheDocument();
+    expect(within(stage).getByText("Mira looks up.").tagName).toBe("EM");
+    expect(within(stage).getByRole("link", { name: "Read about Mira" })).toHaveAttribute("href", "/characters/c2");
   });
 
-  it('an empty list shows "No characters match your search."', () => {
+  it("a reply on the stage starts a chat and keeps the text for the chat page", async () => {
+    const answer = stubUser({ list: [card(1)] });
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) =>
+      init?.method === "POST" ? Response.json({ chat: { id: "new-chat" } }) : answer(url),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    renderView({ items: [card(1)], nextCursor: null });
+    await userEvent.type(await screen.findByRole("textbox", { name: "Reply to Character 1" }), "Let me in.{Enter}");
+    await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/chats/new-chat"));
+    expect(takeFirstMessage("new-chat")).toBe("Let me in.");
+    // A second read gives nothing, so a reload does not send the text again.
+    expect(takeFirstMessage("new-chat")).toBeNull();
+  });
+
+  it("a search hides the stage, and a search with no result can be cleared", async () => {
     stubFetch();
     renderView({ items: [], nextCursor: null }, { q: "zzz" });
-    expect(screen.getByText("No characters match your search.")).toBeInTheDocument();
-  });
-
-  it("a user with chats sees a banner with the last line that links to the chat", async () => {
-    stubUser({ chats });
-    renderView({ items: [card(1)], nextCursor: null });
-    const banner = await screen.findByRole("link", { name: /Continue your chat/ });
-    expect(banner).toHaveAttribute("href", "/chats/chat1");
-    expect(banner).toHaveTextContent("See you soon!");
+    expect(screen.queryByRole("region", { name: "On stage" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "No one here by that name" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Clear the search" }));
+    expect(replace).toHaveBeenCalledWith("/discover", { scroll: false });
   });
 
   it("the For you row shows the cards from /characters/for-you", async () => {
     stubUser({ chats, forYou: [{ ...card(7), title: "Haunt" }] });
     renderView({ items: [card(1)], nextCursor: null });
     const row = await screen.findByRole("region", { name: "For you" });
-    expect(row).toHaveAttribute("id", "for-you");
     expect(await within(row).findByText("Haunt")).toBeInTheDocument();
   });
 
-  it("a user with no chats sees no banner and no For you row", async () => {
-    const fetchMock = stubUser();
-    renderView({ items: [card(1)], nextCursor: null });
-    await vi.waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/chats?latestPerCharacter=true"))).toBe(true));
-    expect(screen.queryByRole("link", { name: /Continue your chat/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "For you" })).not.toBeInTheDocument();
-  });
-
-  it("a visitor sees no banner and no For you row", async () => {
+  it("a visitor gets Log in to chat on the stage, and no For you row", async () => {
     stubFetch();
     renderView({ items: [card(1)], nextCursor: null });
     expect(await screen.findByRole("link", { name: "Log in to chat" })).toHaveAttribute("href", "/login");
-    expect(screen.queryByRole("link", { name: /Continue your chat/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "For you" })).not.toBeInTheDocument();
   });
 });

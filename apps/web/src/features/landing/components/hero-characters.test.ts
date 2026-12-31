@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { pickHeroCharacters } from "./hero-characters";
 
 function card(id: string, avatarUrl: string | null): CharacterCard {
-  return { id, title: id, chatName: "", avatarUrl, tags: [], chatCount: 0, likeCount: 0, creatorHandle: "tian", bioPreview: "" };
+  return { id, title: id, chatName: "", avatarUrl, tags: [], chatCount: 0, likeCount: 0, creatorHandle: "tian", bioPreview: "", openingPreview: "" };
 }
 
 describe("pickHeroCharacters", () => {

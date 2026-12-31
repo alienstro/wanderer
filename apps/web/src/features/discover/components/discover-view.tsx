@@ -12,8 +12,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CharacterCard } from "@/features/characters";
-import { ContinueBanner } from "@/features/chats";
-import { FeaturedBanner } from "./featured-banner";
+import { Stage } from "./stage";
 import { apiFetch } from "@/lib/api";
 import { useMe } from "@/lib/query-provider";
 
@@ -25,9 +24,17 @@ interface DiscoverQuery {
 
 const SEARCH_PAUSE_MS = 300;
 
-/** A sort or tag tab of the filter row. The pressed tab is white on dark gray. */
+/** A tag tab of the filter row. The pressed tab has a line under it. */
 const TAB =
-  "h-9 flex-none cursor-pointer rounded-full border-0 bg-transparent px-3.5 text-[13px] font-medium whitespace-nowrap text-muted hover:text-text aria-pressed:bg-surface-2 aria-pressed:font-bold aria-pressed:text-text";
+  "min-h-11 flex-none cursor-pointer border-0 bg-transparent p-0 font-semibold whitespace-nowrap text-muted hover:text-text aria-pressed:text-text aria-pressed:shadow-[inset_0_-2px_0_var(--color-accent)]";
+
+const SORTS: Record<CharacterSort, string> = { most_chats: "Most chats", most_liked: "Most liked", newest: "Newest" };
+
+/** One row on a wide screen, so the full list stays near the top. */
+const FOR_YOU_COUNT = 6;
+
+/** The cards after the first six are scene cards, so the page is not one even grid. */
+const isSceneCard = (index: number) => index >= 6 && index < 9;
 
 /** The query string of the Discover URL. It leaves out the default values. */
 function discoverParams({ q, tag, sort }: DiscoverQuery, cursor: string | null = null): URLSearchParams {
@@ -44,10 +51,6 @@ function discoverHref(pathname: string, query: DiscoverQuery): string {
   return params ? `${pathname}?${params}` : pathname;
 }
 
-/**
- * The Discover page. The server renders the visitor list into `initial`. In the browser, a logged-in user
- * gets the list again with the session.
- */
 /** For you: characters with the tags of the user's chats. Nothing shows for a visitor or an empty list. */
 function ForYouRow() {
   const { data: me } = useMe();
@@ -56,13 +59,13 @@ function ForYouRow() {
     queryFn: () => apiFetch<{ items: CharacterCardData[] }>("/characters/for-you"),
     enabled: Boolean(me),
   });
-  const items = list.data?.items ?? [];
+  const items = list.data?.items.slice(0, FOR_YOU_COUNT) ?? [];
   if (!me || items.length === 0) {
     return null;
   }
   return (
     <section id="for-you" aria-labelledby="for-you-h" className="flex scroll-mt-6 flex-col gap-4">
-      <h2 id="for-you-h" className="m-0 text-lg font-bold">
+      <h2 id="for-you-h" className="m-0 font-display text-[34px] leading-none font-extrabold">
         For you
       </h2>
       <ul className="card-grid">
@@ -76,6 +79,10 @@ function ForYouRow() {
   );
 }
 
+/**
+ * The Discover page. The server renders the visitor list into `initial`. In the browser, a logged-in user
+ * gets the list again with the session.
+ */
 export function DiscoverView({ initial, q, tag, sort }: DiscoverQuery & { initial: CharacterListResponse }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -131,41 +138,18 @@ export function DiscoverView({ initial, q, tag, sort }: DiscoverQuery & { initia
   const pages = list.data?.pages ?? (failed ? [] : [initial]);
   const items = pages.flatMap((page) => page.items);
 
-  return (
-    <div className="flex flex-col gap-5 px-6 pt-5 pb-12 max-[760px]:px-4">
-      <h1 className="sr-only">Discover</h1>
-      <FeaturedBanner items={items} />
+  const searching = q !== "";
 
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex min-w-0 flex-[1_1_520px] items-center gap-0.5 overflow-x-auto [scrollbar-width:none]">
-          <button
-            type="button"
-            aria-label="All tags"
-            aria-pressed={tag === null}
-            onClick={() => go({ q, tag: null, sort })}
-            className="grid size-[38px] flex-none cursor-pointer place-items-center rounded-full border border-line bg-transparent text-soft aria-pressed:border-field-line aria-pressed:bg-surface-2 aria-pressed:text-text"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <rect x="4" y="4" width="6" height="6" rx="2" />
-              <rect x="14" y="4" width="6" height="6" rx="2" />
-              <rect x="4" y="14" width="6" height="6" rx="2" />
-              <rect x="14" y="14" width="6" height="6" rx="2" />
-            </svg>
-          </button>
-          <span aria-hidden="true" className="mx-2 h-[18px] w-px flex-none bg-field-line" />
-          <div role="group" aria-label="Sort by" className="flex flex-none gap-0.5">
-            <button type="button" className={TAB} aria-pressed={sort === "most_chats"} onClick={() => go({ q, tag, sort: "most_chats" })}>
-              Most chats
+  return (
+    <>
+      <h1 className="sr-only">Discover</h1>
+      {!searching && <Stage items={items} />}
+      <div className="flex flex-col gap-7 px-10 pt-5 pb-14 max-[760px]:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div role="group" aria-label="Filter by tag" className="flex min-w-0 gap-5 overflow-x-auto [scrollbar-width:none]">
+            <button type="button" className={TAB} aria-pressed={tag === null} onClick={() => go({ q, tag: null, sort })}>
+              All
             </button>
-            <button type="button" className={TAB} aria-pressed={sort === "most_liked"} onClick={() => go({ q, tag, sort: "most_liked" })}>
-              Most liked
-            </button>
-            <button type="button" className={TAB} aria-pressed={sort === "newest"} onClick={() => go({ q, tag, sort: "newest" })}>
-              Newest
-            </button>
-          </div>
-          <span aria-hidden="true" className="mx-2 h-[18px] w-px flex-none bg-field-line" />
-          <div role="group" aria-label="Filter by tag" className="flex flex-none gap-0.5">
             {TAGS.map((item) => (
               <button
                 key={item.slug}
@@ -178,61 +162,83 @@ export function DiscoverView({ initial, q, tag, sort }: DiscoverQuery & { initia
               </button>
             ))}
           </div>
-        </div>
-        <label className="flex h-[38px] flex-[0_1_260px] items-center gap-2 rounded-full bg-surface px-3.5 text-subtle max-[760px]:flex-auto">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-3.5-3.5" />
-          </svg>
-          <span className="sr-only">Search characters</span>
-          <input
-            type="search"
-            value={text}
-            maxLength={100}
-            onChange={(event) => setText(event.target.value)}
-            placeholder="Search characters"
-            className="min-w-0 flex-auto border-0 bg-transparent text-text outline-none"
-          />
-        </label>
-      </div>
-
-      <ContinueBanner />
-      <ForYouRow />
-
-      <section aria-label="Characters" className="flex flex-col gap-4">
-        {failed ? (
-          <p role="alert" className="m-0 panel px-6 py-14 text-center text-error">
-            The characters did not load. Reload the page to try again.
-          </p>
-        ) : items.length > 0 ? (
-          <ul className="card-grid">
-            {items.map((card) => (
-              <li key={card.id} className="flex">
-                <CharacterCard card={card} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="flex flex-col items-center gap-2.5 panel px-6 py-14 text-center">
-            <p className="m-0 text-[17px] font-semibold">No characters match your search.</p>
-            <p className="m-0 text-muted">Try a different word, or make the character yourself.</p>
-            <Link href="/create" className="pill pill-accent">
-              Create a character
-            </Link>
+          <div className="flex items-center gap-3 max-[760px]:w-full">
+            <select
+              aria-label="Sort"
+              value={sort}
+              onChange={(event) => go({ q, tag, sort: event.target.value as CharacterSort })}
+              className="field h-11 w-auto flex-none cursor-pointer py-0 font-semibold"
+            >
+              {Object.entries(SORTS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <input
+              type="search"
+              aria-label="Search characters"
+              value={text}
+              maxLength={100}
+              onChange={(event) => setText(event.target.value)}
+              placeholder="Search characters"
+              className="field h-11 w-60 min-w-0 max-[760px]:w-auto max-[760px]:flex-1"
+            />
           </div>
-        )}
+        </div>
 
-        {list.hasNextPage && (
-          <button
-            type="button"
-            className="pill pill-soft self-center"
-            disabled={list.isFetchingNextPage}
-            onClick={() => void list.fetchNextPage()}
-          >
-            {list.isFetchingNextPage ? "Loading…" : "Load more"}
-          </button>
-        )}
-      </section>
-    </div>
+        {!searching && tag === null && <ForYouRow />}
+
+        <section aria-label="Characters" className="flex flex-col gap-7">
+          {searching && items.length > 0 && <h2 className="m-0 font-display text-[34px] leading-none font-extrabold">Characters for “{q}”</h2>}
+          {failed ? (
+            <div role="alert" className="flex flex-col items-center gap-3 py-20 text-center">
+              <h2 className="m-0 font-display text-[44px] leading-none font-extrabold">The characters did not load</h2>
+              <p className="m-0 text-soft">The problem is on our side or with your connection. Your chats are safe.</p>
+              <button type="button" className="pill pill-accent mt-2" onClick={() => void list.refetch()}>
+                Try again
+              </button>
+            </div>
+          ) : items.length > 0 ? (
+            <ul className="card-grid">
+              {items.map((card, index) => {
+                const wide = !searching && isSceneCard(index);
+                return (
+                  <li key={card.id} className={wide ? "col-span-2 flex" : "flex"}>
+                    <CharacterCard card={card} wide={wide} />
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div className="flex flex-col items-center gap-3 py-20 text-center">
+              <h2 className="m-0 font-display text-[44px] leading-none font-extrabold">{searching ? "No one here by that name" : "No one here yet"}</h2>
+              <p className="m-0 text-soft">Try a different word, or make the character yourself.</p>
+              <div className="mt-2 flex flex-wrap justify-center gap-2.5">
+                {(searching || tag) && (
+                  <button type="button" className="pill pill-soft" onClick={() => go({ q: "", tag: null, sort })}>
+                    Clear the search
+                  </button>
+                )}
+                <Link href="/create" className="pill pill-accent">
+                  Create a character
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {list.hasNextPage && (
+            <button
+              type="button"
+              className="pill pill-soft self-center"
+              disabled={list.isFetchingNextPage}
+              onClick={() => void list.fetchNextPage()}
+            >
+              {list.isFetchingNextPage ? "Loading…" : "Load more"}
+            </button>
+          )}
+        </section>
+      </div>
+    </>
   );
 }

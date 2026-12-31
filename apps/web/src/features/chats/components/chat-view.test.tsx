@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Toaster } from "@/components/ui/toaster";
 import { ApiError } from "@/lib/api";
+import { keepFirstMessage } from "@/lib/first-message";
 import { ChatView } from "./chat-view";
 
 const push = vi.fn();
@@ -139,6 +140,25 @@ describe("chat page", () => {
     expect(screen.getByRole("textbox", { name: "Message" })).toHaveValue("");
     release();
     expect(await screen.findByText("Fine, thanks")).toBeInTheDocument();
+  });
+
+  it("a reply from Discover goes out one time when the chat opens", async () => {
+    stubApi();
+    keepFirstMessage("chat1", "Let me in.");
+    streamMock.mockResolvedValue(undefined);
+    withClient(<ChatView chatId="chat1" />);
+    await vi.waitFor(() => expect(streamMock).toHaveBeenCalledTimes(1));
+    expect(streamMock.mock.calls[0]?.slice(0, 2)).toEqual(["/chats/chat1/messages", { content: "Let me in." }]);
+    expect(sessionStorage).toHaveLength(0);
+  });
+
+  it("a reply from Discover stays in the text box when the chat cannot send it", async () => {
+    const answer = stubApi();
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => (url.endsWith("/me") ? Response.json({ ...me, activeProxy: null }) : answer(url, init))));
+    keepFirstMessage("chat1", "Let me in.");
+    withClient(<ChatView chatId="chat1" />);
+    expect(await screen.findByDisplayValue("Let me in.")).toBeInTheDocument();
+    expect(streamMock).not.toHaveBeenCalled();
   });
 
   it("Stop calls abort on the signal", async () => {

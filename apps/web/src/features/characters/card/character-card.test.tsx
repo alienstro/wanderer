@@ -17,7 +17,7 @@ const card: Card = {
   chatCount: 1234,
   likeCount: 0,
   creatorHandle: "tian",
-  bioPreview: "",
+  bioPreview: "", openingPreview: "",
 };
 
 describe("CharacterCard", () => {
@@ -28,30 +28,28 @@ describe("CharacterCard", () => {
     expect(screen.getByRole("link")).toHaveAttribute("href", "/characters/c1");
   });
 
-  it("a card shows the chat and like counts, up to 3 tags, @creator, the avatar, and no 18+ badge", () => {
-    const { rerender } = render(<CharacterCard card={card} />);
-    expect(screen.getByText("1.2K")).toHaveTextContent("1.2K chats");
-    expect(screen.getByText("0")).toHaveTextContent("0 likes");
-    expect(screen.getByText("SciFi")).toBeInTheDocument();
-    expect(screen.getByText("Noir")).toBeInTheDocument();
-    expect(screen.queryByText("Horror")).not.toBeInTheDocument();
-    expect(screen.getByText("@tian")).toBeInTheDocument();
-    expect(screen.queryByText("18+")).not.toBeInTheDocument();
-
-    rerender(<CharacterCard card={{ ...card, avatarUrl: "/files/f1" }} />);
-    expect(screen.getByRole("img", { name: "Mira Vale" })).toHaveAttribute("src", "/files/f1");
+  it("splits the title into the name and the role, and shows the first words of the opening", () => {
+    const opening = '*Mira looks up.* "Hand me the wrench. Then we talk."';
+    const { container } = render(<CharacterCard card={{ ...card, title: "Mira Vale, Ship Mechanic", avatarUrl: "/files/f1", openingPreview: opening }} />);
+    expect(screen.getByText("Mira Vale")).toBeInTheDocument();
+    expect(screen.getByText("Ship Mechanic")).toBeInTheDocument();
+    expect(screen.getByText("“Hand me the wrench.”")).toBeInTheDocument();
+    expect(container.querySelector("img")).toHaveAttribute("src", "/files/f1");
   });
 
-  it("a card shows the bio preview over @creator", () => {
-    render(<CharacterCard card={{ ...card, bioPreview: "A ship mechanic who fixes old engines." }} />);
+  it("a character that says nothing in the opening shows the bio preview", () => {
+    render(<CharacterCard card={{ ...card, bioPreview: "A ship mechanic who fixes old engines.", openingPreview: "*The door is open.*" }} />);
     expect(screen.getByText("A ship mechanic who fixes old engines.")).toBeInTheDocument();
-    expect(screen.getByText("@tian")).toBeInTheDocument();
   });
 
-  it("a status badge shows next to the title, not on the image", () => {
-    const { container } = render(<CharacterCard card={card} statusBadge="Private" />);
-    const status = screen.getByText("Private");
-    expect(status.parentElement).toBe(screen.getByText("Mira Vale").parentElement);
-    expect(container.querySelector(".shot")).not.toContainElement(status);
+  it("a scene card shows the start of the opening, with the action in italics", () => {
+    render(<CharacterCard wide card={{ ...card, openingPreview: "*Mira looks up.* Hand me the wrench." }} />);
+    expect(screen.getByText("Mira looks up.").tagName).toBe("EM");
+  });
+
+  it("the creator sees the status and the counts", () => {
+    render(<CharacterCard card={card} status="Private" />);
+    expect(screen.getByText("Private")).toBeInTheDocument();
+    expect(screen.getByText("1.2K chats, 0 likes")).toBeInTheDocument();
   });
 });

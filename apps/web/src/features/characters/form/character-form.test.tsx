@@ -137,7 +137,7 @@ describe("CharacterForm", () => {
       chatCount: 0,
       likeCount: 0,
       creatorHandle: "tian",
-      bioPreview: "",
+      bioPreview: "", openingPreview: "",
       bio: "Bio",
       commentCount: 0,
       status: "published" as const,

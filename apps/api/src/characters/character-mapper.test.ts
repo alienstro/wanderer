@@ -32,6 +32,12 @@ describe("character mapper", () => {
     expect(card).not.toHaveProperty("bio");
   });
 
+  it("a card has the start of the first opening, and an empty text when there is no opening", () => {
+    const opening = { id: "o1", characterId: "c1", position: 0, text: "*Ilse nods.*\n\nCome aboard." };
+    expect(toCharacterCard({ ...row, openings: [opening] }).openingPreview).toBe("*Ilse nods.* Come aboard.");
+    expect(toCharacterCard(row).openingPreview).toBe("");
+  });
+
   it("a detail has the comment count of the character", () => {
     expect(toCharacterDetail(row, null, false).commentCount).toBe(7);
   });

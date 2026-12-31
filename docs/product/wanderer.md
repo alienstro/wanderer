@@ -94,11 +94,14 @@ The Privacy Policy must include at least:
   account menu. On a phone, a bar at the bottom has Discover, Chats, Create and You.
 - "Your chats" (`/chats`) lists the newest chat with each character. "You" (`/you`) has the energy,
   the active model and the links of the account menu.
-- "Welcome back, {name}" and a "Continue your chat" banner with the last line of the latest chat.
-- **For you:** characters with the tags that the user chats with most.
-- **Popular stories:** tall image cards with a chat count, tags, and the creator.
+- **The stage:** one character at the top says the start of their opening. The user picks a different
+  character from the faces under it, and answers in the reply box. The reply starts a chat and goes
+  out as the first message. A search hides the stage.
+- **For you:** six characters with the tags that the user chats with most.
+- **Cards:** the portrait, the name, the role and the first words of the opening. Three cards after the
+  first row are wide scene cards with more of the opening.
 - **Search:** title, chat name, tags, and creator handle.
-- **Filters:** one tag at a time, and the sort "Most chats" or "Newest".
+- **Filters:** one tag at a time, and the sort "Most chats", "Most liked" or "Newest".
 - Page content fills the width. Only long text lines have a width limit.
 - Visitors without a login can see Discover and character pages. A chat needs a login.
   *(My call. See section 12.)*

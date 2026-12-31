@@ -13,6 +13,7 @@ import {
   TAGS_MAX,
   TITLE_MAX,
   type TagSlug,
+  openingPreview,
 } from "@wanderer/shared";
 import { type ReactNode, useRef, useState } from "react";
 import { ApiError, apiFetch, fileSrc } from "@/lib/api";
@@ -110,6 +111,7 @@ function PreviewCard({ state, creatorHandle }: { state: FormState; creatorHandle
             likeCount: 0,
             creatorHandle,
             bioPreview: bioPreview(state.bio),
+            openingPreview: openingPreview(state.openings[0] ?? ""),
           }}
         />
       </div>
