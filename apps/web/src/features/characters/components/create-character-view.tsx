@@ -14,20 +14,12 @@ export function CreateCharacterView() {
     return null;
   }
   return (
-    <div className="px-8 pt-6 pb-14 max-[760px]:px-4">
-      <CharacterForm
-        header={
-          <>
-            <h1 className="page-title">Create a character</h1>
-            <p className="m-0 text-subtle">The card above is what people see on Discover.</p>
-          </>
-        }
-        creatorHandle={me.handle ?? "you"}
-        onSaved={(detail) => {
-          void queryClient.invalidateQueries({ queryKey: ["characters"] });
-          router.push(`/characters/${detail.id}`);
-        }}
-      />
-    </div>
+    <CharacterForm
+      heading="Create a character"
+      onSaved={(detail) => {
+        void queryClient.invalidateQueries({ queryKey: ["characters"] });
+        router.push(`/characters/${detail.id}`);
+      }}
+    />
   );
 }

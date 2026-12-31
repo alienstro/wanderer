@@ -34,26 +34,25 @@ export function OpeningsEditor({
 
   return (
     <div className="flex flex-col gap-2.5">
-      <div role="group" aria-label="Initial messages" className="flex flex-wrap items-center gap-1.5">
+      <div role="group" aria-label="Openings" className="flex flex-wrap items-center gap-2">
         {value.map((_, i) => (
           <button key={i} type="button" className="chip" aria-pressed={i === index} onClick={() => setCurrent(i)}>
-            Message {i + 1}
+            Opening {i + 1}
           </button>
         ))}
         <button
           type="button"
           className="chip gap-1.5"
-          aria-label="Add a message"
           disabled={value.length >= OPENINGS_MAX}
           onClick={() => update([...value, ""], value.length)}
         >
           <svg {...ICON}>
             <path d="M12 5v14M5 12h14" />
           </svg>
-          Add
+          Add an opening
         </button>
       </div>
-      <div className="rounded-xl border border-field-line bg-surface">
+      <div className="rounded-lg bg-surface-2 focus-within:shadow-[inset_0_0_0_2px_var(--color-focus)]">
         <div className="flex flex-wrap items-center gap-1 border-b border-line p-1.5">
           <button type="button" className="seg" aria-pressed={!preview} onClick={() => setPreview(false)}>
             Write
@@ -62,14 +61,14 @@ export function OpeningsEditor({
             Preview
           </button>
           <span className="flex-auto" />
-          <button type="button" className="icon-btn size-[30px]" aria-label="Move left" disabled={index === 0} onClick={() => move(index - 1)}>
+          <button type="button" className="icon-btn size-10" aria-label="Move left" disabled={index === 0} onClick={() => move(index - 1)}>
             <svg {...ICON}>
               <path d="M15 18l-6-6 6-6" />
             </svg>
           </button>
           <button
             type="button"
-            className="icon-btn size-[30px]"
+            className="icon-btn size-10"
             aria-label="Move right"
             disabled={index === value.length - 1}
             onClick={() => move(index + 1)}
@@ -80,8 +79,8 @@ export function OpeningsEditor({
           </button>
           <button
             type="button"
-            className="icon-btn size-[30px]"
-            aria-label="Delete this message"
+            className="icon-btn size-10"
+            aria-label="Delete this opening"
             disabled={value.length <= 1}
             onClick={() => update(value.filter((_, i) => i !== index), Math.max(0, index - 1))}
           >
@@ -91,17 +90,17 @@ export function OpeningsEditor({
           </button>
         </div>
         {preview ? (
-          <div className="min-h-[116px] px-3.5 pt-3 pb-4 text-[15px] leading-[1.65]">
+          <div className="min-h-[150px] px-4 pt-3 pb-4 text-[19px] leading-[1.5]">
             <Markdown text={value[index] ?? ""} />
           </div>
         ) : (
           <>
             <label htmlFor={textId} className="sr-only">
-              Message {index + 1} text
+              Opening {index + 1} text
             </label>
             <textarea
               id={textId}
-              className="field border-0 bg-transparent shadow-none focus:shadow-none"
+              className="field border-0 bg-transparent text-[19px] shadow-none focus:shadow-none"
               rows={5}
               value={value[index] ?? ""}
               aria-describedby={describedBy}

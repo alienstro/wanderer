@@ -20,9 +20,9 @@ describe("form extras", () => {
 
   it("a 6 MB file shows the size message and sends no request", async () => {
     const fetchMock = stubFetch(() => Response.json({}));
-    render(<CharacterForm onSaved={vi.fn()} />);
+    render(<CharacterForm heading="Create a character" onSaved={vi.fn()} />);
 
-    await userEvent.upload(screen.getByLabelText("Choose an avatar image"), pngFile(6 * 1024 * 1024));
+    await userEvent.upload(screen.getByLabelText("Choose a picture"), pngFile(6 * 1024 * 1024));
 
     expect(screen.getByText("Use a PNG, JPEG, or WebP image of 5 MB or less.")).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
@@ -32,18 +32,18 @@ describe("form extras", () => {
     const fetchMock = stubFetch((url) =>
       url.endsWith("/files") ? Response.json({ id: "f1", url: "/files/f1" }, { status: 201 }) : Response.json({ id: "c1" }, { status: 201 }),
     );
-    render(<CharacterForm onSaved={vi.fn()} />);
+    render(<CharacterForm heading="Create a character" onSaved={vi.fn()} />);
 
-    await userEvent.upload(screen.getByLabelText("Choose an avatar image"), pngFile(100));
+    await userEvent.upload(screen.getByLabelText("Choose a picture"), pngFile(100));
 
-    expect(await screen.findByRole("img", { name: "Your avatar" })).toHaveAttribute("src", "/files/f1");
+    expect(await screen.findByRole("img", { name: "Your picture of the character" })).toHaveAttribute("src", "/files/f1");
     const init = fetchMock.mock.calls[0]?.[1];
     expect(init?.method).toBe("POST");
     expect(init?.body).toBeInstanceOf(FormData);
   });
 
   it('B around the selected word "brave" makes "**brave**", and U makes "<u>brave</u>"', async () => {
-    render(<CharacterForm onSaved={vi.fn()} />);
+    render(<CharacterForm heading="Create a character" onSaved={vi.fn()} />);
     const bio = screen.getByLabelText<HTMLTextAreaElement>(/^Bio/);
     await userEvent.type(bio, "a brave hero");
 
@@ -64,21 +64,21 @@ describe("form extras", () => {
         ? Response.json({ draft: { title: "Mira", personality: "Calm.", openings: ["Hi.", "Hello."] }, avatarFileId: "f2" })
         : Response.json({}),
     );
-    render(<CharacterForm onSaved={vi.fn()} />);
+    render(<CharacterForm heading="Create a character" onSaved={vi.fn()} />);
     await userEvent.type(screen.getByLabelText(/^Scenario/), "A cargo ship.");
 
     await userEvent.upload(screen.getByLabelText("Import a character card"), pngFile(100, "card.png"));
 
     expect(await screen.findByDisplayValue("Mira")).toBeInTheDocument();
-    expect(screen.getByLabelText("Message 1 text")).toHaveValue("Hi.");
-    expect(screen.getByRole("button", { name: "Message 2" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Opening 1 text")).toHaveValue("Hi.");
+    expect(screen.getByRole("button", { name: "Opening 2" })).toBeInTheDocument();
     expect(screen.getByLabelText(/^Scenario/)).toHaveValue("A cargo ship.");
-    expect(screen.getByRole("img", { name: "Your avatar" })).toHaveAttribute("src", "/files/f2");
+    expect(screen.getByRole("img", { name: "Your picture of the character" })).toHaveAttribute("src", "/files/f2");
   });
 
   it('a 400 import answer shows "This file has no character card."', async () => {
     stubFetch(() => Response.json({ error: "no_character_card" }, { status: 400 }));
-    render(<CharacterForm onSaved={vi.fn()} />);
+    render(<CharacterForm heading="Create a character" onSaved={vi.fn()} />);
 
     await userEvent.upload(screen.getByLabelText("Import a character card"), pngFile(100, "plain.png"));
 
@@ -87,7 +87,7 @@ describe("form extras", () => {
 
   it("a 400 invalid_image import answer shows the image message", async () => {
     stubFetch(() => Response.json({ error: "invalid_image" }, { status: 400 }));
-    render(<CharacterForm onSaved={vi.fn()} />);
+    render(<CharacterForm heading="Create a character" onSaved={vi.fn()} />);
 
     await userEvent.upload(screen.getByLabelText("Import a character card"), pngFile(100, "broken.png"));
 
@@ -95,7 +95,7 @@ describe("form extras", () => {
   });
 
   it("the preview card shows the new title while the user types", async () => {
-    render(<CharacterForm onSaved={vi.fn()} creatorHandle="tian" />);
+    render(<CharacterForm heading="Create a character" onSaved={vi.fn()} />);
     const preview = screen.getByRole("region", { name: "Preview" });
     expect(preview).toHaveTextContent("Untitled");
 

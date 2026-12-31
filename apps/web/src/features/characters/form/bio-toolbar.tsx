@@ -8,7 +8,7 @@ const BUTTONS: Wrap[] = [
   { label: "Bold", text: "B", className: "font-bold", before: "**", after: "**" },
   { label: "Italic", text: "I", className: "italic", before: "*", after: "*" },
   { label: "Underline", text: "U", className: "underline", before: "<u>", after: "</u>" },
-  { label: "Link", text: "Link", className: "text-xs", before: "[", after: "](https://)" },
+  { label: "Link", text: "Link", className: "w-auto px-3 text-[15px]", before: "[", after: "](https://)" },
 ];
 
 /** B, I, U, and Link buttons. Each one puts Markdown around the selected text of the textarea. */
@@ -41,7 +41,7 @@ export function BioToolbar({
           key={button.label}
           type="button"
           aria-label={button.label}
-          className={`icon-btn size-8 rounded-lg ${button.className}`}
+          className={`icon-btn size-10 ${button.className}`}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => wrap(button)}
         >

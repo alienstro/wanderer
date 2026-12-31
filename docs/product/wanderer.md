@@ -123,27 +123,29 @@ The Privacy Policy must include at least:
 
 ### 4.4 Create and edit a character
 
-Fields, in the order of the prototype:
+Fields, in the order of the page:
 
 | Field | Rule |
 |---|---|
-| Avatar | Optional. PNG, JPEG, or WebP, 5 MB or less. Without an image, the card shows the first letter. |
-| Title | Required, unique for each creator, 60 characters or less. |
+| Picture | Optional. PNG, JPEG, or WebP, 5 MB or less. Without an image, the card shows the first letter. |
+| Title | Required, unique for each creator, 60 characters or less. The text after a comma becomes the role. |
 | Chat name | Optional. Empty means the title. The AI uses this name. |
 | Bio | Required. Markdown with the B, I, U, and link buttons. |
 | Tags | Up to 10, from the tag list. |
+| Openings | 1 to 10. Tabs, add, reorder, delete, and Write or Preview. |
 | Personality | Required. Shows a token count. |
 | Scenario | Optional. Shows a token count. |
-| Initial messages | 1 to 10. Tabs, add, reorder, delete, and Write or Preview. |
 | Example dialogs | Optional. Uses `{{char}}` and `{{user}}`. |
 
-- The footer shows "Total: X tokens. Permanent: Y tokens." Permanent counts Chat name,
+- The Definition part shows "Total: X tokens. Permanent: Y tokens." Permanent counts Chat name,
   Personality, and Scenario. The counts are estimates.
 - There is no Pronoun Macros box.
 - **Save draft** keeps a private draft. **Publish** saves and applies the Public setting.
 - **Tavern PNG import:** the user picks a Character Card V2 or V3 PNG. The app reads the `chara` or
   `ccv3` text chunk, fills the form, and uses the image as the avatar.
-- The card preview on the right changes as the user types.
+- The preview at the left shows the picture, the name, the role and the start of the opening. It changes as the
+  user types. On a phone it is small and stands above the fields.
+- If a field is bad, a message gives the number of bad fields, and the focus goes to the first one.
 
 ### 4.5 Chat
 
