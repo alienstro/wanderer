@@ -51,12 +51,12 @@ export function HandleForm({ suggested, onDone }: { suggested: string; onDone: (
           Your handle
         </label>
         <div className="relative">
-          <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-subtle">
+          <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-subtle">
             @
           </span>
           <input
             id={inputId}
-            className="field pl-8"
+            className="field pl-9"
             value={value}
             onChange={(event) => setValue(event.target.value)}
             autoComplete="off"
@@ -67,11 +67,11 @@ export function HandleForm({ suggested, onDone }: { suggested: string; onDone: (
             aria-describedby={messageId}
           />
         </div>
-        <p id={messageId} className={error ? "m-0 text-[13px] text-error" : "hint m-0"} role={error ? "alert" : undefined}>
-          {error ?? "Other people see you by this name. Use 3 to 20 lowercase letters, numbers, or _."}
+        <p id={messageId} className={error ? "m-0 text-[15px] text-error" : "hint m-0"} role={error ? "alert" : undefined}>
+          {error ?? "Use 3 to 20 lowercase letters, numbers, or _."}
         </p>
       </div>
-      <button type="submit" className="pill pill-accent w-full" disabled={saving}>
+      <button type="submit" className="pill pill-accent min-h-[50px] w-full text-[17px]" disabled={saving}>
         Continue
       </button>
     </form>

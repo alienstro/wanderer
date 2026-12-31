@@ -38,9 +38,9 @@ describe("the landing page", () => {
     serverApiFetch.mockResolvedValue({ items: [], nextCursor: null });
     await renderPage();
 
-    expect(screen.getByRole("heading", { level: 1, name: "Talk with characters. Write the story together." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Every character has already spoken first" })).toBeInTheDocument();
     expect(screen.getByText(LANDING_DEFINITION)).toBeInTheDocument();
-    const hero = screen.getByRole("region", { name: "Talk with characters. Write the story together." });
+    const hero = screen.getByRole("region", { name: "Every character has already spoken first" });
     expect(within(hero).getByRole("link", { name: "Log in with Google" })).toHaveAttribute("href", "/login");
     expect(within(hero).getByRole("link", { name: "Browse characters" })).toHaveAttribute("href", "/discover");
     expect(screen.getAllByText(/18 or older/).length).toBeGreaterThan(0);
@@ -49,34 +49,28 @@ describe("the landing page", () => {
     expect(screen.getAllByRole("link", { name: "Privacy Policy" })[0]).toHaveAttribute("href", "/privacy");
   });
 
-  it("shows every section of the issue in order", async () => {
+  it("shows the sections in order", async () => {
     serverApiFetch.mockResolvedValue({ items: [], nextCursor: null });
     await renderPage();
 
     const headings = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
-    expect(headings).toEqual(["How it works", "Built for long stories", "Safe for work, with clear rules", "Questions", "Start your first story"]);
-    const features = screen.getByRole("region", { name: "Built for long stories" });
-    expect(within(features).getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual([
-      "Make your own character",
-      "Reply choices after each reply",
-      "Your model, your key",
-    ]);
+    expect(headings).toEqual(["How it works", "Questions"]);
   });
 
-  it("the hero shows the public characters from the API", async () => {
+  it("shows the popular public characters from the API", async () => {
     serverApiFetch.mockResolvedValue({ items: [card(1), card(2), card(3)], nextCursor: null });
     await renderPage();
 
     expect(serverApiFetch).toHaveBeenCalledWith("/characters?sort=most_chats");
-    const row = screen.getByRole("region", { name: "Popular characters" });
+    const row = screen.getByRole("region", { name: "Popular on Wanderer" });
     expect(within(row).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/characters/c1", "/characters/c2", "/characters/c3"]);
   });
 
-  it("the hero row shows the characters with a portrait before the ones with no portrait", async () => {
+  it("the cards show the characters with a portrait before the ones with no portrait", async () => {
     serverApiFetch.mockResolvedValue({ items: [card(1), card(2, "/files/f2"), card(3), card(4, "/files/f4")], nextCursor: null });
     await renderPage();
 
-    const row = screen.getByRole("region", { name: "Popular characters" });
+    const row = screen.getByRole("region", { name: "Popular on Wanderer" });
     expect(within(row).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/characters/c2", "/characters/c4", "/characters/c1", "/characters/c3"]);
     const portrait = within(row).getAllByRole("link")[0]!.querySelector("img")!;
     expect(portrait.getAttribute("src")).toContain("/files/f2");
@@ -88,7 +82,7 @@ describe("the landing page", () => {
     await renderPage();
 
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Popular characters" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Popular on Wanderer" })).not.toBeInTheDocument();
   });
 
   it("sends a browser with the signed-in hint to /discover", async () => {

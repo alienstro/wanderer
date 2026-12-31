@@ -5,7 +5,7 @@ import { E2E_USERS } from "../support/users.js";
 
 test("a visitor sees the landing page on / and Discover on /discover", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Talk with characters. Write the story together." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Every character has already spoken first" })).toBeVisible();
   await expect(page.getByRole("banner").getByRole("link", { name: "Log in", exact: true })).toBeVisible();
 
   await page.goto("/discover");
