@@ -4,9 +4,17 @@ import { AuthService } from "../auth/auth.service.js";
 import { FilesService } from "../files/files.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { STARTER_CHARACTERS_A } from "./starter-characters-a.js";
+import { STARTER_CHARACTERS_ANIME } from "./starter-characters-anime.js";
 import { STARTER_CHARACTERS_B } from "./starter-characters-b.js";
+import { STARTER_CHARACTERS_PHOTO } from "./starter-characters-photo.js";
+import { STARTER_CHARACTERS_STYLES } from "./starter-characters-styles.js";
 
-export const STARTER_CHARACTERS = [...STARTER_CHARACTERS_A, ...STARTER_CHARACTERS_B];
+export const STARTER_CHARACTERS = [
+  ...STARTER_CHARACTERS_A,
+  ...STARTER_CHARACTERS_B,
+  // Discover shows the newest first, so the mix puts each style on the first page. The three lists have equal length.
+  ...STARTER_CHARACTERS_ANIME.flatMap((sample, i) => [sample, STARTER_CHARACTERS_PHOTO[i]!, STARTER_CHARACTERS_STYLES[i]!]),
+];
 
 /** The system account that owns the starter characters. Nobody can sign in as this account. */
 const STARTER_ACCOUNT = {
