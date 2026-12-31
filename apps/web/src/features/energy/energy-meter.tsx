@@ -16,7 +16,7 @@ function fillPercent(energy: EnergyView): number {
   return Math.min(Math.max((energy.balance / energy.dailyEnergy) * 100, 0), 100);
 }
 
-/** The energy lines of the model card: the label and "12 / 50", a bar, and the refill time. */
+/** The energy lines of the "You" page: the label and "12 / 50", a bar, and the refill time. */
 export function EnergyMeter({ energy }: { energy: EnergyView }) {
   const percent = fillPercent(energy);
   return (
@@ -43,17 +43,25 @@ export function EnergyMeter({ energy }: { energy: EnergyView }) {
   );
 }
 
-/** The energy in the rail: an icon and the balance. The label shows the full text on hover and on keyboard focus. */
-export function EnergyRailLink({ energy }: { energy: EnergyView }) {
+/** The energy in the top bar: a bolt and the balance. A user with no model sees "Add a model" in its place. */
+export function EnergyLink({ energy }: { energy: EnergyView }) {
+  if (energy.model === null) {
+    return (
+      <Link href="/settings/models" className="flex min-h-11 items-center px-1.5 font-semibold whitespace-nowrap no-underline">
+        Add a model
+      </Link>
+    );
+  }
+  const text = `${energyLabel(energy)} ${energy.balance} / ${energy.dailyEnergy}. Refills at ${refillTimeText(energy.nextRefillAt)}.`;
   return (
-    <Link href="/settings/models" className="nav hidden flex-col gap-0 rail:flex">
+    <Link
+      href="/settings/models"
+      aria-label={text}
+      title={text}
+      className="flex min-h-11 items-center gap-1.5 px-1.5 font-semibold text-text no-underline [&>svg]:text-accent"
+    >
       <BoltIcon />
-      <span aria-hidden="true" className="text-[11px] leading-none">
-        {energy.balance}
-      </span>
-      <span className="side-label">
-        {energyLabel(energy)} {energy.balance} / {energy.dailyEnergy}. Refills at {refillTimeText(energy.nextRefillAt)}.
-      </span>
+      {energy.balance}
     </Link>
   );
 }

@@ -6,7 +6,7 @@ import { apiFetch } from "@/lib/api";
 import { useMe } from "@/lib/query-provider";
 
 /**
- * The newest chat of each character, newest first. The Recent list and the "Continue" banner use it.
+ * The newest chat of each character, newest first. The top bar, "Your chats" and the "Continue" banner use it.
  * The key starts with "chats", so an invalidation of ["chats"] loads it again.
  */
 export function useRecentChats() {

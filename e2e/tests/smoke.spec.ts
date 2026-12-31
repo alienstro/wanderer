@@ -3,11 +3,10 @@ import { API_URL, WEB_URL } from "../support/env.js";
 import { assertLocalDatabase } from "../support/local-db.js";
 import { E2E_USERS } from "../support/users.js";
 
-test("a visitor sees the landing page on / with no sidebar, and Discover on /discover", async ({ page }) => {
+test("a visitor sees the landing page on / and Discover on /discover", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Talk with characters. Write the story together." })).toBeVisible();
   await expect(page.getByRole("banner").getByRole("link", { name: "Log in", exact: true })).toBeVisible();
-  await expect(page.getByRole("complementary")).toHaveCount(0);
 
   await page.goto("/discover");
   await expect(page.getByRole("heading", { name: "Discover" })).toBeVisible();
@@ -26,12 +25,13 @@ test("the landing page has no horizontal scroll at 375px", async ({ page }) => {
 test.describe("as the creator", () => {
   test.use({ storageState: E2E_USERS.creator.storageState });
 
-  test("a logged-in user who opens / gets Discover and sees their handle in the sidebar", async ({ page }) => {
+  test("a logged-in user who opens / gets Discover and sees their handle in the account menu", async ({ page }) => {
     // The first visit has no signed-in hint yet, so the browser check sends the user on.
     await page.goto("/");
     await expect(page).toHaveURL(/\/discover$/);
-    // The Discover cards can show the handle too, so look only in the sidebar.
-    await expect(page.getByRole("complementary").getByText("@e2e_creator")).toBeVisible();
+    // The Discover cards can show the handle too, so look only in the menu.
+    await page.getByRole("button", { name: "Account menu" }).click();
+    await expect(page.getByRole("menu", { name: "Account" }).getByText("@e2e_creator")).toBeVisible();
 
     // Now the hint is set, so the server sends the user on before the landing page renders.
     const res = await page.request.get("/", { maxRedirects: 0 });

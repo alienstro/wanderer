@@ -55,7 +55,7 @@ export function ModelTiles() {
     setError(false);
     try {
       await apiFetch(tile.activatePath, { method: "POST" });
-      // The sidebar model card, the energy and both lists show the new model.
+      // The energy and both lists show the new model.
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["free-models"] }),
         queryClient.invalidateQueries({ queryKey: ["proxies"] }),

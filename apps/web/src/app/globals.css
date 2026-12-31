@@ -4,7 +4,6 @@
 /* The colors and fonts of the redesign, named "The stage". See docs/decisions/0007-the-stage-look.md. */
 @theme {
   --color-bg: #12191a;
-  --color-sidebar: #12191a;
   --color-surface: #1a2424;
   --color-surface-2: #1e292a;
   --color-well: #0f1516;
@@ -39,15 +38,6 @@
   --duration-fast: 150ms;
   --duration-base: 200ms;
   --duration-slow: 250ms;
-}
-
-/* Styles for the sidebar rail on a computer: the aside with data-rail="true" and each element in it. */
-@custom-variant rail {
-  @media (min-width: 761px) {
-    &:where([data-rail="true"], [data-rail="true"] *) {
-      @slot;
-    }
-  }
 }
 
 @layer base {
@@ -187,19 +177,7 @@
     translate: -50% -50%;
   }
 
-  .side-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .side-foot {
-    margin-top: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
+  /* An item of the account menu. */
   .nav {
     display: flex;
     align-items: center;
@@ -220,49 +198,6 @@
     cursor: pointer;
   }
 
-  /*
-   * In the rail, each label becomes a tooltip on hover and on keyboard focus.
-   * The label stays in the DOM, so a screen reader reads the name of each icon.
-   * The items of the account menu also use .nav, but they keep their full width and their text.
-   */
-  @media (min-width: 761px) {
-    [data-rail="true"] .nav:not([role="menuitem"]) {
-      position: relative;
-      justify-content: center;
-      width: 40px;
-      padding: 0;
-    }
-
-    [data-rail="true"] .side-label {
-      position: absolute;
-      top: 50%;
-      left: calc(100% + 14px);
-      z-index: 30;
-      translate: 0 -50%;
-      padding: 4px 10px;
-      border: 1px solid var(--color-field-line);
-      border-radius: 8px;
-      background: var(--color-surface);
-      color: var(--color-text);
-      font-size: 13px;
-      font-weight: 500;
-      white-space: nowrap;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 120ms;
-    }
-
-    [data-rail="true"] :is(a, button):is(:hover, :focus-visible) > .side-label {
-      opacity: 1;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .side-label {
-      transition: none;
-    }
-  }
-
   .nav:hover {
     background: var(--color-hover);
     color: var(--color-text);
@@ -272,13 +207,6 @@
     background: var(--color-current);
     color: var(--color-text);
     font-weight: 600;
-  }
-
-  /* The links of the sidebar are round pills. The items of the account menu keep the small radius. */
-  .nav:not([role="menuitem"]) {
-    gap: 11px;
-    padding: 0 14px;
-    border-radius: 8px;
   }
 
   .av {
@@ -860,12 +788,6 @@
   .panel {
     border-radius: 12px;
     background: var(--color-surface);
-  }
-
-  /* The main area of each app page.  */
-  .app-backdrop {
-    position: relative;
-    isolation: isolate;
   }
 
   /* The dot grid of the landing page sections, as on a node canvas. */
