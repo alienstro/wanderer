@@ -100,7 +100,7 @@ export class ChatsController {
     return this.replies.stream({ user, chatId: id, res, mode: { kind: "regenerate" } });
   }
 
-  /** Four short replies that the user can send. The web asks only when the "Reply choices" switch is on. */
+  /** Three short replies that the user can send. The web asks only when the "Reply choices" switch is on. */
   @Post(":id/choices")
   @UseGuards(UserThrottlerGuard)
   @Throttle(perUserLimit(CALLS_EACH_MINUTE))

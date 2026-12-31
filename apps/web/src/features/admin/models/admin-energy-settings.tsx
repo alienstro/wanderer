@@ -177,7 +177,7 @@ export function MarkupPanel({
 
 const LIMIT_FIELDS = [
   { name: "dailyEnergy", label: "Daily energy", hint: "Each user gets this balance again at 00:00 UTC.", step: 0.01 },
-  { name: "choicesPrice", label: "Reply choices price (energy)", hint: "For one set of four choices on a free model.", step: 0.01 },
+  { name: "choicesPrice", label: "Reply choices price (energy)", hint: "For one set of three choices on a free model.", step: 0.01 },
   { name: "memoryPrice", label: "Memory draft price (energy)", hint: "For one memory draft on a free model.", step: 0.01 },
   {
     name: "freeDailyCap",

@@ -5,7 +5,7 @@ type PromptMessage = OpenAI.Chat.ChatCompletionMessageParam;
 
 /** The history drops old messages one page at a time, so the start of the prompt stays the same for many replies. */
 const PAGES_IN_BUDGET = 4;
-const CHOICES_COUNT = 4;
+const CHOICES_COUNT = 3;
 const CHOICE_MAX = 300;
 
 const ROLEPLAY_TEXT =
@@ -13,7 +13,7 @@ const ROLEPLAY_TEXT =
 const SUMMARY_TEXT =
   "Update the memory of a roleplay between {{char}} and {{user}}. Keep the old facts that are still true. Add the important new facts from the messages: names, promises, debts, places, relations and open goals. Remove the facts that changed. Write short lines. Use no more than 2,000 characters. Answer only with the memory text.";
 const CHOICES_TEXT =
-  "Write four short replies that {{user}} could say next, in the voice of {{user}}. Each reply has 25 words or less.";
+  "Write three short replies that {{user}} could say next, in the voice of {{user}}. Each reply has 25 words or less.";
 const SCENE_TEXT =
   "Describe the current scene of the roleplay for an image model. Name the place, the time of day, the light, and the people with their looks, clothes and actions. Write one paragraph in English with 80 words or less. Use no names. Answer only with the description.";
 /**
@@ -26,7 +26,7 @@ const SCENE_SAFE_TEXT = "The image is safe for work: no nudity, no sexual conten
 /** The image model reads a short prompt best. */
 export const SCENE_PROMPT_MAX = 1000;
 /** The format rule stays the last sentence, so that the user instructions cannot change what parseChoices reads. */
-const CHOICES_FORMAT_TEXT = "Answer only with a JSON array of four strings.";
+const CHOICES_FORMAT_TEXT = "Answer only with a JSON array of three strings.";
 
 export interface PromptCharacter {
   title: string;
@@ -207,7 +207,10 @@ export function buildSummaryPrompt(input: PromptInput): PromptMessage[] {
   ];
 }
 
-/** Reads the answer for the reply choices. It gives null when the answer is not four short strings. */
+/**
+ * Reads the answer for the reply choices. It gives null when the answer is not three short strings or more.
+ * The instructions of a user can ask for more than three, so the first three count and the other ones go away.
+ */
 export function parseChoices(text: string): string[] | null {
   const unfenced = text
     .trim()
@@ -219,9 +222,9 @@ export function parseChoices(text: string): string[] | null {
   } catch {
     return null;
   }
-  if (!Array.isArray(value) || value.length !== CHOICES_COUNT) {
+  if (!Array.isArray(value) || value.length < CHOICES_COUNT) {
     return null;
   }
-  const choices = value.map((item) => (typeof item === "string" ? item.trim() : ""));
+  const choices = value.slice(0, CHOICES_COUNT).map((item) => (typeof item === "string" ? item.trim() : ""));
   return choices.every((choice) => choice.length > 0 && choice.length <= CHOICE_MAX) ? choices : null;
 }

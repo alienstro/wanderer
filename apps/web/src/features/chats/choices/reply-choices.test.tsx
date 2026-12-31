@@ -39,8 +39,8 @@ const detail: ChatDetail = {
 };
 
 const SETS = [
-  ["Hello!", "Who are you?", "*waves back*", "Bye."],
-  ["Tell me more.", "Why?", "Sure.", "No way."],
+  ["Hello!", "Who are you?", "*waves back*"],
+  ["Tell me more.", "Why?", "Sure."],
 ];
 
 function stubApi(options: { replyChoicesOn?: boolean; choicesStatus?: number; choicesGate?: Promise<void> } = {}) {
@@ -112,13 +112,13 @@ describe("reply choices", () => {
     vi.unstubAllGlobals();
   });
 
-  it("after done, four choices show, and a click on one sends its text", async () => {
+  it("after done, three choices show, and a click on one sends its text", async () => {
     stubApi();
     replyWith("Nice to meet you.");
     withClient(<ChatView chatId="chat1" />);
     await send("Hi");
     expect(await screen.findByRole("button", { name: "Who are you?" })).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /^(Hello!|Who are you\?|waves back|Bye\.)$/ })).toHaveLength(4);
+    expect(screen.getAllByRole("button", { name: /^(Hello!|Who are you\?|waves back)$/ })).toHaveLength(3);
     await userEvent.click(screen.getByRole("button", { name: "Who are you?" }));
     await vi.waitFor(() => expect(streamMock).toHaveBeenLastCalledWith("/chats/chat1/messages", { content: "Who are you?" }, expect.anything()));
   });
@@ -142,9 +142,9 @@ describe("reply choices", () => {
     const list = await screen.findByRole("group", { name: "Reply choices" });
     expect(list).toHaveAttribute("aria-busy", "true");
     expect(within(list).getByText("Loading reply choices")).toBeInTheDocument();
-    expect(list.querySelectorAll(".choice-placeholder .typing")).toHaveLength(4);
+    expect(list.querySelectorAll(".choice-placeholder .typing")).toHaveLength(3);
     open();
-    expect(await screen.findByRole("button", { name: "Bye." })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Hello!" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Reply choices" })).toHaveAttribute("aria-busy", "false");
   });
 
@@ -154,12 +154,12 @@ describe("reply choices", () => {
     withClient(<ChatView chatId="chat1" />);
     await send("Hi");
     const list = await screen.findByRole("group", { name: "Reply choices" });
-    await within(list).findByRole("button", { name: "Bye." });
+    await within(list).findByRole("button", { name: "Hello!" });
     const energyCalls = () => fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/energy")).length;
     await waitFor(() => expect(energyCalls()).toBeGreaterThan(0));
     const before = energyCalls();
     await userEvent.click(screen.getByRole("button", { name: "New choices" }));
-    await within(list).findByRole("button", { name: "No way." });
+    await within(list).findByRole("button", { name: "Sure." });
     await waitFor(() => expect(energyCalls()).toBe(before + 1));
   });
 
@@ -169,7 +169,7 @@ describe("reply choices", () => {
     withClient(<ChatView chatId="chat1" />);
     await send("Hi");
     const list = await screen.findByRole("group", { name: "Reply choices" });
-    await within(list).findByRole("button", { name: "Bye." });
+    await within(list).findByRole("button", { name: "Hello!" });
     expect(within(list).queryByRole("button", { name: "New choices" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "New choices" })).toBeInTheDocument();
   });
@@ -179,10 +179,10 @@ describe("reply choices", () => {
     replyWith("Nice to meet you.");
     withClient(<ChatView chatId="chat1" />);
     await send("Hi");
-    await screen.findByRole("button", { name: "Bye." });
+    await screen.findByRole("button", { name: "Hello!" });
     await userEvent.click(screen.getByRole("button", { name: "New choices" }));
     expect(await screen.findByRole("button", { name: "Tell me more." })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Bye." })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Hello!" })).not.toBeInTheDocument();
   });
 
   it("a 502 answer shows no choices and no error text", async () => {
@@ -200,11 +200,11 @@ describe("reply choices", () => {
     replyWith("Nice to meet you.");
     withClient(<ChatView chatId="chat1" />);
     await send("Hi");
-    await screen.findByRole("button", { name: "Bye." });
+    await screen.findByRole("button", { name: "Hello!" });
     const toggle = screen.getByRole("switch", { name: "Reply choices" });
     expect(toggle).toHaveAttribute("aria-checked", "true");
     await userEvent.click(toggle);
-    expect(screen.queryByRole("button", { name: "Bye." })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Hello!" })).not.toBeInTheDocument();
     await vi.waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
         expect.stringMatching(/\/me$/),
@@ -249,7 +249,7 @@ describe("reply choices", () => {
     });
     await send("Still there?");
     expect(await screen.findByText("The proxy has too many requests. Try again soon.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Bye." })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Hello!" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "New choices" })).not.toBeInTheDocument();
   });
 });

@@ -20,7 +20,7 @@ their own AI model through an OpenAI-compatible proxy. So Wanderer pays for no A
 ### Goals
 
 - A user logs in with Google, makes a character, and chats with it in a few minutes.
-- The chat feels like the prototype: replies stream word by word, and four reply choices help a
+- The chat feels like the prototype: replies stream word by word, and three reply choices help a
   user who does not want to type.
 - Any OpenAI-compatible provider works through one form: OpenRouter, Gemini, DeepSeek, and others.
 - The owner can remove bad content and ban users without a database tool.
@@ -153,7 +153,7 @@ Fields, in the order of the prototype:
 - The AI reply streams word by word. A Stop button ends the stream.
 - **Regenerate** replaces the last AI reply with a new one. *(My call: no list of old versions.)*
 - The user can edit or delete their own messages. An edit does not start a new AI reply.
-- **Reply choices:** after each AI reply, four short replies in the user's voice show above the
+- **Reply choices:** after each AI reply, three short replies in the user's voice show above the
   text box. A click sends that reply at once. "New choices" makes a new set.
 - A **Reply choices** switch in the text box bar turns the choices on or off. The setting stays
   for each user.
@@ -346,9 +346,9 @@ The API replaces `{{char}}` with the Chat name and `{{user}}` with the user's na
 ### 9.4 Reply choices
 
 - After a reply, and only when the switch is on, the frontend calls `POST /chats/:id/choices`.
-- The API makes a second, short call to the same proxy. It asks for four replies in the user's
+- The API makes a second, short call to the same proxy. It asks for three replies in the user's
   voice, as a JSON array of strings.
-- When the result is not valid JSON or has no four items, the API tries one more time. Then the
+- When the result is not valid JSON or has fewer than three items, the API tries one more time. Then the
   frontend hides the choices. The chat still works.
 
 ### 9.5 Errors

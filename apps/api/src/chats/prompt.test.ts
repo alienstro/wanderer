@@ -138,7 +138,7 @@ describe("buildChoicesPrompt", () => {
     expect(messages.at(-1)).toEqual({
       role: "user",
       content:
-        "Write four short replies that Robin could say next, in the voice of Robin. Each reply has 25 words or less. Answer only with a JSON array of four strings.",
+        "Write three short replies that Robin could say next, in the voice of Robin. Each reply has 25 words or less. Answer only with a JSON array of three strings.",
     });
   });
 
@@ -147,7 +147,7 @@ describe("buildChoicesPrompt", () => {
     expect(messages.at(-1)).toEqual({
       role: "user",
       content:
-        "Write four short replies that Robin could say next, in the voice of Robin. Each reply has 25 words or less.\n\nWrite each choice as an action of Robin in *asterisks*.\n\nAnswer only with a JSON array of four strings.",
+        "Write three short replies that Robin could say next, in the voice of Robin. Each reply has 25 words or less.\n\nWrite each choice as an action of Robin in *asterisks*.\n\nAnswer only with a JSON array of three strings.",
     });
   });
 
@@ -165,17 +165,21 @@ describe("buildChoicesPrompt budget", () => {
 });
 
 describe("parseChoices", () => {
-  it("accepts a fenced JSON array of four strings and trims them", () => {
-    expect(parseChoices('```json\n[" Yes ", "No", "Maybe", "Run!"]\n```')).toEqual(["Yes", "No", "Maybe", "Run!"]);
+  it("accepts a fenced JSON array of three strings and trims them", () => {
+    expect(parseChoices('```json\n[" Yes ", "No", "Maybe"]\n```')).toEqual(["Yes", "No", "Maybe"]);
   });
 
-  it("gives null for prose, three items, a number item, an empty item, and a 301-character item", () => {
+  it("keeps the first three of four strings", () => {
+    expect(parseChoices('["Yes", "No", "Maybe", "Run!"]')).toEqual(["Yes", "No", "Maybe"]);
+  });
+
+  it("gives null for prose, two items, a number item, an empty item, and a 301-character item", () => {
     const bad = [
-      "Here are four ideas: yes, no, maybe, run.",
-      '["a", "b", "c"]',
-      '["a", "b", "c", 4]',
-      '["a", "b", "c", "  "]',
-      JSON.stringify(["a", "b", "c", "z".repeat(301)]),
+      "Here are three ideas: yes, no, maybe.",
+      '["a", "b"]',
+      '["a", "b", 3]',
+      '["a", "b", "  "]',
+      JSON.stringify(["a", "b", "z".repeat(301)]),
     ];
     for (const answer of bad) {
       expect(parseChoices(answer), answer).toBeNull();

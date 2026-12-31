@@ -133,7 +133,7 @@ export function SettingsView({ me }: { me: MeResponse }) {
         <Switch
           name="replyChoicesOn"
           label="Reply choices"
-          hint="Show four reply choices after each AI reply. You can also change this in each chat."
+          hint="Show three reply choices after each AI reply. You can also change this in each chat."
           checked={me.replyChoicesOn}
           onChange={(on) => void change("/me", "PATCH", { replyChoicesOn: on })}
         />

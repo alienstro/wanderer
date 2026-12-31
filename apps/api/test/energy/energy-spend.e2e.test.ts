@@ -11,7 +11,7 @@ import { type FakeAiServer, startFakeAiServer, UnguardedAiClientFactory } from "
 import { addFreeModel, resetEnergySettings, SERVER_KEY } from "../support/free-models.js";
 import { type TestUser, userWithSession } from "../support/users.js";
 
-const FOUR = '["Yes", "No", "Maybe", "Run!"]';
+const THREE = '["Yes", "No", "Maybe"]';
 /** The reply price of the test model: $0.00336 with a markup of 0% is 0.34 energy. */
 const REPLY_PRICE = 34;
 
@@ -152,7 +152,7 @@ describe("energy spend on text actions", () => {
 
   it("choices at a price of 0.5 from a balance of 100 leave 99.5", async () => {
     await prisma.energySettings.update({ where: { id: 1 }, data: { dailyEnergy: 10_000, choicesPrice: 50 } });
-    fake.next({ pieces: [FOUR] });
+    fake.next({ pieces: [THREE] });
 
     await post("/choices").expect(200);
 

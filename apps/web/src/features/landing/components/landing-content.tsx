@@ -17,7 +17,7 @@ export const ANCHORS = [
 export const STEPS = [
   { tag: "Character", title: "Pick or make a character", body: "Find a character on Discover, or write your own in a few minutes." },
   { tag: "Model", title: "Connect your own model", body: "Add an OpenAI-compatible API: its address, your key, and a model name." },
-  { tag: "Chat", title: "Chat, and pick a reply", body: "Write each message yourself, or click one of the four reply choices after each reply." },
+  { tag: "Chat", title: "Chat, and pick a reply", body: "Write each message yourself, or click one of the three reply choices after each reply." },
 ];
 
 export const FEATURES = {
@@ -32,7 +32,7 @@ export const FEATURES = {
   },
   choices: {
     title: "Reply choices after each reply",
-    body: "After each reply, Wanderer shows four short replies above the text box. Click one to send it, or write your own reply.",
+    body: "After each reply, Wanderer shows three short replies above the text box. Click one to send it, or write your own reply.",
     points: ["Get new choices when none of them fits.", "Turn the choices off with one switch."],
   },
   model: {

@@ -192,7 +192,7 @@ Run `pnpm smoke` first. It checks the health routes, the login page, and the hom
    key, then click **Test**.
    Expected: "The proxy answered" with the time.
 6. Open a character, pick an opening, and click **Start a new chat**. Send a message.
-   Expected: the reply streams in word by word, and four reply choices show above the text box.
+   Expected: the reply streams in word by word, and three reply choices show above the text box.
 
 ## Run locally
 

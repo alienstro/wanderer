@@ -10,7 +10,7 @@ import { WEB_ORIGIN } from "../support/env.js";
 import { type FakeAiServer, startFakeAiServer, UnguardedAiClientFactory } from "../support/fake-ai-server.js";
 import { type TestUser, userWithSession } from "../support/users.js";
 
-const FOUR = '["Yes", "No", "Maybe", "Run!"]';
+const THREE = '["Yes", "No", "Maybe"]';
 
 describe("per-user rate limits", () => {
   let app: NestExpressApplication;
@@ -72,7 +72,7 @@ describe("per-user rate limits", () => {
   it("the 31st choices call in one minute gives 429", async () => {
     const chatId = await chatFor(one);
     for (let i = 0; i < 30; i++) {
-      fake.next({ pieces: [FOUR] });
+      fake.next({ pieces: [THREE] });
       await post(one, `/chats/${chatId}/choices`).expect(200);
     }
     await post(one, `/chats/${chatId}/choices`).expect(429);
