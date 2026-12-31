@@ -20,9 +20,20 @@ export interface MessageItemProps {
   typing?: boolean;
 }
 
+/** The three moving dots of a text that is not there yet. */
+export function TypingDots() {
+  return (
+    <span className="typing" aria-hidden="true">
+      <span />
+      <span />
+      <span />
+    </span>
+  );
+}
+
 /**
- * One message: a round avatar, the name, and the text in a bubble. The AI bubble has an outline, and the
- * user's bubble is solid grey. The corner next to the avatar is less round, so the bubble points to the speaker.
+ * One message. The words of the character are large text on the page, and their *actions* are smaller and quiet.
+ * The message of the user is in a bubble at the right.
  */
 export function MessageItem({ message, speaker, editable, canRegenerate, onSave, onDelete, onRegenerate, typing }: MessageItemProps) {
   const [editing, setEditing] = useState(false);
@@ -55,27 +66,27 @@ export function MessageItem({ message, speaker, editable, canRegenerate, onSave,
 
   return (
     <article className={`msg flex ${mine ? "justify-end" : ""}`}>
-      {/* Each box fits its text: the user's box up to 78% of the column, an AI reply up to 92%. The edit box takes that width. */}
+      {/* The edit box takes the full width of the column. */}
       <div
-        className={`flex min-w-0 flex-col gap-1 ${mine ? "max-w-[78%] items-end max-[760px]:max-w-[88%]" : "max-w-[92%] items-start"} ${editing ? "w-full" : ""}`}
+        className={`flex min-w-0 flex-col gap-1 ${editing ? "w-full" : mine ? "max-w-[78%] items-end max-[760px]:max-w-[84%]" : "w-full items-start"}`}
       >
         <span className="sr-only">{speaker.name}</span>
         {editing ? (
           <div className="flex w-full flex-col gap-2">
             <textarea
               aria-label="Edit message"
-              className="field w-full"
+              className="field w-full text-[17px]"
               rows={3}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
             />
             <div className="flex gap-2">
-              <button type="button" className="pill pill-accent pill-sm" onClick={save}>
+              <button type="button" className="pill pill-accent" onClick={save}>
                 Save
               </button>
               <button
                 type="button"
-                className="pill pill-ghost pill-sm"
+                className="pill pill-ghost"
                 onClick={() => {
                   setEditing(false);
                   setDraft(message.content);
@@ -87,25 +98,25 @@ export function MessageItem({ message, speaker, editable, canRegenerate, onSave,
           </div>
         ) : (
           <div
-            className={`text-[14.5px] max-[760px]:text-[14px] max-[760px]:leading-[1.55] [overflow-wrap:anywhere] [&_em]:text-muted [&_p+p]:mt-3 ${
-              mine ? "rounded-[16px_16px_4px_16px] bg-(--color-current) px-3.5 py-2.5 leading-[1.6]" : "rounded-[16px_16px_16px_4px] bg-white/[0.07] px-[15px] py-[11px] leading-[1.65] text-text"
+            className={`text-pretty [overflow-wrap:anywhere] [&_p+p]:mt-3 ${
+              mine
+                ? "rounded-[14px_14px_4px_14px] bg-(--color-current) px-[18px] py-3 text-[17px] leading-[1.5] max-[760px]:px-[15px] max-[760px]:py-2.5 max-[760px]:text-base [&_em]:text-soft"
+                : "text-[19px] leading-[1.55] max-[760px]:text-lg max-[760px]:leading-[1.5] [&_em]:text-[0.86em] [&_em]:text-muted"
             }`}
           >
             {typing ? (
               // The message list is a live region, so the text below is announced. A second live region here would repeat it.
-              <span className="typing">
-                <span aria-hidden="true" />
-                <span aria-hidden="true" />
-                <span aria-hidden="true" />
+              <>
+                <TypingDots />
                 <span className="sr-only">{speaker.name} is typing</span>
-              </span>
+              </>
             ) : (
               <Markdown text={message.content} />
             )}
           </div>
         )}
         {!editing && (editable || canRegenerate) && (
-          // The negative margin lines the first icon up with the edge of the bubble.
+          // The negative margin lines the first icon up with the edge of the text.
           <div className={`msg-actions flex gap-0.5 ${mine ? "-mr-2.5" : "-ml-2.5"}`}>
             {editable && (
               <>
@@ -129,16 +140,16 @@ export function MessageItem({ message, speaker, editable, canRegenerate, onSave,
         )}
         {confirming && (
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Delete this message">
-            <span className="text-sm">Delete this message?</span>
-            <button type="button" className="pill pill-danger pill-sm" onClick={remove}>
+            <span>Delete this message?</span>
+            <button type="button" className="pill pill-danger" onClick={remove}>
               Yes, delete
             </button>
-            <button type="button" className="pill pill-ghost pill-sm" onClick={() => setConfirming(false)}>
+            <button type="button" className="pill pill-ghost" onClick={() => setConfirming(false)}>
               Cancel
             </button>
           </div>
         )}
-        {error && <p className="m-0 text-sm text-error">{error}</p>}
+        {error && <p role="alert" className="m-0 text-error">{error}</p>}
       </div>
     </article>
   );

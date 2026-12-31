@@ -505,9 +505,8 @@
     box-shadow: 0 0 0 3px rgb(242 182 97 / 0.25);
   }
 
-  /* The round icon buttons of the message bar. 44 px, so each one is easy to tap. */
-  .composer-tool,
-  .composer-send {
+  /* The icon buttons of the message bar. 44 px, so each one is easy to tap. */
+  .composer-tool {
     display: inline-grid;
     flex: none;
     place-items: center;
@@ -515,7 +514,7 @@
     height: 44px;
     padding: 0;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     font: inherit;
     cursor: pointer;
   }
@@ -523,7 +522,7 @@
   .composer-tool {
     position: relative;
     background: transparent;
-    color: var(--color-text);
+    color: var(--color-muted);
   }
 
   .composer-tool:hover {
@@ -547,23 +546,11 @@
     cursor: not-allowed;
   }
 
-  .composer-send {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
-  }
-
-  .composer-send:not(:disabled):hover {
-    background: var(--color-accent-hover);
-  }
-
-  .composer-send:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
   /* With a mouse, the buttons under a message show on hover and on keyboard focus, as in the v2 design. A touch screen always shows them. */
   @media (hover: hover) {
     .msg .msg-actions {
+      /* The hidden row is in the gap between two messages, so the gap stays even. */
+      margin-bottom: -22px;
       opacity: 0;
       transition: opacity var(--duration-fast);
     }
@@ -601,41 +588,76 @@
     color: var(--color-text);
   }
 
-  /* One reply choice, as in the prototype: a left-aligned card that the accent marks on hover. */
+  /* The reply choices: one box with a row for each choice, and an accent number at the left. */
+  .choices {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--color-surface);
+  }
+
   .choice {
-    display: block;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
     width: 100%;
-    min-height: 40px;
-    padding: 8px 14px;
+    min-height: 50px;
+    padding: 12px 18px;
     border: 0;
-    border-radius: 8px;
-    background: var(--color-surface-2);
-    color: #ffffff;
+    background: transparent;
+    color: var(--color-text);
     font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: 16px;
     line-height: 1.45;
     text-align: left;
+    text-wrap: pretty;
     cursor: pointer;
   }
 
+  .choice + .choice,
+  .choice-placeholder + .choice-placeholder {
+    box-shadow: inset 0 1px 0 rgb(226 238 232 / 0.09);
+  }
+
   .choice:hover {
-    background: var(--color-current-hover);
+    background: var(--color-current);
+  }
+
+  /* The box cuts what is outside of it, so the focus ring is inside. */
+  .choice:focus-visible {
+    outline-offset: -3px;
   }
 
   .choice em {
-    color: var(--color-muted);
+    color: var(--color-soft);
   }
 
-  /* A choice that loads: the box pulses, and the typing dots show where the text comes. */
+  .choice-number {
+    flex: none;
+    width: 14px;
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  /* A choice that loads: the row pulses, and the typing dots show where the text comes. */
   .choice-placeholder {
     display: flex;
     align-items: center;
-    height: 40px;
-    padding: 0 16px;
-    border-radius: 8px;
-    background: var(--color-surface-2);
+    height: 50px;
+    padding: 0 18px;
     animation: choice-pulse 1.4s ease-in-out infinite;
+  }
+
+  @media (max-width: 760px) {
+    .choice {
+      min-height: 48px;
+      padding: 9px 14px;
+      line-height: 1.35;
+    }
   }
 
   @keyframes choice-pulse {

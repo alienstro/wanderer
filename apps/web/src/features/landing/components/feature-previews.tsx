@@ -73,11 +73,16 @@ export function ReplyChoicesPreview() {
           </p>
         </div>
       </div>
-      <div className="grid gap-2 sm:grid-cols-2">
-        {CHOICES.map((choice) => (
-          <span key={choice.text} className="choice cursor-default text-[13px]">
-            {choice.action && <em>{choice.action} </em>}
-            {choice.text}
+      <div className="choices">
+        {CHOICES.map((choice, index) => (
+          <span key={choice.text} className="choice cursor-default">
+            <span aria-hidden="true" className="choice-number">
+              {index + 1}
+            </span>
+            <span>
+              {choice.action && <em>{choice.action} </em>}
+              {choice.text}
+            </span>
           </span>
         ))}
       </div>

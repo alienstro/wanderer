@@ -54,22 +54,27 @@ function ChoiceText({ text }: { text: string }) {
     .map((part, index) => (part.length > 2 && part.startsWith("*") && part.endsWith("*") ? <em key={index}>{part.slice(1, -1)}</em> : part));
 }
 
-/** The choices above the text box, in two columns. A click sends that reply at once. */
+/** The choices above the text box, as a list with numbers. A click sends that reply at once. */
 export function ReplyChoices({ state, onPick }: { state: ReplyChoicesState; onPick: (text: string) => void }) {
   if (!state.loading && !state.choices) {
     return null;
   }
   return (
     <div
-      className="flex flex-col gap-1.5"
+      className="choices"
       role="group"
       aria-label="Reply choices"
       aria-busy={state.loading}
     >
       {state.choices
-        ? state.choices.map((choice) => (
+        ? state.choices.map((choice, index) => (
             <button key={choice} type="button" className="choice" onClick={() => onPick(choice)}>
-              <ChoiceText text={choice} />
+              <span aria-hidden="true" className="choice-number">
+                {index + 1}
+              </span>
+              <span>
+                <ChoiceText text={choice} />
+              </span>
             </button>
           ))
         : [0, 1, 2].map((slot) => (
@@ -103,17 +108,16 @@ export function NewChoicesButton({ state }: { state: ReplyChoicesState }) {
   );
 }
 
-/** A light bulb with a bolt, the icon of the Reply choices switch. */
-function BulbIcon() {
+/** A list with numbers, the icon of the Reply choices switch. */
+function ChoicesIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z" />
-      <path d="m12.5 7-2 3h3l-2 3" />
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M10 6h10M10 12h10M10 18h10M4 5l1.5-1v5M4 16h2.5L4 20h2.5" />
     </svg>
   );
 }
 
-/** The "Reply choices" switch on the left of the text box: a light bulb that is blue when the choices are on. The setting stays for the user. */
+/** The "Reply choices" switch on the left of the text box: a list icon in the accent color when the choices are on. The setting stays for the user. */
 export function ReplyChoicesSwitch({ me }: { me: MeResponse }) {
   const queryClient = useQueryClient();
   const on = me.replyChoicesOn;
@@ -139,7 +143,7 @@ export function ReplyChoicesSwitch({ me }: { me: MeResponse }) {
       className="composer-tool"
       onClick={toggle}
     >
-      <BulbIcon />
+      <ChoicesIcon />
     </button>
   );
 }

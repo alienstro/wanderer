@@ -7,8 +7,9 @@ import { useId, useState } from "react";
 import { characterQueryKey } from "@/features/characters";
 import { MemoryButton } from "@/features/chats/memory/memory-panel";
 import { apiFetch, fileSrc } from "@/lib/api";
-import { compactCount } from "@/lib/format";
+import { nameAndRole } from "@/lib/format";
 import { useMe } from "@/lib/query-provider";
+import { BackIcon } from "@/components/ui/icons";
 import { Markdown } from "@/components/ui/markdown";
 
 type TabId = "profile" | "memory" | "scenes";
@@ -29,20 +30,9 @@ export interface ChatPanelProps {
   onMemorySaved: (memory: ChatMemory) => void;
 }
 
-/** One count of the panel, such as "412 Chats". */
-function Stat({ value, label }: { value: number; label: string }) {
-  return (
-    <div className="text-center">
-      <div className="text-base font-bold">{compactCount(value)}</div>
-      <div className="text-[11px] text-muted">{label}</div>
-    </div>
-  );
-}
-
 /**
- * The character panel at the right of the chat, as in the v2 design: the full image of the character with the name, the
- * tags and the counts on it, then the tabs Profile, Memory and Scenes. It loads the character with the key of the character
- * page, so both pages share one copy.
+ * The character panel at the right of the chat: the portrait, the name and the role, then the tabs Profile, Memory and
+ * Scenes. It loads the character with the key of the character page, so both pages share one copy.
  */
 export function ChatPanel({ chatId, characterId, personaName, memory, scenes, onMemorySaved }: ChatPanelProps) {
   const id = useId();
@@ -55,41 +45,23 @@ export function ChatPanel({ chatId, characterId, personaName, memory, scenes, on
   });
   const character = query.data;
   const image = character?.avatarUrl ? fileSrc(character.avatarUrl) : null;
+  const { name, role } = nameAndRole(character?.title ?? "");
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-bg">
-      <div className="relative flex min-h-[260px] flex-[0_0_52%] flex-col justify-end overflow-hidden bg-surface">
-        {image && <img src={image} alt={character?.title ?? ""} className="absolute inset-0 size-full object-cover object-top" />}
-        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(0deg,#12191a_0%,rgba(18,25,26,0.92)_32%,rgba(18,25,26,0)_62%)]" />
-        {character && (
-          <div className="relative flex flex-col gap-3 px-5 pb-3.5">
-            <Link href={`/characters/${character.id}`} className="inline-flex items-center gap-1 self-start text-lg font-extrabold text-text no-underline">
-              {character.title}
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-                <path d="m9 6 6 6-6 6" />
-              </svg>
+    <div className="relative isolate flex h-full min-h-0 flex-col justify-end overflow-hidden bg-bg pr-10 pb-7 pl-6 max-[760px]:px-5">
+      {image ? <img src={image} alt={`Portrait of ${name}`} className="panel-portrait -z-10" /> : <div aria-hidden="true" className="stage-empty absolute inset-0 -z-10" />}
+      {character && (
+        <div>
+          <h2 className={`m-0 font-display leading-[0.95] font-extrabold [overflow-wrap:anywhere] ${name.length > 26 ? "text-[32px]" : "text-[46px]"}`}>
+            <Link href={`/characters/${character.id}`} className="text-text no-underline hover:text-accent">
+              {name}
             </Link>
-            {character.tags.length > 0 && (
-              <div className="flex flex-wrap gap-[5px]">
-                {character.tags.map((tag) => (
-                  <span key={tag.slug} className="inline-flex h-[22px] items-center rounded-md border border-white/20 px-2 text-[11px] text-text">
-                    {tag.label}
-                  </span>
-                ))}
-              </div>
-            )}
-            <div className="grid grid-cols-3 py-1.5">
-              <Stat value={character.likeCount} label="Likes" />
-              <div className="border-x border-white/10">
-                <Stat value={character.chatCount} label="Chats" />
-              </div>
-              <Stat value={character.commentCount} label="Comments" />
-            </div>
-          </div>
-        )}
-      </div>
+          </h2>
+          {role && <p className="m-0 mt-1 text-soft">{role}</p>}
+        </div>
+      )}
 
-      <div role="tablist" aria-label="Chat panel" className="grid flex-none grid-cols-3 border-y border-white/10">
+      <div role="tablist" aria-label="Chat panel" className="mt-4 flex flex-none gap-[22px]">
         {TABS.map((item) => {
           const on = item.id === tab;
           return (
@@ -101,7 +73,7 @@ export function ChatPanel({ chatId, characterId, personaName, memory, scenes, on
               aria-selected={on}
               aria-controls={`${id}-${item.id}`}
               onClick={() => setTab(item.id)}
-              className={`h-10 cursor-pointer border-0 border-b-2 bg-transparent text-xs font-semibold ${on ? "border-white text-text" : "border-transparent text-subtle"}`}
+              className={`min-h-11 cursor-pointer border-0 bg-transparent p-0 text-[15px] font-semibold ${on ? "text-text shadow-[inset_0_-2px_0_var(--color-accent)]" : "text-muted"}`}
             >
               {item.label}
             </button>
@@ -109,21 +81,24 @@ export function ChatPanel({ chatId, characterId, personaName, memory, scenes, on
         })}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-        <div role="tabpanel" id={`${id}-profile`} aria-labelledby={`${id}-profile-tab`} hidden={tab !== "profile"} className="flex flex-col gap-3">
+      <div className="mt-4 h-[clamp(172px,30dvh,300px)] flex-none overflow-y-auto text-soft">
+        <div role="tabpanel" id={`${id}-profile`} aria-labelledby={`${id}-profile-tab`} hidden={tab !== "profile"} className="flex flex-col items-start gap-3">
           {character && (
-            <div className="text-[13.5px] leading-[1.6] text-soft [&_strong]:text-text">
+            <div className="text-pretty [overflow-wrap:anywhere] [&_strong]:text-text">
               <Markdown text={character.bio} />
             </div>
           )}
           {personaName && (
-            <p className="m-0 text-xs text-muted">
+            <p className="m-0">
               You play as <strong className="text-text">{personaName}</strong>
             </p>
           )}
+          <Link href={`/characters/${characterId}`} className="flex min-h-11 items-center font-semibold text-text underline-offset-4">
+            Character page
+          </Link>
         </div>
         <div role="tabpanel" id={`${id}-memory`} aria-labelledby={`${id}-memory-tab`} hidden={tab !== "memory"} className="flex flex-col gap-3">
-          <p className="m-0 text-[13.5px] leading-[1.6] whitespace-pre-wrap text-soft">
+          <p className="m-0 whitespace-pre-wrap [overflow-wrap:anywhere]">
             {memory.text || "No memory yet. The memory keeps the facts of a long chat."}
           </p>
           <div>
@@ -132,13 +107,13 @@ export function ChatPanel({ chatId, characterId, personaName, memory, scenes, on
         </div>
         <div role="tabpanel" id={`${id}-scenes`} aria-labelledby={`${id}-scenes-tab`} hidden={tab !== "scenes"}>
           {scenes.length === 0 ? (
-            <p className="m-0 text-[13.5px] text-muted">No scenes yet. Use Generate scene under the text box to make one.</p>
+            <p className="m-0">No scenes yet. A scene is a picture of this moment in the story. Make one with the picture button next to the text box.</p>
           ) : (
             <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0">
               {scenes.map((scene, index) => (
                 <li key={scene.id}>
                   <a href={fileSrc(scene.url)} target="_blank" rel="noreferrer" className="block">
-                    <img src={fileSrc(scene.url)} alt={`Scene image ${index + 1}`} loading="lazy" className="aspect-square w-full rounded-[10px] object-cover" />
+                    <img src={fileSrc(scene.url)} alt={`Scene image ${index + 1}`} loading="lazy" className="aspect-square w-full rounded-lg object-cover" />
                   </a>
                 </li>
               ))}
@@ -150,40 +125,43 @@ export function ChatPanel({ chatId, characterId, personaName, memory, scenes, on
   );
 }
 
-/** The button at the top right of the chat that shows and hides the character panel. */
-export function PanelToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+function PanelIcon() {
   return (
-    <button
-      type="button"
-      className="icon-btn tap-target absolute top-4 right-4 z-[1] rounded-full bg-black/50 max-[760px]:top-2 max-[760px]:right-2"
-      aria-label={open ? "Hide the character panel" : "Show the character panel"}
-      aria-expanded={open}
-      onClick={onToggle}
-    >
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="3" y="4" width="18" height="16" rx="3" />
-        <path d="M15 4v16" />
-      </svg>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="16" rx="3" />
+      <path d="M15 4v16" />
+    </svg>
+  );
+}
+
+/** The button at the top of the chat that shows the character panel. The panel has its own button to hide it. */
+export function ShowPanelButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className="chat-round-btn ml-auto" aria-label="Show the character panel" onClick={onClick}>
+      <PanelIcon />
     </button>
   );
 }
 
-/** The column of the character panel at the right of the chat. On a phone it covers the chat, so it has its own close button. */
+/** The column of the character panel at the right of the chat. On a phone it covers the chat, so its button is an arrow back. */
 export function PanelAside({ onClose, ...panel }: ChatPanelProps & { onClose: () => void }) {
   return (
     <aside
       aria-label="About the character"
-      className="relative h-full w-[360px] flex-none border-l border-line max-[1100px]:w-[300px] max-[760px]:fixed max-[760px]:inset-0 max-[760px]:z-40 max-[760px]:w-full max-[760px]:border-l-0"
+      className="relative h-full w-[440px] flex-none max-[1100px]:w-[320px] max-[760px]:fixed max-[760px]:inset-0 max-[760px]:z-40 max-[760px]:w-full"
     >
       <button
         type="button"
-        className="icon-btn tap-target absolute top-2 right-2 z-[1] rounded-full bg-black/50 min-[761px]:hidden"
-        aria-label="Close the character panel"
+        className="chat-round-btn absolute top-3 right-3.5 z-[1] max-[760px]:right-auto max-[760px]:left-3.5"
+        aria-label="Hide the character panel"
         onClick={onClose}
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-          <path d="M6 6l12 12M18 6L6 18" />
-        </svg>
+        <span className="max-[760px]:hidden">
+          <PanelIcon />
+        </span>
+        <span className="min-[761px]:hidden">
+          <BackIcon />
+        </span>
       </button>
       <ChatPanel {...panel} />
     </aside>
