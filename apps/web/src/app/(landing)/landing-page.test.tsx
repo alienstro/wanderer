@@ -21,7 +21,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/query-provider", () => ({ useMe: () => ({ data: undefined }) }));
 
 function card(n: number, avatarUrl: string | null = null): CharacterCard {
-  return { id: `c${n}`, title: `Character ${n}`, chatName: "", avatarUrl, tags: [], chatCount: n, likeCount: 0, creatorHandle: "tian", bioPreview: "" };
+  return { id: `c${n}`, title: `Character ${n}`, chatName: "", avatarUrl, tags: [], chatCount: n, likeCount: 0, creatorHandle: "tian", bioPreview: "", openingPreview: "" };
 }
 
 async function renderPage(searchParams: Record<string, string> = {}) {
@@ -78,7 +78,7 @@ describe("the landing page", () => {
 
     const row = screen.getByRole("region", { name: "Popular characters" });
     expect(within(row).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/characters/c2", "/characters/c4", "/characters/c1", "/characters/c3"]);
-    const portrait = within(row).getByRole("img", { name: "Character 2" });
+    const portrait = within(row).getAllByRole("link")[0]!.querySelector("img")!;
     expect(portrait.getAttribute("src")).toContain("/files/f2");
     expect(portrait).toHaveAttribute("loading", "lazy");
   });

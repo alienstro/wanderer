@@ -19,7 +19,7 @@ const detail: CharacterDetail = {
   chatCount: 3,
   likeCount: 0,
   creatorHandle: "tian",
-  bioPreview: "A ship mechanic.",
+  bioPreview: "A ship mechanic.", openingPreview: "",
   bio: "A **ship** mechanic.",
   commentCount: 7,
   status: "published",

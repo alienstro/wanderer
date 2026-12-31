@@ -14,7 +14,7 @@ const character: CharacterDetail = {
   chatCount: 412,
   likeCount: 3,
   creatorHandle: "tian",
-  bioPreview: "The captain of a salvage ship.",
+  bioPreview: "The captain of a salvage ship.", openingPreview: "",
   bio: "The captain of a **salvage ship**.",
   commentCount: 9,
   status: "published",

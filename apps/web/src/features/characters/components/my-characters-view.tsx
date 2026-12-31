@@ -100,7 +100,7 @@ export function MyCharactersView() {
               <ul className="contents">
                 {list.data.map((card) => (
                   <li key={card.id} className="flex">
-                    <CharacterCard card={card} statusBadge={statusLabel(card)} />
+                    <CharacterCard card={card} status={statusLabel(card)} />
                   </li>
                 ))}
               </ul>

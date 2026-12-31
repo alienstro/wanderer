@@ -6,17 +6,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { apiFetch } from "@/lib/api";
+import { keepFirstMessage } from "@/lib/first-message";
 import { useMe } from "@/lib/query-provider";
 import { useCharacterChats } from "./your-chats";
 
-/** Starts a new chat with the character and opens it. `error` is true when the start failed. */
+/** Starts a new chat with the character and opens it. The chat sends `firstMessage`. `error` is true when the start failed. */
 export function useStartChat(characterId: string) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState(false);
 
-  async function start() {
+  async function start(firstMessage = "") {
     setStarting(true);
     setError(false);
     try {
@@ -25,6 +26,9 @@ export function useStartChat(characterId: string) {
         body: JSON.stringify({ characterId }),
       });
       void queryClient.invalidateQueries({ queryKey: ["chats"] });
+      if (firstMessage) {
+        keepFirstMessage(created.chat.id, firstMessage);
+      }
       router.push(`/chats/${created.chat.id}`);
     } catch {
       setError(true);

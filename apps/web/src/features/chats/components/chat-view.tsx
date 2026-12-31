@@ -8,6 +8,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ApiError, apiFetch, fileSrc } from "@/lib/api";
 import { streamChat } from "@/features/chats/chat-stream";
+import { useFirstMessage } from "@/features/chats/use-first-message";
 import { ENERGY_LOW_TITLE, energyLowText, useEnergy, useRefreshEnergy } from "@/features/energy";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { useRequireLogin } from "@/lib/use-require-login";
@@ -47,7 +48,6 @@ const ERROR_TOAST_PREFIX = "chat-error";
 
 /** The centred column of the messages and the text box, so the text box lines up with the messages. */
 const CHAT_COLUMN = "mx-auto w-full max-w-[712px]";
-
 
 /** The chat page: the character at the top, the messages, and the text box. The AI reply streams in. */
 export function ChatView({ chatId }: { chatId: string }) {
@@ -229,6 +229,15 @@ export function ChatView({ chatId }: { chatId: string }) {
       refreshEnergy();
     }
   }
+
+  // The chat waits for the energy, because it names the free model. With no model, the reply stays in the text box.
+  useFirstMessage(chatId, Boolean(chat.data) && (Boolean(me?.activeProxy) || !energy.isPending), (first) => {
+    if (hasModel && chat.data?.canSend) {
+      void run(`/chats/${chatId}/messages`, { content: first }, null, { text: first, fromBox: true });
+    } else {
+      setText(first);
+    }
+  });
 
   async function saveEdit(id: string, content: string) {
     upsert(await apiFetch<MessageView>(`/messages/${id}`, { method: "PATCH", body: JSON.stringify({ content }) }));
