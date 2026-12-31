@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PublicHeader } from "@/components/ui/public-header";
 
 export interface LegalSection {
   id: string;
@@ -34,7 +34,7 @@ export function LegalList({ items, marker = "dot" }: { items: readonly string[];
           {marker === "cross" ? (
             <svg
               viewBox="0 0 24 24"
-              className="mt-[3px] size-[18px] flex-none text-error"
+              className="mt-[6px] size-[18px] flex-none text-error"
               fill="none"
               stroke="currentColor"
               strokeWidth={2}
@@ -45,7 +45,7 @@ export function LegalList({ items, marker = "dot" }: { items: readonly string[];
               <path d="M5.6 5.6l12.8 12.8" />
             </svg>
           ) : (
-            <span className="mt-[9px] size-1.5 flex-none rounded-full bg-accent-hover" aria-hidden />
+            <span className="mt-[12px] size-1.5 flex-none rounded-full bg-accent-hover" aria-hidden />
           )}
           <span>{item}</span>
         </li>
@@ -54,7 +54,7 @@ export function LegalList({ items, marker = "dot" }: { items: readonly string[];
   );
 }
 
-/** The layout of the Terms and Privacy pages: a header with a switch between the two, and the sections. */
+/** The layout of the Terms and Privacy pages: the links to both and the list of sections at the left, and the text. */
 export function LegalPage({
   current,
   lead,
@@ -68,79 +68,47 @@ export function LegalPage({
 }) {
   const title = LEGAL_PAGES.find((page) => page.href === current)?.title;
   return (
-    <div className="min-h-screen">
-      <header className="relative overflow-hidden border-b border-line">
-        {/* The violet glow comes from the sky of the logo. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_120%_at_15%_-20%,rgb(242_182_97/0.1),transparent_65%)]"
-        />
-        <div className="relative mx-auto flex max-w-[1080px] flex-col gap-12 px-4 pb-12 pt-5 sm:px-8">
-          <div className="flex items-center justify-between gap-4">
-            <span className="flex items-center gap-2.5">
-              <Image src="/logo.webp" alt="" width={32} height={32} className="size-8 flex-none" priority />
-              <span className="wordmark">Wanderer</span>
-            </span>
-            <Link href="/login" className="pill pill-ghost pill-sm">
-              Back to login
-            </Link>
-          </div>
-          <div className="flex flex-col gap-5">
-            <nav
-              aria-label="Legal pages"
-              className="flex self-start rounded-full border border-line bg-surface/80 p-1 backdrop-blur"
-            >
-              {LEGAL_PAGES.map((page) => (
-                <Link
-                  key={page.href}
-                  href={page.href}
-                  aria-current={page.href === current ? "page" : undefined}
-                  className="pill pill-sm text-muted hover:text-text aria-[current=page]:bg-surface-2 aria-[current=page]:text-text"
-                >
-                  {page.title}
-                </Link>
-              ))}
-            </nav>
-            <h1 className="m-0 text-[clamp(34px,6vw,52px)] font-bold leading-[1.04] tracking-[-0.035em]">{title}</h1>
-            <p className="m-0 max-w-[56ch] text-[17px] leading-relaxed text-muted">{lead}</p>
-            <p className="m-0 text-[13px] text-subtle">
-              Updated <time dateTime={updated}>{formatVersion(updated)}</time>
-            </p>
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto grid max-w-[1080px] gap-10 px-4 py-12 sm:px-8 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-16">
-        <nav aria-label="On this page" className="hidden lg:block">
-          <div className="sticky top-8 flex flex-col border-l border-line">
-            <p className="m-0 mb-2 pl-4 text-[13px] font-semibold text-text">On this page</p>
-            {sections.map((section) => (
-              <a
-                key={section.id}
-                href={`#${section.id}`}
-                className="-ml-px border-l border-transparent py-1.5 pl-4 text-[13px] text-muted no-underline transition-colors hover:border-accent-hover hover:text-text"
+    <div className="min-h-dvh">
+      <PublicHeader />
+      <main className="mx-auto grid w-full max-w-[1160px] grid-cols-[260px_minmax(0,1fr)] items-start gap-10 px-10 pt-10 pb-20 max-[900px]:grid-cols-1 max-[900px]:gap-6 max-[760px]:px-4">
+        <div className="flex flex-col gap-4 min-[901px]:sticky min-[901px]:top-20 min-[901px]:max-h-[calc(100dvh-96px)] min-[901px]:overflow-y-auto">
+          <nav aria-label="Legal pages" className="flex flex-col max-[900px]:flex-row max-[900px]:gap-6">
+            {LEGAL_PAGES.map((page) => (
+              <Link
+                key={page.href}
+                href={page.href}
+                aria-current={page.href === current ? "page" : undefined}
+                className="flex min-h-11 items-center text-muted no-underline hover:text-text aria-[current=page]:font-bold aria-[current=page]:text-text"
               >
+                {page.title}
+              </Link>
+            ))}
+          </nav>
+          <nav aria-label="On this page" className="flex flex-col max-[900px]:hidden">
+            {sections.map((section) => (
+              <a key={section.id} href={`#${section.id}`} className="flex min-h-9 items-center text-soft no-underline hover:text-text hover:underline">
                 {section.title}
               </a>
             ))}
+          </nav>
+        </div>
+        <article className="flex max-w-[68ch] min-w-0 flex-col gap-9">
+          <div className="flex flex-col gap-2.5">
+            <h1 className="page-title">{title}</h1>
+            <p className="m-0 text-lg text-soft">{lead}</p>
+            <p className="m-0 text-muted">
+              Updated <time dateTime={updated}>{formatVersion(updated)}</time>
+            </p>
           </div>
-        </nav>
-        <div className="flex max-w-[64ch] flex-col">
           {sections.map((section) => (
-            <section
-              key={section.id}
-              id={section.id}
-              aria-labelledby={`${section.id}-title`}
-              className="scroll-mt-8 border-t border-line py-8 first:border-t-0 first:pt-0"
-            >
-              <h2 id={`${section.id}-title`} className="m-0 mb-3.5 text-[20px] font-semibold tracking-[-0.015em]">
+            <section key={section.id} id={section.id} aria-labelledby={`${section.id}-title`} className="flex scroll-mt-20 flex-col gap-2.5">
+              <h2 id={`${section.id}-title`} className="m-0 font-display text-[32px] leading-none font-extrabold">
                 {section.title}
               </h2>
-              <div className="flex flex-col gap-3 text-[15px] leading-[1.7] text-soft [&_p]:m-0">
-                {section.body}
-              </div>
+              <div className="flex flex-col gap-3 text-lg leading-[1.6] [&_p]:m-0">{section.body}</div>
             </section>
           ))}
-        </div>
+        </article>
       </main>
     </div>
   );

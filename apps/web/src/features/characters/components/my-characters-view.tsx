@@ -7,6 +7,7 @@ import { useId, useState } from "react";
 import { CharacterCard } from "@/features/characters/card/character-card";
 import { apiFetch, fileSrc } from "@/lib/api";
 import { chatsLabel, likesLabel, statusLabel } from "@/lib/format";
+import { Lineup } from "@/components/ui/lineup";
 import { TabBar } from "@/components/ui/tab-bar";
 import { useRequireLogin } from "@/lib/use-require-login";
 
@@ -43,13 +44,7 @@ export function MyCharactersView() {
   return (
     <div className="pb-16">
       <section aria-label="Your profile" className="stage stage-empty flex flex-col items-center px-4 pb-7 text-center">
-        {lineup.length > 0 && (
-          <div aria-hidden="true" className="stage-lineup">
-            {lineup.map((src) => (
-              <img key={src} src={src} alt="" />
-            ))}
-          </div>
-        )}
+        <Lineup srcs={lineup} />
         {isEmpty ? (
           <div className="flex flex-col items-center gap-3 pt-20 pb-14">
             <h1 className="page-title text-[clamp(44px,7vw,76px)]">
