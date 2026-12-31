@@ -98,6 +98,276 @@
     {
       "slug": "idris-kovach",
       "prompt": "Painterly fantasy character portrait in a consistent semi-realistic oil-painting style, visible soft brushwork, head and shoulders, centered, facing slightly toward the viewer, soft warm key light from the upper left, plain muted dark-teal-grey studio background with a gentle vignette. Fully clothed, adult, calm expression. No text, no letters, no watermark, no border, no frame. Original character, not a likeness of any real person or existing character. Subject: an adult man in his early 40s, a desert road warden, dark skin, a trimmed black beard, a white head cloth, a long sand-colored coat with a bronze clasp, a spear tip behind his shoulder."
+    },
+    {
+      "slug": "hana-mizuki",
+      "model": "Codex built-in image tool",
+      "prompt": "Modern anime illustration, clean line art and cel shading, detailed background. A night train conductor, an adult Japanese woman of about 30, short dark blue hair, navy uniform with brass buttons, a pocket watch in one hand, warm lamp light from the train window at night, calm half smile. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "ren-isogai",
+      "model": "Codex built-in image tool",
+      "prompt": "Modern anime illustration, clean line art and cel shading, detailed background. A ramen cart owner, an adult Japanese man of about 35, messy brown hair under a white headband, dark apron, steam from a pot, red paper lanterns on a rainy street at night, friendly grin. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "kaede-morinaga",
+      "model": "Codex built-in image tool",
+      "prompt": "Modern anime illustration, clean line art and cel shading, detailed background. A mountain shrine caretaker, an adult woman of about 28, long black hair tied low, white and dark red robe, a broom in her hands, red autumn maple leaves, old stone fox statues, gentle suspicious look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "toma-hayase",
+      "model": "Codex built-in image tool",
+      "prompt": "Modern anime illustration, clean line art and cel shading, detailed background. A giant robot repair chief, an adult man of about 40, short grey-streaked hair, oil-stained orange overalls, a large wrench on his shoulder, a huge metal robot hand in the hangar behind him, tired smirk. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "yuzuki-arata",
+      "model": "Codex built-in image tool",
+      "prompt": "Modern anime illustration, clean line art and cel shading, detailed background. A motorbike courier in a neon city, an adult woman of about 26, short silver hair with a teal streak, yellow rain jacket, helmet under one arm, rooftops with blue and pink signs with no letters, cocky smile. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "sora-kitahara",
+      "model": "Codex built-in image tool",
+      "prompt": "Modern anime illustration, clean line art and cel shading, detailed background. A university librarian, an adult man of about 29, soft black hair, round glasses, green cardigan, a stack of old books, tall shelves and afternoon sun with dust in the air, shy smile. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "rika-tachimori",
+      "model": "Codex built-in image tool",
+      "prompt": "Modern anime illustration, clean line art and cel shading, detailed background. A monster hunter on holiday, an adult woman of about 32, red ponytail, a scar across one eyebrow, a loose flower-pattern shirt over a black top, an iced drink in her hand, a wrapped giant sword leaning on a beach cafe wall, bored look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "jun-takemori",
+      "model": "Codex built-in image tool",
+      "prompt": "Modern anime illustration, clean line art and cel shading, detailed background. A quiet detective, an adult man of about 34, wavy dark green hair, beige trench coat, holding a closed blue umbrella, a rainy train station with many lost umbrellas on a rack, thoughtful eyes. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "mio-hasegawa",
+      "model": "Codex built-in image tool",
+      "prompt": "Modern anime illustration, clean line art and cel shading, detailed background. An airship racer, an adult woman of about 25, windswept blonde bob hair, brown leather flight jacket, goggles on her forehead, white scarf, bright sky with clouds and small racing airships, big confident grin. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "daichi-umemura",
+      "model": "Codex built-in image tool",
+      "prompt": "Modern anime illustration, clean line art and cel shading, detailed background. A university volleyball coach, an adult man of about 38, broad shoulders, short brown hair, blue track jacket, whistle around his neck, clipboard, bright gym hall, loud happy laugh. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "akane-fujimori",
+      "model": "Codex built-in image tool",
+      "prompt": "Modern anime illustration, clean line art and cel shading, detailed background. The master of a sword school, an adult woman of about 45, dark hair with one white streak in a high knot, indigo training clothes, wooden sword in her hand, wooden training hall at dawn, strict calm look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "haruto-seno",
+      "model": "Codex built-in image tool",
+      "prompt": "Modern anime illustration, clean line art and cel shading, detailed background. A midnight radio host, an adult man of about 31, messy ash-blond hair, headphones around his neck, burgundy sweater, an old microphone, a small dark studio with a city view and an amber lamp, relaxed smile. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "nozomi-kuze",
+      "model": "Codex built-in image tool",
+      "prompt": "Modern anime illustration, clean line art and cel shading, detailed background. A tailor for androids, an adult woman of about 36, long lilac hair in a side braid, a white shirt and dark vest, measuring tape around her neck, a workshop with fabric rolls and one half-dressed robot mannequin made of metal, focused kind look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "itsuki-hoshimura",
+      "model": "Codex built-in image tool",
+      "prompt": "Modern anime illustration, clean line art and cel shading, detailed background. A ghost photographer, an adult man of about 27, pale, long dark hair over one eye, black coat, an antique camera in his hands, an abandoned hotel hall with faint pale shapes, nervous smile. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "chiyo-wakatsuki",
+      "model": "Codex built-in image tool",
+      "prompt": "Modern anime illustration, clean line art and cel shading, detailed background. A retired war strategist who runs a tea house, an adult woman of about 72, silver hair in a neat bun, grey-violet kimono, a tea cup in one hand, wooden game pieces on a map on the table, sharp clever smile. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "kaito-shiraishi",
+      "model": "Codex built-in image tool",
+      "prompt": "Modern anime illustration, clean line art and cel shading, detailed background. A deep-sea submarine pilot, an adult man of about 33, short white-blond hair, dark tan skin, navy diving suit with orange lines, a small round cockpit with glowing deep-sea creatures outside, calm look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "emi-sakuraba",
+      "model": "Codex built-in image tool",
+      "prompt": "Modern anime illustration, clean line art and cel shading, detailed background. A comic magazine editor near a deadline, an adult woman of about 30, brown hair in a messy bun with two pencils in it, large glasses, mustard sweater, piles of paper and coffee cups in an office at night, wild tired eyes and a grin. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "ryo-takamine",
+      "model": "Codex built-in image tool",
+      "prompt": "Modern anime illustration, clean line art and cel shading, detailed background. A stage magician, an adult man of about 37, slick black hair with a silver streak, midnight blue tailcoat, playing cards floating above one hand, dark red theater curtain, mysterious smile. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "tomas-aldergrove",
+      "model": "Codex built-in image tool",
+      "prompt": "Photo-realistic portrait photograph, natural skin texture, 85mm lens, shallow depth of field. A lighthouse keeper, a fictional adult man of about 60, grey beard, weathered skin, dark green oilskin coat, storm light over the sea behind him. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "ingra-vestholm",
+      "model": "Codex built-in image tool",
+      "prompt": "Photo-realistic portrait photograph, natural skin texture, 85mm lens, shallow depth of field. A polar ice researcher, a fictional adult woman of about 41, light braided hair with frost, wind-burned cheeks, red expedition parka, blue twilight over an ice field and a small lit station, steady look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "marcellus-okoruwa",
+      "model": "Codex built-in image tool",
+      "prompt": "Photo-realistic portrait photograph, natural skin texture, 85mm lens, shallow depth of field. A jazz club owner, a fictional adult Black man of about 55, short grey hair, trimmed beard, dark velvet jacket, warm stage light in a small empty club with a double bass behind him, knowing smile. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "lucia-belmarro",
+      "model": "Codex built-in image tool",
+      "prompt": "Photo-realistic portrait photograph, natural skin texture, 85mm lens, shallow depth of field. A firefighting plane pilot, a fictional adult Latina woman of about 36, dark hair tied back, soot on one cheek, olive flight suit, a yellow and white propeller plane and an orange smoke sky behind her, determined look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "devan-rughani",
+      "model": "Codex built-in image tool",
+      "prompt": "Photo-realistic portrait photograph, natural skin texture, 85mm lens, shallow depth of field. A night shift surgeon, a fictional adult South Asian man of about 44, short black hair, tired kind eyes, dark blue scrubs, a paper cup of coffee, an empty hospital corridor with cool light, slight smile. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "amara-ndulue",
+      "model": "Codex built-in image tool",
+      "prompt": "Photo-realistic portrait photograph, natural skin texture, 85mm lens, shallow depth of field. A defense lawyer, a fictional adult Black woman of about 39, natural short hair, charcoal suit, gold earrings, a folder under one arm, courthouse steps in low evening sun, confident look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "callum-strathie",
+      "model": "Codex built-in image tool",
+      "prompt": "Photo-realistic portrait photograph, natural skin texture, 85mm lens, shallow depth of field. A mountain rescue leader, a fictional adult man of about 48, red-brown beard with grey, orange rescue jacket, climbing rope on his shoulder, misty Scottish-like hills, a border collie beside him, warm serious look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "sofia-lindqvar",
+      "model": "Codex built-in image tool",
+      "prompt": "Photo-realistic portrait photograph, natural skin texture, 85mm lens, shallow depth of field. An antique clock restorer, a fictional adult woman of about 52, silver-blonde hair pinned up, magnifier glasses on her head, linen apron, a workshop full of old clocks in window light, curious look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "rafael-monteluz",
+      "model": "Codex built-in image tool",
+      "prompt": "Photo-realistic portrait photograph, natural skin texture, 85mm lens, shallow depth of field. A street guitarist, a fictional adult Spanish man of about 34, dark curly hair, stubble, white shirt and dark waistcoat, a classical guitar in his hands, a narrow old-town street at golden hour, soft smile. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "noor-halabiya",
+      "model": "Codex built-in image tool",
+      "prompt": "Photo-realistic portrait photograph, natural skin texture, 85mm lens, shallow depth of field. A field reporter, a fictional adult Middle Eastern woman of about 35, dark hair under a loose sand-colored scarf, a plain dark blue vest, notebook in her hand, a dusty quiet street at dawn, alert look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "walter-grimshawe",
+      "model": "Codex built-in image tool",
+      "prompt": "Photo-realistic portrait photograph, natural skin texture, 85mm lens, shallow depth of field. A retired safecracker, a fictional adult man of about 70, thin, white mustache, flat cap, brown cardigan, his ear near an old steel safe in a dim shop, playful look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "ligaya-montesur",
+      "model": "Codex built-in image tool",
+      "prompt": "Photo-realistic portrait photograph, natural skin texture, 85mm lens, shallow depth of field. A night market cook, a fictional adult Filipina woman of about 46, black hair under a red bandana, striped apron, tongs in her hand, a charcoal grill with sparks and warm string lights at a night market, wide smile. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "elias-wexcombe",
+      "model": "Codex built-in image tool",
+      "prompt": "Photo-realistic portrait photograph, natural skin texture, 85mm lens, shallow depth of field. A history professor, a fictional adult man of about 58, grey wavy hair, tweed jacket, green scarf, a leather satchel, an old lecture hall with wooden benches and window light, amused look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "tallulah-breck",
+      "model": "Codex built-in image tool",
+      "prompt": "Photo-realistic portrait photograph, natural skin texture, 85mm lens, shallow depth of field. A storm chaser, a fictional adult woman of about 33, freckles, wind in her copper hair, denim jacket, a dusty truck and a giant supercell cloud over flat fields behind her, excited look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "nikos-varelakis",
+      "model": "Codex built-in image tool",
+      "prompt": "Photo-realistic portrait photograph, natural skin texture, 85mm lens, shallow depth of field. A wooden boat builder, a fictional adult Greek man of about 63, tanned, white curly hair and beard, faded blue shirt with sawdust, a half-built wooden boat by a bright harbor, relaxed smile. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "greta-hollenbach",
+      "model": "Codex built-in image tool",
+      "prompt": "Photo-realistic portrait photograph, natural skin texture, 85mm lens, shallow depth of field. A chess champion, a fictional adult woman of about 29, sleek dark bob hair, black turtleneck, chin on her hand behind a wooden chess board, a dark hall with one lamp, piercing look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "omar-tazrout",
+      "model": "Codex built-in image tool",
+      "prompt": "Photo-realistic portrait photograph, natural skin texture, 85mm lens, shallow depth of field. A desert rally driver, a fictional adult North African man of about 40, short beard, dusty face with clean goggle marks, white and blue racing suit, red dunes and a dusty rally car behind him, bright grin. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "imani-rowe",
+      "model": "Codex built-in image tool",
+      "prompt": "Photo-realistic portrait photograph, natural skin texture, 85mm lens, shallow depth of field. A small-town sheriff, a fictional adult Black woman of about 50, short braids with grey, tan uniform shirt with a plain star badge, wide-brim hat in her hand, an empty main street with morning fog, calm firm look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "vesper-malloy",
+      "model": "Codex built-in image tool",
+      "prompt": "Black-and-white noir comic illustration, heavy ink shadows, one deep red accent color. A private eye, an adult woman of about 38, dark wavy hair under a fedora, trench coat, a match flame lighting her face, red scarf, a rainy street with a lamp post. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "silas-corrigan",
+      "model": "Codex built-in image tool",
+      "prompt": "Black-and-white noir comic illustration, heavy ink shadows, one deep red accent color. A bar pianist with secrets, an adult man of about 45, slick hair, loose tie, suspenders, hands on piano keys, smoke and blinds shadows, a red rose in a glass on the piano. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "posy-larkmead",
+      "model": "Codex built-in image tool",
+      "prompt": "Loose storybook watercolor illustration on textured paper, soft edges, light washes of color. A village postwoman, an adult woman of about 42, curly ginger hair, round cheeks, blue cap and coat, a bag full of letters, a red bicycle, green hills and small cottages, cheerful. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "bertram-oakes",
+      "model": "Codex built-in image tool",
+      "prompt": "Loose storybook watercolor illustration on textured paper, soft edges, light washes of color. A beekeeper, an adult man of about 66, white beard, straw hat, honey-colored vest, a jar of honey in his hands, wooden beehives in a flower meadow, peaceful smile. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "juno-sprocket",
+      "model": "Codex built-in image tool",
+      "prompt": "Stylized 3D animated-film render, soft clay-like materials, warm studio light. A veterinarian for robots, an adult woman of about 30, brown skin, curly dark hair in two buns, teal work coat, a stethoscope, holding a small sad robot dog, a bright workshop clinic. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "barnaby-tock",
+      "model": "Codex built-in image tool",
+      "prompt": "Stylized 3D animated-film render, soft clay-like materials, warm studio light. A toy inventor, an adult man of about 60, round belly, big grey mustache, small glasses, patched purple waistcoat, a wind-up tin bird on his finger, shelves with wooden toys, delighted. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "astra-vell",
+      "model": "Codex built-in image tool",
+      "prompt": "Retro 1960s pulp science-fiction cover painting, bold gouache colors, grainy print texture. A star scout commander, an adult woman of about 35, short auburn hair, white and orange space suit, helmet under her arm, a ringed planet and a silver rocket behind her, heroic look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "rex-halloran",
+      "model": "Codex built-in image tool",
+      "prompt": "Retro 1960s pulp science-fiction cover painting, bold gouache colors, grainy print texture. A moon cargo trucker, an adult man of about 47, square jaw, stubble, plain cap, patched blue space suit, a large six-wheel moon truck, the Earth low over a grey horizon, wry smile. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "nyx-calloway",
+      "model": "Codex built-in image tool",
+      "prompt": "Cinematic cyberpunk digital painting, wet neon light in magenta and cyan, sharp details. A memory broker, an adult woman of about 34, shaved side and long violet hair, high-collar black coat, a small glowing glass memory chip between two fingers, a rainy market alley, cool look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "orin-nine",
+      "model": "Codex built-in image tool",
+      "prompt": "Cinematic cyberpunk digital painting, wet neon light in magenta and cyan, sharp details. A runaway android who looks like an adult man of about 30, pale synthetic skin with thin seams, one softly glowing blue eye, grey hooded coat, an empty subway platform, gentle lost look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "harlow-dust",
+      "model": "Codex built-in image tool",
+      "prompt": "Gritty graphic-novel illustration, rough ink lines, flat ochre and rust colors. A desert convoy boss, an adult woman of about 48, sun-lined face, grey-blonde dreadlocks, goggles, patched leather coat, armored trucks and a dust storm behind her, hard look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "ezra-finch",
+      "model": "Codex built-in image tool",
+      "prompt": "Gritty graphic-novel illustration, rough ink lines, flat ochre and rust colors. A keeper of the last seed bank, an adult man of about 31, dark skin, short beard, worn green poncho, a glowing glass jar with one green sprout in his hands, a ruined greenhouse, hopeful look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "isolde-marrow",
+      "model": "Codex built-in image tool",
+      "prompt": "Gothic etching with fine cross-hatched lines, tinted in sepia and dark plum. An old vampire countess who looks like an adult woman of about 40, pale, black hair piled high, high-neck lace dress with long sleeves, a closed book in her hands, a ruined castle library with candles and bats, ironic smile. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "ambrose-quill",
+      "model": "Codex built-in image tool",
+      "prompt": "Gothic etching with fine cross-hatched lines, tinted in sepia and dark plum. A plague doctor, an adult man of about 50, tired lined face, long black coat, wide hat, a beaked mask held in one hand, a lantern in a foggy old street, sad kind eyes. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "shen-yulan",
+      "model": "Codex built-in image tool",
+      "prompt": "East Asian ink-wash painting, expressive brush strokes, misty empty space, small touches of color. A river swordswoman, an adult Chinese woman of about 33, long black hair in the wind, pale blue robe, a straight sword on her back, a bamboo raft on a misty river with tall cliffs, serene look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "bai-songhe",
+      "model": "Codex built-in image tool",
+      "prompt": "East Asian ink-wash painting, expressive brush strokes, misty empty space, small touches of color. A mountain tea hermit, an adult Chinese man of about 75, long white beard, simple grey robe, a small clay teapot, a crane beside him, pine trees and clouds, laughing eyes. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "celestine-duvray",
+      "model": "Codex built-in image tool",
+      "prompt": "Art Nouveau illustration, flowing outlines, flat muted gold and green colors, floral background shapes. An opera singer, an adult woman of about 43, full figure, chestnut hair with golden leaves, long dark green velvet gown with long sleeves, sheet music in her hand, theater arches with lilies, dramatic proud look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
+    },
+    {
+      "slug": "florian-everhart",
+      "model": "Codex built-in image tool",
+      "prompt": "Art Nouveau illustration, flowing outlines, flat muted gold and green colors, floral background shapes. A perfume maker, an adult man of about 36, long light brown hair tied back, embroidered olive waistcoat, a small glass bottle held near his face, irises and curling vapor behind him, dreamy look. Waist-up, one person, face in the upper third, fully clothed in modest everyday or work clothes. No text, no letters, no logo, no watermark, no border, no frame. Original character, not from any existing series and not a likeness of any real person."
     }
   ]
 }
