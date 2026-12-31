@@ -76,7 +76,7 @@ function ReportRow({ report }: { report: AdminReport }) {
   return (
     <article aria-label={label} className="flex flex-col gap-2.5 panel p-5">
       <div className="flex flex-wrap items-center gap-2">
-        {report.reason === "minors" && <span className="tag bg-[rgba(194,65,75,0.9)] text-white">Minors</span>}
+        {report.reason === "minors" && <span className="tag bg-[rgba(194,65,75,0.9)] text-text">Minors</span>}
         <span className="font-semibold">{REPORT_REASON_LABELS[report.reason]}</span>
         <span className="text-[13px] text-subtle">{dateFormat.format(new Date(report.createdAt))}</span>
       </div>

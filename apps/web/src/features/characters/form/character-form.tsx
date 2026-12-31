@@ -97,7 +97,7 @@ function PreviewCard({ state, creatorHandle }: { state: FormState; creatorHandle
           />
         )}
       </div>
-      <div className="relative z-[1] -mt-[132px] w-[156px] rounded-[14px] shadow-[0_0_0_4px_#000,0_18px_40px_rgba(0,0,0,0.5)]">
+      <div className="relative z-[1] -mt-[132px] w-[156px] rounded-[14px] shadow-[0_0_0_4px_var(--color-bg),0_18px_40px_rgba(0,0,0,0.5)]">
         <CharacterCard
           linked={false}
           card={{
@@ -120,7 +120,7 @@ function PreviewCard({ state, creatorHandle }: { state: FormState; creatorHandle
 /** One box of the form, with a centered title and a short line under it. */
 function Box({ id, title, hint, children }: { id: string; title: string; hint: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="flex min-w-0 flex-col gap-3.5 rounded-[20px] bg-[#0d0d0f] p-5 max-[760px]:p-4">
+    <section aria-labelledby={id} className="flex min-w-0 flex-col gap-3.5 rounded-[20px] bg-surface p-5 max-[760px]:p-4">
       <div className="text-center">
         <h2 id={id} className="m-0 text-[15px] font-bold">
           {title}

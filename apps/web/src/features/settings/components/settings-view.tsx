@@ -175,7 +175,7 @@ export function SettingsView({ me }: { me: MeResponse }) {
         </p>
       )}
 
-      <Section title="Delete account" className="col-span-full bg-[#120a0c]">
+      <Section title="Delete account" className="col-span-full bg-[#211a19]">
         <p className="m-0 text-muted">
           This removes your account, your characters, your chats, your models, and your uploads. You cannot undo it.
           Your reports stay for the admin, without your name.

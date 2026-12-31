@@ -32,8 +32,8 @@ const shortNumber = new Intl.NumberFormat("en", { notation: "compact", maximumFr
 
 const HEALTH_STYLE: Record<OverviewHealthStatus, { box: string; badge: string }> = {
   ok: { box: "border-[rgba(34,197,94,0.35)]", badge: "bg-[rgba(34,197,94,0.16)] text-[#86efac]" },
-  some_problems: { box: "border-[rgba(245,194,107,0.4)]", badge: "bg-[rgba(245,194,107,0.16)] text-gold" },
-  down: { box: "border-[rgba(194,65,75,0.7)]", badge: "bg-[rgba(194,65,75,0.9)] text-white" },
+  some_problems: { box: "border-[rgba(242,182,97,0.4)]", badge: "bg-[rgba(242,182,97,0.16)] text-gold" },
+  down: { box: "border-[rgba(194,65,75,0.7)]", badge: "bg-[rgba(194,65,75,0.9)] text-text" },
 };
 
 /** The time zone of the browser. A day of the overview starts at midnight in this zone. */

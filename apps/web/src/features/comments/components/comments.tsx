@@ -106,7 +106,7 @@ function CommentRow({ comment, signedIn, onDeleted }: { comment: CharacterCommen
         </div>
       </div>
       {/* React puts the body in as text, so a comment cannot add markup to the page. */}
-      <p className="m-0 whitespace-pre-wrap text-[#e4e4e7] [overflow-wrap:anywhere]">{comment.body}</p>
+      <p className="m-0 whitespace-pre-wrap text-text [overflow-wrap:anywhere]">{comment.body}</p>
       {confirming && (
         <div className="flex flex-wrap items-center gap-2.5" role="group" aria-label="Delete this comment">
           <span>Delete this comment? You cannot undo this.</span>

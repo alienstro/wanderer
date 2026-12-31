@@ -27,7 +27,7 @@ const SEARCH_PAUSE_MS = 300;
 
 /** A sort or tag tab of the filter row. The pressed tab is white on dark gray. */
 const TAB =
-  "h-9 flex-none cursor-pointer rounded-full border-0 bg-transparent px-3.5 text-[13px] font-medium whitespace-nowrap text-muted hover:text-white aria-pressed:bg-surface-2 aria-pressed:font-bold aria-pressed:text-white";
+  "h-9 flex-none cursor-pointer rounded-full border-0 bg-transparent px-3.5 text-[13px] font-medium whitespace-nowrap text-muted hover:text-text aria-pressed:bg-surface-2 aria-pressed:font-bold aria-pressed:text-text";
 
 /** The query string of the Discover URL. It leaves out the default values. */
 function discoverParams({ q, tag, sort }: DiscoverQuery, cursor: string | null = null): URLSearchParams {
@@ -143,7 +143,7 @@ export function DiscoverView({ initial, q, tag, sort }: DiscoverQuery & { initia
             aria-label="All tags"
             aria-pressed={tag === null}
             onClick={() => go({ q, tag: null, sort })}
-            className="grid size-[38px] flex-none cursor-pointer place-items-center rounded-full border border-[#26262b] bg-transparent text-[#c4c4cc] aria-pressed:border-[#3a3a40] aria-pressed:bg-surface-2 aria-pressed:text-white"
+            className="grid size-[38px] flex-none cursor-pointer place-items-center rounded-full border border-line bg-transparent text-soft aria-pressed:border-field-line aria-pressed:bg-surface-2 aria-pressed:text-text"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <rect x="4" y="4" width="6" height="6" rx="2" />

@@ -39,9 +39,9 @@ function Definition({ detail }: { detail: CharacterDetail }) {
       {parts
         .filter(([, text]) => text)
         .map(([label, text]) => (
-          <div key={label} className="rounded-[14px] bg-[#0f0f11] px-4 py-3.5">
+          <div key={label} className="rounded-[14px] bg-surface px-4 py-3.5">
             <div className="mb-1 text-xs font-bold">{label}</div>
-            <p className="m-0 whitespace-pre-wrap text-[#a1a1aa] [overflow-wrap:anywhere]">{text}</p>
+            <p className="m-0 whitespace-pre-wrap text-muted [overflow-wrap:anywhere]">{text}</p>
           </div>
         ))}
     </div>
@@ -82,30 +82,30 @@ export function CharacterView({ detail, actions, children }: { detail: Character
             alt={detail.title}
             width={112}
             height={112}
-            className="relative z-[1] -mt-14 size-28 rounded-full object-cover object-[50%_15%] shadow-[0_0_0_4px_#000]"
+            className="relative z-[1] -mt-14 size-28 rounded-full object-cover object-[50%_15%] shadow-[0_0_0_4px_var(--color-bg)]"
           />
         ) : (
           <span
             aria-hidden="true"
-            className="relative z-[1] -mt-14 flex size-28 items-center justify-center rounded-full bg-[#26262b] text-[44px] font-bold text-[#5a5a64] shadow-[0_0_0_4px_#000]"
+            className="relative z-[1] -mt-14 flex size-28 items-center justify-center rounded-full bg-(--color-current) text-[44px] font-bold text-subtle shadow-[0_0_0_4px_var(--color-bg)]"
           >
             {detail.title.charAt(0).toUpperCase()}
           </span>
         )}
 
-        <h1 className="m-0 mt-3 text-2xl leading-[1.2] font-extrabold tracking-[-0.01em] [overflow-wrap:anywhere]">{detail.title}</h1>
+        <h1 className="m-0 mt-3 page-title [overflow-wrap:anywhere]">{detail.title}</h1>
         <span className="mt-0.5 text-xs text-subtle">
           Chat with <strong className="text-text">{detail.chatName || detail.title}</strong> · Made by{" "}
           <span className="font-semibold text-link">@{detail.creatorHandle}</span>
         </span>
-        <div className="mt-2.5 max-w-[56ch] text-[14px] leading-[1.6] text-pretty text-[#c4c4cc] [&_strong]:text-white">
+        <div className="mt-2.5 max-w-[56ch] text-[14px] leading-[1.6] text-pretty text-soft [&_strong]:text-text">
           <Markdown text={detail.bio} />
         </div>
         {(detail.tags.length > 0 || detail.isOwner) && (
           <div className="mt-2.5 flex flex-wrap justify-center gap-[5px]">
-            {detail.isOwner && <span className="inline-flex h-[22px] items-center rounded-full bg-surface-2 px-[9px] text-[11.5px] text-[#c4c4cc]">{statusLabel(detail)}</span>}
+            {detail.isOwner && <span className="inline-flex h-[22px] items-center rounded-full bg-surface-2 px-[9px] text-[11.5px] text-soft">{statusLabel(detail)}</span>}
             {detail.tags.map((tag) => (
-              <span key={tag.slug} className="inline-flex h-[22px] items-center rounded-full bg-surface-2 px-[9px] text-[11.5px] text-[#c4c4cc]">
+              <span key={tag.slug} className="inline-flex h-[22px] items-center rounded-full bg-surface-2 px-[9px] text-[11.5px] text-soft">
                 {tag.label}
               </span>
             ))}

@@ -34,12 +34,12 @@ export function LoginForm({ error }: { error?: LoginError }) {
   return (
     <div className="flex flex-col gap-5">
       {error ? (
-        <p role="alert" className="m-0 rounded-xl border border-[#5c2a30] bg-[#2a1517] px-3.5 py-2.5 text-error">
+        <p role="alert" className="m-0 rounded-xl border border-(--color-danger-hover) bg-danger px-3.5 py-2.5 text-error">
           {ERROR_TEXT[error]}
         </p>
       ) : null}
 
-      <div className="flex items-start gap-2.5 rounded-xl bg-[#18181c] p-3">
+      <div className="flex items-start gap-2.5 rounded-xl bg-(--color-current) p-3">
         <input
           id={checkboxId}
           type="checkbox"
@@ -47,7 +47,7 @@ export function LoginForm({ error }: { error?: LoginError }) {
           onChange={(event) => setAgreed(event.target.checked)}
           className="mt-0.5 size-[18px] flex-none accent-accent"
         />
-        <label htmlFor={checkboxId} className="text-[13px] leading-[1.55] text-[#d4d4d8]">
+        <label htmlFor={checkboxId} className="text-[13px] leading-[1.55] text-soft">
           I am 18 or older. I understand that the characters are AI, and that the chats are fiction. I agree to the{" "}
           <Link href="/terms">Terms of Service</Link> and the <Link href="/privacy">Privacy Policy</Link>.
         </label>

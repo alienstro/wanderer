@@ -1,27 +1,34 @@
 @import "tailwindcss";
 @import "./motion.css";
 
-/* The colors and fonts of the Wanderer prototype (Claude Design canvas, App.dc.html). */
+/* The colors and fonts of the redesign, named "The stage". See docs/decisions/0007-the-stage-look.md. */
 @theme {
-  --color-bg: #000000;
-  --color-sidebar: #000000;
-  --color-surface: #141416;
-  --color-surface-2: #1c1c1f;
-  --color-text: #f4f4f5;
-  --color-muted: #a1a1aa;
-  --color-subtle: #8c8c96;
-  --color-line: #1f1f24;
-  --color-field-line: #2a2a30;
-  --color-hover: #1c1c1f;
-  --color-current: #1c1c1f;
-  --color-accent: #5b9bff;
-  --color-accent-hover: #7cb0ff;
-  --color-link: #8db8ff;
-  --color-focus: #8db8ff;
-  --color-error: #fca5a5;
-  --color-gold: #f5c26b;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-cinzel), Georgia, serif;
+  --color-bg: #12191a;
+  --color-sidebar: #12191a;
+  --color-surface: #1a2424;
+  --color-surface-2: #1e292a;
+  --color-well: #0f1516;
+  --color-text: #eef1ec;
+  --color-soft: #c5cfcb;
+  --color-muted: #a9b5b1;
+  --color-subtle: #9aa7a3;
+  --color-line: #263132;
+  --color-field-line: #3d5253;
+  --color-hover: #1e292a;
+  --color-current: #26393a;
+  --color-current-hover: #2f4647;
+  --color-accent: #f2b661;
+  --color-accent-hover: #f7c883;
+  --color-on-accent: #1c1306;
+  --color-link: #f2b661;
+  --color-focus: #f2b661;
+  --color-error: #ffb09e;
+  --color-danger: #3a2220;
+  --color-danger-hover: #4d2c29;
+  --color-on-danger: #ffb9a8;
+  --color-gold: #f2b661;
+  --font-sans: var(--font-sofia), system-ui, sans-serif;
+  --font-display: var(--font-sofia-condensed), var(--font-sofia), system-ui, sans-serif;
   /* The motion curves. An open eases out (fast, then slow). A close eases in (slow, then fast). */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
@@ -46,10 +53,11 @@
 @layer base {
   body {
     margin: 0;
+    color-scheme: dark;
     background: var(--color-bg);
     color: var(--color-text);
     font-family: var(--font-sans);
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.5;
   }
 
@@ -64,29 +72,18 @@
 
   input::placeholder,
   textarea::placeholder {
-    color: #7c7c86;
+    color: var(--color-subtle);
   }
 }
 
 @layer components {
   .wordmark {
     font-family: var(--font-display);
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
     line-height: 1;
-    text-transform: uppercase;
-    color: var(--color-gold);
-    background: linear-gradient(180deg, #fbe3ae 0%, #f5c26b 55%, #d99a3e 100%);
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .logo-ring {
-    border-radius: 50%;
-    box-shadow:
-      0 0 0 2px var(--color-sidebar),
-      0 0 0 3.5px var(--color-gold);
+    color: var(--color-text);
   }
 
   .pill {
@@ -94,12 +91,12 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 18px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     font: inherit;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
@@ -112,10 +109,10 @@
     cursor: not-allowed;
   }
 
-  /* The accent is light, so the text on it is black. */
+  /* The accent is light, so the text on it is dark. */
   .pill-accent {
     background: var(--color-accent);
-    color: #000000;
+    color: var(--color-on-accent);
   }
 
   .pill-accent:not([aria-disabled="true"]):hover {
@@ -128,22 +125,22 @@
   }
 
   .pill-soft:hover {
-    background: #26262b;
+    background: var(--color-current-hover);
   }
 
   /* The white button is the main action of a page, such as "Start a chat". */
   .pill-light {
-    background: #ffffff;
-    color: #000000;
+    background: var(--color-text);
+    color: var(--color-bg);
   }
 
   .pill-light:not([aria-disabled="true"]):hover {
-    background: #e4e4e7;
+    background: #ffffff;
   }
 
   .pill-ghost {
     background: transparent;
-    color: #c4c4cc;
+    color: var(--color-soft);
   }
 
   .pill-ghost:hover {
@@ -152,12 +149,12 @@
   }
 
   .pill-danger {
-    background: #c2414b;
-    color: #ffffff;
+    background: var(--color-danger);
+    color: var(--color-on-danger);
   }
 
   .pill-danger:hover {
-    background: #d24f59;
+    background: var(--color-danger-hover);
   }
 
   .pill-sm {
@@ -214,7 +211,7 @@
     border: 0;
     border-radius: 10px;
     background: transparent;
-    color: #c4c4cc;
+    color: var(--color-soft);
     font: inherit;
     font-size: 14px;
     font-weight: 500;
@@ -281,7 +278,7 @@
   .nav:not([role="menuitem"]) {
     gap: 11px;
     padding: 0 14px;
-    border-radius: 999px;
+    border-radius: 8px;
   }
 
   .av {
@@ -289,11 +286,11 @@
     border-radius: 999px;
     object-fit: cover;
     object-position: 50% 12%;
-    background: #26262b;
+    background: #35494a;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: #c4c4cc;
+    color: var(--color-soft);
     font-weight: 600;
     overflow: hidden;
   }
@@ -303,10 +300,10 @@
     align-items: center;
     min-height: 30px;
     padding: 0 12px;
-    border-radius: 999px;
+    border-radius: 8px;
     border: 1px solid transparent;
     background: var(--color-surface-2);
-    color: #c4c4cc;
+    color: var(--color-soft);
     font: inherit;
     font-size: 12.5px;
     font-weight: 600;
@@ -315,7 +312,7 @@
   }
 
   .chip:hover {
-    background: #26262b;
+    background: var(--color-current-hover);
     color: var(--color-text);
   }
 
@@ -331,9 +328,9 @@
     display: inline-flex;
     align-items: center;
     padding: 2px 8px;
-    border-radius: 999px;
+    border-radius: 6px;
     background: var(--color-current);
-    color: #b4b4bc;
+    color: var(--color-soft);
     font-size: 11px;
     font-weight: 500;
   }
@@ -346,7 +343,7 @@
     align-items: center;
     justify-content: center;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: transparent;
     color: var(--color-muted);
     cursor: pointer;
@@ -379,7 +376,7 @@
     display: block;
     width: 100%;
     aspect-ratio: 3 / 4;
-    border-radius: 14px;
+    border-radius: 10px;
     overflow: hidden;
     color: #ffffff;
     text-decoration: none;
@@ -390,7 +387,7 @@
     inset: 0;
     border-radius: inherit;
     overflow: hidden;
-    background: #111114;
+    background: var(--color-surface);
   }
 
   /* A thin line on top of the image, as the frames of the landing page. */
@@ -419,7 +416,7 @@
     min-height: 30px;
     padding: 0 12px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: transparent;
     color: var(--color-muted);
     font: inherit;
@@ -429,7 +426,7 @@
   }
 
   .seg[aria-pressed="true"] {
-    background: #2c2c33;
+    background: var(--color-current);
     color: var(--color-text);
   }
 
@@ -450,7 +447,7 @@
     width: 34px;
     height: 20px;
     border-radius: 999px;
-    background: #3a3a42;
+    background: var(--color-field-line);
     transition: background 0.15s;
   }
 
@@ -461,7 +458,7 @@
     width: 16px;
     height: 16px;
     border-radius: 999px;
-    background: #e4e4e7;
+    background: var(--color-text);
     transition: transform 0.15s;
   }
 
@@ -615,12 +612,17 @@
     width: 100%;
     box-sizing: border-box;
     border: 1px solid var(--color-line);
-    border-radius: 12px;
-    background: var(--color-surface);
+    border-radius: 8px;
+    background: var(--color-surface-2);
     color: var(--color-text);
     font: inherit;
     font-size: 13.5px;
     padding: 10px 12px;
+  }
+
+  /* A panel is as light as a field, so a field in it is a dark well. */
+  .panel .field {
+    background: var(--color-well);
   }
 
   .field:hover {
@@ -630,7 +632,7 @@
   .field:focus {
     outline: none;
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px rgb(91 155 255 / 0.25);
+    box-shadow: 0 0 0 3px rgb(242 182 97 / 0.25);
   }
 
   /* The round icon buttons of the message bar. 44 px, so each one is easy to tap. */
@@ -651,7 +653,7 @@
   .composer-tool {
     position: relative;
     background: transparent;
-    color: #e4e4e7;
+    color: var(--color-text);
   }
 
   .composer-tool:hover {
@@ -677,7 +679,7 @@
 
   .composer-send {
     background: var(--color-accent);
-    color: #000000;
+    color: var(--color-on-accent);
   }
 
   .composer-send:not(:disabled):hover {
@@ -710,7 +712,7 @@
     min-height: 30px;
     padding: 0 10px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: transparent;
     color: var(--color-subtle);
     font: inherit;
@@ -736,7 +738,7 @@
     min-height: 40px;
     padding: 8px 14px;
     border: 0;
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--color-surface-2);
     color: #ffffff;
     font: inherit;
@@ -748,7 +750,7 @@
   }
 
   .choice:hover {
-    background: #26262b;
+    background: var(--color-current-hover);
   }
 
   .choice em {
@@ -761,7 +763,7 @@
     align-items: center;
     height: 40px;
     padding: 0 16px;
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--color-surface-2);
     animation: choice-pulse 1.4s ease-in-out infinite;
   }
@@ -844,23 +846,23 @@
     color: var(--color-subtle);
   }
 
-  /* The title of an app page, in the style of the landing page titles. */
+  /* The title of an app page. */
   .page-title {
     margin: 0;
-    font-size: clamp(30px, 3.4vw, 42px);
-    font-weight: 500;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
+    font-family: var(--font-display);
+    font-size: clamp(40px, 4.4vw, 64px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.005em;
   }
 
-  /* A box of content on an app page: a surface with a thin line, as the cards of the landing page. */
-  /* A box of the v2 design: a dark ground with no line around it. */
+  /* A box of content on an app page: a surface with no line around it. */
   .panel {
-    border-radius: 20px;
-    background: #0d0d0f;
+    border-radius: 12px;
+    background: var(--color-surface);
   }
 
-  /* The main area of each app page. The ground is plain black, as in the v2 design. */
+  /* The main area of each app page.  */
   .app-backdrop {
     position: relative;
     isolation: isolate;
@@ -870,13 +872,6 @@
   .dot-grid {
     background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.4px);
     background-size: 22px 22px;
-  }
-
-  /* A large title in the colors of the WANDERER name: from the violet of the accent to the gold of the ring. */
-  .gradient-title {
-    background: linear-gradient(100deg, var(--color-accent-hover) 0%, #c9a6ff 45%, var(--color-gold) 100%);
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
   }
 }
 
@@ -890,8 +885,8 @@
 
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"] .toast-action {
   background: var(--color-accent);
-  color: #ffffff;
-  border-radius: 999px;
+  color: var(--color-on-accent);
+  border-radius: 8px;
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="error"] [data-icon] {

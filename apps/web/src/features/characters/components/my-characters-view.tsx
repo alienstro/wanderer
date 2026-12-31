@@ -55,10 +55,10 @@ export function MyCharactersView() {
               <img key={src} src={src} alt="" className="size-full object-cover" />
             ))}
           </div>
-          <span className="relative z-[1] -mt-12 rounded-full shadow-[0_0_0_4px_#000]">
+          <span className="relative z-[1] -mt-12 rounded-full shadow-[0_0_0_4px_var(--color-bg)]">
             <Avatar name={me?.name ?? ""} src={me?.pictureUrl ?? null} size={96} />
           </span>
-          <h1 className="m-0 mt-3 text-2xl leading-[1.2] font-extrabold tracking-[-0.01em]">
+          <h1 className="m-0 mt-3 page-title">
             {me?.name}
             <span className="sr-only">: My characters</span>
           </h1>
@@ -106,14 +106,14 @@ export function MyCharactersView() {
               </ul>
               <Link
                 href="/create"
-                className="flex aspect-[3/4] flex-col items-center justify-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed border-[#33333a] text-muted no-underline hover:border-[#4a4a52]"
+                className="flex aspect-[3/4] flex-col items-center justify-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed border-line text-muted no-underline hover:border-field-line"
               >
-                <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-accent text-black">
+                <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-accent text-on-accent">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
                     <path d="M12 5v14M5 12h14" />
                   </svg>
                 </span>
-                <span className="font-semibold text-white">Create a character</span>
+                <span className="font-semibold text-text">Create a character</span>
               </Link>
             </div>
           )}

@@ -88,7 +88,7 @@ export function MessageItem({ message, speaker, editable, canRegenerate, onSave,
         ) : (
           <div
             className={`text-[14.5px] max-[760px]:text-[14px] max-[760px]:leading-[1.55] [overflow-wrap:anywhere] [&_em]:text-muted [&_p+p]:mt-3 ${
-              mine ? "rounded-[16px_16px_4px_16px] bg-[#26262b] px-3.5 py-2.5 leading-[1.6]" : "rounded-[16px_16px_16px_4px] bg-white/[0.07] px-[15px] py-[11px] leading-[1.65] text-[#ececef]"
+              mine ? "rounded-[16px_16px_4px_16px] bg-(--color-current) px-3.5 py-2.5 leading-[1.6]" : "rounded-[16px_16px_16px_4px] bg-white/[0.07] px-[15px] py-[11px] leading-[1.65] text-text"
             }`}
           >
             {typing ? (

@@ -73,12 +73,12 @@ export function LegalPage({
         {/* The violet glow comes from the sky of the logo. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_120%_at_15%_-20%,rgb(99_46_255/0.24),transparent_65%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_120%_at_15%_-20%,rgb(242_182_97/0.1),transparent_65%)]"
         />
         <div className="relative mx-auto flex max-w-[1080px] flex-col gap-12 px-4 pb-12 pt-5 sm:px-8">
           <div className="flex items-center justify-between gap-4">
             <span className="flex items-center gap-2.5">
-              <Image src="/logo.webp" alt="" width={32} height={32} className="logo-ring size-8 flex-none" priority />
+              <Image src="/logo.webp" alt="" width={32} height={32} className="size-8 flex-none" priority />
               <span className="wordmark">Wanderer</span>
             </span>
             <Link href="/login" className="pill pill-ghost pill-sm">
@@ -135,7 +135,7 @@ export function LegalPage({
               <h2 id={`${section.id}-title`} className="m-0 mb-3.5 text-[20px] font-semibold tracking-[-0.015em]">
                 {section.title}
               </h2>
-              <div className="flex flex-col gap-3 text-[15px] leading-[1.7] text-[#d4d4d8] [&_p]:m-0">
+              <div className="flex flex-col gap-3 text-[15px] leading-[1.7] text-soft [&_p]:m-0">
                 {section.body}
               </div>
             </section>

@@ -51,7 +51,7 @@ export function FeaturedBanner({ items }: { items: CharacterCard[] }) {
 
   return (
     <section aria-label="Featured" className="flex flex-col items-center gap-3">
-      <div className="relative h-60 w-full overflow-hidden rounded-[18px] bg-[#0d0d0f] max-[760px]:h-auto">
+      <div className="relative h-60 w-full overflow-hidden rounded-[18px] bg-surface max-[760px]:h-auto">
         <div aria-hidden="true" className="absolute -top-[30px] right-0 -bottom-[30px] grid w-[58%] grid-cols-6 gap-1.5 max-[760px]:w-full">
           {columns.map((column, i) => (
             <div key={i} className={`flex flex-col gap-1.5 ${i % 2 ? "-translate-y-12" : ""}`}>
@@ -61,16 +61,16 @@ export function FeaturedBanner({ items }: { items: CharacterCard[] }) {
             </div>
           ))}
         </div>
-        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,#0d0d0f_0%,#0d0d0f_42%,rgba(13,13,15,0.4)_62%,rgba(13,13,15,0)_80%)] max-[760px]:bg-[rgba(13,13,15,0.82)]" />
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,#1a2424_0%,#1a2424_42%,rgba(26,36,36,0.4)_62%,rgba(26,36,36,0)_80%)] max-[760px]:bg-[rgba(26,36,36,0.82)]" />
         <div className="relative flex h-full max-w-[520px] flex-col justify-center gap-2.5 px-11 py-8 max-[760px]:px-5 max-[760px]:py-6">
-          <h2 className="m-0 text-[28px] leading-[1.15] font-extrabold tracking-[-0.02em] text-[#a9c8ff]">{current.title}</h2>
-          <p className="m-0 text-[15px] text-[#e4e4e7]">
+          <h2 className="m-0 text-[28px] leading-[1.15] font-extrabold tracking-[-0.02em] text-accent">{current.title}</h2>
+          <p className="m-0 text-[15px] text-text">
             {chatsLabel(current.chatCount)}, made by @{current.creatorHandle}
             {current.tags.length > 0 && ` · ${current.tags.map((tag) => tag.label).join(", ")}`}
           </p>
           <div className="mt-1.5 flex flex-wrap gap-2">
             <StartButton key={current.id} characterId={current.id} />
-            <Link href={`/characters/${current.id}`} className="pill pill-sm bg-white/15 text-white hover:bg-white/25">
+            <Link href={`/characters/${current.id}`} className="pill pill-sm bg-white/15 text-text hover:bg-white/25">
               View character
             </Link>
           </div>
@@ -85,7 +85,7 @@ export function FeaturedBanner({ items }: { items: CharacterCard[] }) {
               aria-label={`Slide ${i + 1}: ${item.title}`}
               aria-pressed={i === slide}
               onClick={() => setSlide(i)}
-              className={`tap-target h-1 rounded-sm border-0 p-0 ${i === slide ? "w-7 bg-white" : "w-3.5 bg-[#3a3a40]"}`}
+              className={`tap-target h-1 rounded-sm border-0 p-0 ${i === slide ? "w-7 bg-white" : "w-3.5 bg-field-line"}`}
             />
           ))}
         </div>

@@ -433,8 +433,6 @@ Environment variables:
 - The exact package versions, pinned in the plan.
 - The wording of the roleplay system instruction and the reply-choices instruction.
 - The tag list. Start with the tags of the prototype.
-- The design tokens. Copy them from the prototype: background `#0E0E10`, sidebar `#131316`,
-  surfaces `#18181B` and `#1F1F23`, text `#F4F4F5`, accent `#632EFF`, logo gold `#F5C26B`,
-  Inter for the UI, and Cinzel for the logo name only.
+- The design tokens. They are in `apps/web/src/app/globals.css`, and ADR 0007 has the reasons.
 - Which seed characters go in the first database. The prototype images come from Pixabay and are
   for the prototype only.
