@@ -8,6 +8,10 @@ import { useMe } from "@/lib/query-provider";
 export function PhoneBar() {
   const pathname = usePathname();
   const { data: me } = useMe();
+  // A chat needs the full height of the phone, and it has its own link back.
+  if (/^\/chats\/./.test(pathname)) {
+    return null;
+  }
   const links = me
     ? [
         { href: "/discover", label: "Discover" },
@@ -20,7 +24,7 @@ export function PhoneBar() {
         { href: "/login", label: "Log in" },
       ];
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 hidden h-16 bg-well max-[760px]:flex">
+    <nav aria-label="Main" data-phone-bar className="fixed inset-x-0 bottom-0 z-20 hidden h-16 bg-well max-[760px]:flex">
       {links.map(({ href, label }) => (
         <Link
           key={href}

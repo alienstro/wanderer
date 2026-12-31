@@ -82,6 +82,61 @@
     }
   }
 
+  /* The chat: on a phone the portrait stands behind the top of the messages. */
+  .chat-portrait {
+    display: none;
+  }
+
+  .chat-round-btn {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(12 17 18 / 0.72);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .chat-scroll {
+    mask-image: linear-gradient(180deg, transparent 0, #000 32px);
+  }
+
+  @media (max-width: 760px) {
+    .chat-portrait {
+      position: absolute;
+      top: -34px;
+      left: 0;
+      z-index: -1;
+      display: block;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      mask-image: linear-gradient(0deg, transparent 32%, #000 72%);
+    }
+  }
+
+  /* The portrait of the character panel fades into the messages at its left and into the text under it. */
+  .panel-portrait {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: min(72%, 587px);
+    object-fit: cover;
+    object-position: 50% 0;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 38%), linear-gradient(0deg, transparent 4%, #000 46%);
+    mask-composite: intersect;
+  }
+
+  @media (max-width: 760px) {
+    .panel-portrait {
+      mask-image: linear-gradient(0deg, transparent 4%, #000 46%);
+    }
+  }
+
   /* One character of a list: the portrait fades into the page, and the name stands on the fade. */
   .cast-card {
     display: flex;

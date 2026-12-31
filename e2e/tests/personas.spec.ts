@@ -5,7 +5,7 @@ import { E2E_USERS } from "../support/users.js";
 test.describe("personas", () => {
   test.use({ storageState: E2E_USERS.reader.storageState });
 
-  test("a user adds a persona and a new chat shows it in the header", async ({ page }) => {
+  test("a user adds a persona and a new chat shows it in the panel", async ({ page }) => {
     await page.goto("/settings");
     await page.getByRole("button", { name: "Add persona" }).click();
     const dialog = page.getByRole("dialog", { name: "Add persona" });
@@ -19,6 +19,6 @@ test.describe("personas", () => {
     await page.goto(`/characters/${id}`);
     await page.getByRole("button", { name: "Start chat" }).click();
     await expect(page).toHaveURL(/\/chats\/[0-9a-f-]+$/);
-    await expect(page.locator("header").getByText("You play as")).toContainText("You play as Aria");
+    await expect(page.getByRole("complementary", { name: "About the character" }).getByText("You play as")).toContainText("You play as Aria");
   });
 });

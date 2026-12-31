@@ -147,8 +147,10 @@ Fields, in the order of the prototype:
 
 ### 4.5 Chat
 
-- The character's profile sits at the top. Messages have round avatars. The user's messages are
-  grey bubbles.
+- The words of the character are large text on the page. The user's messages are bubbles at the right.
+- The panel at the right has the portrait and the tabs Profile, Memory and Scenes. The user can hide it.
+  On a phone the portrait stands behind the top of the chat, and the panel covers the chat.
+- A chat on a phone has no bar at the bottom. A link at the top goes back to the chats.
 - Text in `*asterisks*` shows in italics as an action.
 - The AI reply streams word by word. A Stop button ends the stream.
 - **Regenerate** replaces the last AI reply with a new one. *(My call: no list of old versions.)*
@@ -158,7 +160,7 @@ Fields, in the order of the prototype:
 - A **Reply choices** switch in the text box bar turns the choices on or off. The setting stays
   for each user.
 - The text box is always there.
-- A chat without an active proxy shows a link to the proxy settings.
+- A chat without a model shows a box with a link to the model settings.
 
 ### 4.6 Proxies (model settings)
 

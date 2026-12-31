@@ -209,8 +209,8 @@ describe("top bar", () => {
 describe("phone bar", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("a user gets Discover, Chats, Create and You, and a chat marks Chats", async () => {
-    pathname = "/chats/chat1";
+  it("a user gets Discover, Chats, Create and You, and the current page has the mark", async () => {
+    pathname = "/chats";
     stubApi();
     renderWithClient(<PhoneBar />);
     expect(await screen.findByRole("link", { name: "You" })).toHaveAttribute("href", "/you");
@@ -218,7 +218,15 @@ describe("phone bar", () => {
     expect(screen.getByRole("link", { name: "Chats" })).toHaveAttribute("aria-current", "page");
   });
 
+  it("does not show in a chat, because the chat needs the full height", () => {
+    pathname = "/chats/chat1";
+    stubApi();
+    renderWithClient(<PhoneBar />);
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+  });
+
   it("a visitor gets Discover and Log in", () => {
+    pathname = "/discover";
     stubApi(null);
     renderWithClient(<PhoneBar />);
     expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(["Discover", "Log in"]);
