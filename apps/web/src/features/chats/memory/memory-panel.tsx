@@ -103,7 +103,7 @@ function MemoryForm({ chatId, memory, onSaved }: MemoryProps) {
 
   return (
     <>
-      <p className="m-0 text-sm text-muted">
+      <p className="m-0 text-soft">
         The character keeps these facts after old messages leave the chat history. Summarize writes a draft from
         the messages that the memory does not cover yet. Nothing changes until you save.
       </p>
@@ -128,9 +128,9 @@ function MemoryForm({ chatId, memory, onSaved }: MemoryProps) {
           </span>
         )}
       </div>
-      {note && <p className="m-0 text-[13px] text-muted">{note}</p>}
+      {note && <p className="m-0 text-muted">{note}</p>}
       {error && (
-        <p role="alert" className="m-0 text-[13px] text-error">
+        <p role="alert" className="m-0 text-error">
           {error}
         </p>
       )}

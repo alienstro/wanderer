@@ -13,7 +13,7 @@ export function ModelPicker({ models, onPick }: { models: string[]; onPick: (mod
   const shown = found.slice(0, SHOWN_MAX);
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl bg-surface p-3">
+    <div className="flex flex-col gap-2 rounded-[10px] bg-bg p-3">
       <input
         type="search"
         className="field"
@@ -30,7 +30,7 @@ export function ModelPicker({ models, onPick }: { models: string[]; onPick: (mod
             <li key={model}>
               <button
                 type="button"
-                className="w-full rounded-lg px-2.5 py-1.5 text-left break-all transition-colors hover:bg-hover active:bg-(--color-current)"
+                className="min-h-11 w-full cursor-pointer rounded-lg px-3 py-1.5 text-left break-all transition-colors hover:bg-hover active:bg-(--color-current)"
                 onClick={() => onPick(model)}
               >
                 {model}

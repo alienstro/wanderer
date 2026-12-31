@@ -63,8 +63,9 @@ test("a user deletes their account and lands on the login page", async ({ browse
   const context = await browser.newContext({ storageState: state });
   const page = await context.newPage();
   await page.goto("/settings");
-  await page.getByLabel("Type DELETE to confirm").fill("DELETE");
   await page.getByRole("button", { name: "Delete my account" }).click();
+  await page.getByLabel("Type DELETE to confirm").fill("DELETE");
+  await page.getByRole("button", { name: "Delete forever" }).click();
   await expect(page).toHaveURL(/\/login$/);
   await context.close();
 

@@ -2,23 +2,13 @@
 
 import { SettingsView } from "@/features/settings";
 import { useRequireLogin } from "@/lib/use-require-login";
-import { Avatar } from "@/components/ui/avatar";
 
 /** The account settings page. A visitor goes to /login. */
 export default function SettingsPage() {
   const me = useRequireLogin();
   return (
-    <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-3.5 px-8 pt-8 pb-14 max-[760px]:px-4">
-      <header className="mb-3 flex flex-col items-center gap-1 text-center">
-        {me && <Avatar name={me.name} src={me.pictureUrl} size={64} />}
-        <h1 className="m-0 mt-2 page-title">Settings</h1>
-        {me && (
-          <span className="text-subtle">
-            {me.name}
-            {me.handle && `, @${me.handle}`}
-          </span>
-        )}
-      </header>
+    <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-13 px-10 pt-8 pb-16 max-[760px]:px-4">
+      <h1 className="page-title text-center max-[900px]:text-left">Settings</h1>
       {me && <SettingsView me={me} />}
     </div>
   );

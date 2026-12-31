@@ -6,10 +6,10 @@ import { apiFetch } from "@/lib/api";
 
 function TestResult({ result }: { result: ProxyTestResult | "running" }) {
   if (result === "running") {
-    return <p className="m-0 text-muted">Testing…</p>;
+    return <p role="status" className="m-0 text-soft">Testing…</p>;
   }
   return result.ok ? (
-    <p className="m-0 text-muted">
+    <p role="status" className="m-0 text-soft">
       The proxy answered “{result.reply}” in {result.latencyMs} ms.
     </p>
   ) : (
@@ -42,34 +42,34 @@ function ProxyRow({ proxy, onEdit, onChanged }: { proxy: ProxyView; onEdit: () =
   }
 
   return (
-    <li className="flex flex-col gap-2.5 panel p-4">
+    <li className={`flex flex-col gap-2.5 border-b border-line px-5 py-3 last:border-b-0 max-[760px]:px-4 ${proxy.isActive ? "bg-(--color-current)" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col">
-          <span className="flex items-center gap-2 font-semibold">
+          <span className="flex items-center gap-2 text-[17px] font-bold">
             {proxy.name}
-            {proxy.isActive && <span className="rounded-full bg-accent px-2 py-0.5 text-xs text-on-accent">Active</span>}
+            {proxy.isActive && <span className="text-base font-semibold text-accent">Active</span>}
           </span>
-          <span className="truncate text-sm text-muted">
+          <span className="[overflow-wrap:anywhere] text-muted">
             {proxy.model} · {proxy.savedKey.name} ••••{proxy.savedKey.keyLast4}
           </span>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {!proxy.isActive && (
             <button
               type="button"
-              className="pill pill-accent pill-sm"
+              className="pill pill-soft"
               onClick={() => run(() => apiFetch(`/proxies/${proxy.id}/activate`, { method: "POST" }), "The proxy did not change.")}
             >
               Use
             </button>
           )}
-          <button type="button" className="pill pill-soft pill-sm" onClick={runTest}>
+          <button type="button" className="text-btn" onClick={runTest}>
             Test
           </button>
-          <button type="button" className="pill pill-soft pill-sm" onClick={onEdit}>
+          <button type="button" className="text-btn" onClick={onEdit}>
             Edit
           </button>
-          <button type="button" className="pill pill-ghost pill-sm" onClick={() => setConfirming(true)}>
+          <button type="button" className="text-btn text-on-danger" onClick={() => setConfirming(true)}>
             Delete
           </button>
         </div>
@@ -79,12 +79,12 @@ function ProxyRow({ proxy, onEdit, onChanged }: { proxy: ProxyView; onEdit: () =
           <span>Delete {proxy.name}? You cannot undo this.</span>
           <button
             type="button"
-            className="pill pill-danger pill-sm"
+            className="pill pill-danger"
             onClick={() => run(() => apiFetch(`/proxies/${proxy.id}`, { method: "DELETE" }), "The proxy did not delete.")}
           >
             Yes, delete
           </button>
-          <button type="button" className="pill pill-ghost pill-sm" onClick={() => setConfirming(false)}>
+          <button type="button" className="pill pill-ghost" onClick={() => setConfirming(false)}>
             Cancel
           </button>
         </div>
@@ -106,7 +106,7 @@ export function ProxyList({
   onChanged: () => void;
 }) {
   return (
-    <ul className="m-0 flex list-none flex-col gap-3 p-0">
+    <ul className="m-0 w-full list-none overflow-hidden rounded-xl bg-surface p-0">
       {proxies.map((proxy) => (
         <ProxyRow key={proxy.id} proxy={proxy} onEdit={() => onEdit(proxy)} onChanged={onChanged} />
       ))}

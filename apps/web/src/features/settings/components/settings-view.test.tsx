@@ -101,13 +101,14 @@ describe("SettingsView", () => {
   it("links to the Models page", () => {
     stubFetch();
     renderView();
-    expect(screen.getByRole("link", { name: "Manage models" }).getAttribute("href")).toBe("/settings/models");
+    expect(screen.getByRole("link", { name: "Add your own model" }).getAttribute("href")).toBe("/settings/models");
   });
 
   it("deletes the account only after the user types DELETE, then goes to /login", async () => {
     const fetchMock = stubFetch(204);
     renderView();
-    const button = screen.getByRole("button", { name: "Delete my account" });
+    await userEvent.click(screen.getByRole("button", { name: "Delete my account" }));
+    const button = screen.getByRole("button", { name: "Delete forever" });
     expect(button.hasAttribute("disabled")).toBe(true);
     await userEvent.type(screen.getByLabelText("Type DELETE to confirm"), "DELETE");
     expect(button.hasAttribute("disabled")).toBe(false);

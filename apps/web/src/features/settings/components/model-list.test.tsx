@@ -3,7 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { FreeModelView, ProxyView } from "@wanderer/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ModelTiles } from "./model-tiles";
+import { ModelList } from "./model-list";
 
 const freeModels: FreeModelView[] = [{ id: "f1", displayName: "DeepSeek V3", energyPrice: 1, isDefault: true, isActive: false }];
 
@@ -43,7 +43,7 @@ function renderTiles() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <ModelTiles />
+      <ModelList />
     </QueryClientProvider>,
   );
 }
@@ -52,8 +52,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("ModelTiles", () => {
-  it("shows a tile for each free model and each own model, with the active one checked, and an Add a model link", async () => {
+describe("ModelList", () => {
+  it("shows a row for each free model and each own model, with the active one checked, and a link to the models page", async () => {
     stubApi();
     renderTiles();
     const own = await screen.findByRole("radio", { name: /My OpenRouter key/ });
@@ -62,7 +62,7 @@ describe("ModelTiles", () => {
     const free = await screen.findByRole("radio", { name: /DeepSeek V3/ });
     expect(free).not.toBeChecked();
     expect(free.closest("label")).toHaveTextContent("1 energy for each reply");
-    expect(screen.getByRole("link", { name: "Add a model" })).toHaveAttribute("href", "/settings/models");
+    expect(screen.getByRole("link", { name: "Manage your models" })).toHaveAttribute("href", "/settings/models");
   });
 
   it("a click on a free model sends POST /free-models/<id>/activate", async () => {
