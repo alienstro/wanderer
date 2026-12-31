@@ -173,10 +173,10 @@ function HealthStrip({ status, health }: { status: OverviewHealthStatus | undefi
           <StatusIcon status={status} />
         </span>
         <div className="flex min-w-0 flex-col">
-          <span className="text-[13px] text-muted">Health</span>
+          <span className="text-[15px] text-muted">Health</span>
           <strong className="text-[22px] leading-tight font-semibold">{status ? OVERVIEW_HEALTH_LABELS[status] : "Checking…"}</strong>
           {health && (
-            <span className="text-[13px] text-muted">
+            <span className="text-[15px] text-muted">
               {tries === 0
                 ? "No AI replies in the last hour."
                 : `${health.failedReplies} of ${tries} AI replies failed in the last hour.`}
@@ -184,7 +184,7 @@ function HealthStrip({ status, health }: { status: OverviewHealthStatus | undefi
           )}
         </div>
       </div>
-      <p className="m-0 max-w-[64ch] flex-1 basis-[320px] text-[12px] leading-relaxed text-subtle">
+      <p className="m-0 max-w-[64ch] flex-1 basis-[320px] text-[14px] leading-relaxed text-muted">
         OK: few AI replies failed in the last hour. Some problems: 10% or more failed. Down: half or more of 5 or more
         replies failed, or the API does not answer.
       </p>
@@ -239,10 +239,10 @@ function StatusIcon({ status }: { status: OverviewHealthStatus | undefined }) {
 function PanelHeading({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <h2 id={id} className="m-0 text-base">
+      <h2 id={id} className="m-0 font-display text-[32px] leading-none font-extrabold">
         {title}
       </h2>
-      <p className="m-0 max-w-[64ch] text-[13px] text-muted">{children}</p>
+      <p className="m-0 max-w-[64ch] text-[15px] text-muted">{children}</p>
     </div>
   );
 }
@@ -251,7 +251,7 @@ function MetricGrid({ title, kind, stats }: { title: string; kind: "use" | "fail
   const metrics = OVERVIEW_METRICS.filter((metric) => metric.kind === kind);
   return (
     <section aria-label={title} className="flex flex-col gap-3">
-      <h2 className="m-0 text-base">{title}</h2>
+      <h2 className="m-0 font-display text-[32px] leading-none font-extrabold">{title}</h2>
       {kind === "use" ? (
         // The six cells share one panel in 2, 3 or 6 columns, so each row is full. Each cell draws its right and bottom
         // line, and the negative margin hides the outer ones.
@@ -259,10 +259,10 @@ function MetricGrid({ title, kind, stats }: { title: string; kind: "use" | "fail
           <div className="-mr-px -mb-px grid grid-cols-2 @2xl:grid-cols-3 @5xl:grid-cols-6">
             {metrics.map(({ key, label, help }) => (
               <div key={key} role="group" aria-label={label} className="flex flex-col gap-2 border-r border-b border-line p-4">
-                <span className="text-[13px] text-muted">{label}</span>
+                <span className="text-[15px] text-muted">{label}</span>
                 <span className="text-[28px] leading-none font-semibold tabular-nums">{formatTotal(stats.metrics[key].total)}</span>
                 <TrendLine label={label} days={stats.days} values={stats.metrics[key].series} accent="text-link" />
-                <p className="m-0 text-[12px] leading-snug text-subtle">{help}</p>
+                <p className="m-0 text-[14px] leading-snug text-muted">{help}</p>
               </div>
             ))}
           </div>
@@ -281,7 +281,7 @@ function MetricGrid({ title, kind, stats }: { title: string; kind: "use" | "fail
               >
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <span className="font-medium">{label}</span>
-                  <p className="m-0 text-[12px] leading-snug text-subtle">{help}</p>
+                  <p className="m-0 text-[14px] leading-snug text-muted">{help}</p>
                 </div>
                 <span
                   className={`text-right text-[24px] leading-none font-semibold tabular-nums @2xl:order-last ${total > 0 ? "text-error" : "text-subtle"}`}
@@ -307,7 +307,7 @@ function ProblemRow({ problem }: { problem: OverviewProblem }) {
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="font-semibold">{OVERVIEW_PROBLEM_LABELS[problem.type]}</span>
         <span className="text-[14px]">{problemReasonText(problem.reason)}</span>
-        <p className="m-0 flex flex-wrap gap-x-3 text-[13px] text-muted">
+        <p className="m-0 flex flex-wrap gap-x-3 text-[15px] text-muted">
           <span>{user ? `@${user.handle ?? "no handle"}` : "Deleted account"}</span>
           {character && (
             <Link href={`/characters/${character.id}`} className="text-link">
@@ -319,7 +319,7 @@ function ProblemRow({ problem }: { problem: OverviewProblem }) {
       <time
         dateTime={problem.createdAt}
         title={dateFormat.format(new Date(problem.createdAt))}
-        className="text-[13px] whitespace-nowrap text-subtle tabular-nums sm:text-right"
+        className="text-[15px] whitespace-nowrap text-subtle tabular-nums sm:text-right"
       >
         {relativeTime(problem.createdAt)}
       </time>
@@ -344,13 +344,13 @@ function TopList({ list, query, pager }: TopListProps) {
   return (
     <div className="flex flex-col gap-3">
       <h3 className="m-0 text-[14px] font-medium text-muted">{title}</h3>
-      {query.isError && <p className="m-0 text-[13px] text-muted">The list did not load. Select Refresh to try again.</p>}
-      {characters?.length === 0 && <p className="m-0 text-[13px] text-subtle">None in this period.</p>}
+      {query.isError && <p className="m-0 text-[15px] text-muted">The list did not load. Select Refresh to try again.</p>}
+      {characters?.length === 0 && <p className="m-0 text-[15px] text-muted">None in this period.</p>}
       {characters && characters.length > 0 && (
         <ol aria-label={title} className="m-0 flex list-none flex-col gap-3 p-0">
           {characters.map((character, index) => (
             <li key={character.id} className="grid grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5">
-              <span className="text-[13px] text-subtle tabular-nums">{firstRank + index}</span>
+              <span className="text-[15px] text-muted tabular-nums">{firstRank + index}</span>
               <Link href={`/characters/${character.id}`} className="truncate text-link">
                 {character.title}
               </Link>

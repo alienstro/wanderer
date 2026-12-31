@@ -86,12 +86,12 @@ describe("AdminReports", () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows the reason, the note, the character link, the creator, the reporter, and a Minors badge", async () => {
+  it("shows the reason, the note, the character link, the creator, the reporter, and a mark for minors", async () => {
     stubApi();
     renderView();
     const row = await screen.findByRole("article", { name: "Report about Mira" });
-    expect(within(row).getByText("Sexual content with minors")).toBeTruthy();
-    expect(within(row).getByText("Minors")).toBeTruthy();
+    expect(within(row).getByText(/^Sexual content with minors/)).toBeTruthy();
+    expect(within(row).getByText(/look at this first/)).toBeTruthy();
     expect(within(row).getByText("The bio says 15.")).toBeTruthy();
     expect(within(row).getByRole("link", { name: "Mira" }).getAttribute("href")).toBe("/characters/c1");
     expect(within(row).getByText(/@tian/)).toBeTruthy();
@@ -104,7 +104,7 @@ describe("AdminReports", () => {
     const row = await screen.findByRole("article", { name: "Report about Old one" });
     expect(within(row).getByText("Character deleted")).toBeTruthy();
     expect(within(row).getByText(/Deleted account/)).toBeTruthy();
-    expect(within(row).queryByText("Minors")).toBeNull();
+    expect(within(row).queryByText(/look at this first/)).toBeNull();
     expect(within(row).getByRole("button", { name: "Close" })).toBeTruthy();
     for (const name of ["Hide", "Delete", "Ban creator"]) {
       expect(within(row).queryByRole("button", { name })).toBeNull();
@@ -139,10 +139,10 @@ describe("AdminReports", () => {
     expect(await screen.findByText("This page is for the admin.")).toBeTruthy();
   });
 
-  it("shows No open reports. for an empty list", async () => {
+  it("shows No open reports for an empty list", async () => {
     stubApi([]);
     renderView();
-    expect(await screen.findByText("No open reports.")).toBeTruthy();
+    expect(await screen.findByText("No open reports")).toBeTruthy();
   });
 });
 
@@ -223,6 +223,6 @@ describe("AdminReports for a comment", () => {
     const row = await screen.findByRole("article", { name: "Report about Old one" });
     await userEvent.click(within(row).getByRole("button", { name: "Close" }));
     expect(await screen.findByRole("article", { name: "Report about Mira" })).toBeTruthy();
-    expect(screen.queryByText("No open reports.")).toBeNull();
+    expect(screen.queryByText("No open reports")).toBeNull();
   });
 });

@@ -18,10 +18,10 @@ export function AdminSection({
     <section aria-labelledby={id} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h2 id={id} className="m-0 text-base">
+          <h2 id={id} className="m-0 font-display text-[32px] leading-none font-extrabold">
             {title}
           </h2>
-          <p className="m-0 max-w-[64ch] text-[13px] text-muted">{hint}</p>
+          <p className="m-0 max-w-[64ch] text-[15px] text-muted">{hint}</p>
         </div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>
@@ -54,7 +54,7 @@ export const PRICE_CELL = {
 /** The column name of a cell, shown only on a phone, where the table has no header row. */
 export function PhoneLabel({ children }: { children: ReactNode }) {
   return (
-    <span aria-hidden="true" className="hidden text-[11px] text-subtle max-[760px]:block">
+    <span aria-hidden="true" className="hidden text-[14px] text-muted max-[760px]:block">
       {children}
     </span>
   );

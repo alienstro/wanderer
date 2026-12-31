@@ -144,7 +144,7 @@ export function FreeModelForm({ model, onSaved, onCancel }: { model?: AdminFreeM
   const openrouterId = model?.openrouterId ?? state.openrouterId.trim();
   return (
     <form aria-label={title} className="flex flex-col gap-4 p-5" noValidate onSubmit={submit}>
-      <h3 className="m-0 text-base font-semibold">{title}</h3>
+      <h3 className="m-0 font-display text-[28px] leading-none font-extrabold">{title}</h3>
       {!model && (
         <Field name="openrouterId" label="OpenRouter model ID" required hint="Such as google/gemma-4-31b-it:free. Test sends one short call before you save.">
           {({ inputId, describedBy }) => (
@@ -199,12 +199,12 @@ export function FreeModelForm({ model, onSaved, onCancel }: { model?: AdminFreeM
       </div>
       {!model && (
         <div className="flex flex-wrap gap-5">
-          <label className="flex items-center gap-2.5">
-            <input type="checkbox" className="accent-accent" checked={state.enabled} onChange={(event) => set({ enabled: event.target.checked })} />
+          <label className="flex min-h-11 items-center gap-3">
+            <input type="checkbox" className="size-[22px] accent-accent" checked={state.enabled} onChange={(event) => set({ enabled: event.target.checked })} />
             <span>On</span>
           </label>
-          <label className="flex items-center gap-2.5">
-            <input type="checkbox" className="accent-accent" checked={state.isDefault} onChange={(event) => set({ isDefault: event.target.checked })} />
+          <label className="flex min-h-11 items-center gap-3">
+            <input type="checkbox" className="size-[22px] accent-accent" checked={state.isDefault} onChange={(event) => set({ isDefault: event.target.checked })} />
             <span>Default</span>
           </label>
         </div>
@@ -242,10 +242,10 @@ export function FreeModelForm({ model, onSaved, onCancel }: { model?: AdminFreeM
       {model && removing && (
         <div className="flex flex-wrap items-center gap-2.5" role="group" aria-label={`Remove ${model.displayName}`}>
           <span>Remove {model.displayName}? Users who picked it go back to the default model.</span>
-          <button type="button" className="pill pill-danger pill-sm" onClick={remove}>
+          <button type="button" className="pill pill-danger" onClick={remove}>
             Yes, remove {model.displayName}
           </button>
-          <button type="button" className="pill pill-ghost pill-sm" onClick={() => setRemoving(false)}>
+          <button type="button" className="pill pill-ghost" onClick={() => setRemoving(false)}>
             Keep it
           </button>
         </div>

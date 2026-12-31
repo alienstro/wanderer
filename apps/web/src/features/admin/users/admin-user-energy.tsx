@@ -38,7 +38,7 @@ function FormMessage({ message }: { message: Message }) {
     return null;
   }
   return (
-    <p role={message.error ? "alert" : "status"} className={`m-0 text-[13px] ${message.error ? "text-error" : "text-muted"}`}>
+    <p role={message.error ? "alert" : "status"} className={`m-0 text-[15px] ${message.error ? "text-error" : "text-muted"}`}>
       {message.text}
     </p>
   );
@@ -94,7 +94,7 @@ function UserEnergyPanel({ user, onChanged }: { user: AdminUserEnergy; onChanged
   return (
     <section aria-label={`Energy of ${user.name}`} className="grid gap-6 p-5 lg:grid-cols-3">
       <form className="flex flex-col gap-3" noValidate onSubmit={(event) => event.preventDefault()}>
-        <h3 className="m-0 text-[14px] font-semibold">Change the balance</h3>
+        <h3 className="m-0 text-[17px] font-bold">Change the balance</h3>
         <Field name="amount" label="Amount (energy)" hint="A change lasts until the next refill at 00:00 UTC.">
           {({ inputId, describedBy }) => (
             <input
@@ -112,13 +112,13 @@ function UserEnergyPanel({ user, onChanged }: { user: AdminUserEnergy; onChanged
           )}
         </Field>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="pill pill-accent pill-sm" disabled={busy} onClick={() => adjust("add", 1)}>
+          <button type="button" className="pill pill-accent" disabled={busy} onClick={() => adjust("add", 1)}>
             Add
           </button>
-          <button type="button" className="pill pill-soft pill-sm" disabled={busy} onClick={() => adjust("add", -1)}>
+          <button type="button" className="pill pill-soft" disabled={busy} onClick={() => adjust("add", -1)}>
             Take away
           </button>
-          <button type="button" className="pill pill-soft pill-sm" disabled={busy} onClick={() => adjust("set", 1)}>
+          <button type="button" className="pill pill-soft" disabled={busy} onClick={() => adjust("set", 1)}>
             Set balance
           </button>
         </div>
@@ -126,7 +126,7 @@ function UserEnergyPanel({ user, onChanged }: { user: AdminUserEnergy; onChanged
       </form>
 
       <form className="flex flex-col gap-3" noValidate onSubmit={saveDaily}>
-        <h3 className="m-0 text-[14px] font-semibold">Daily amount</h3>
+        <h3 className="m-0 text-[17px] font-bold">Daily amount</h3>
         <Field name="daily" label="Own daily amount (energy)" hint="The balance at each refill. Empty uses the daily energy of the settings.">
           {({ inputId, describedBy }) => (
             <input
@@ -144,7 +144,7 @@ function UserEnergyPanel({ user, onChanged }: { user: AdminUserEnergy; onChanged
           )}
         </Field>
         <div>
-          <button type="submit" className="pill pill-soft pill-sm" disabled={busy}>
+          <button type="submit" className="pill pill-soft" disabled={busy}>
             Save daily amount
           </button>
         </div>
@@ -152,17 +152,17 @@ function UserEnergyPanel({ user, onChanged }: { user: AdminUserEnergy; onChanged
       </form>
 
       <div className="flex flex-col gap-3">
-        <h3 className="m-0 text-[14px] font-semibold">Last changes</h3>
-        {history.isPending && <p className="m-0 text-[13px] text-muted">Loading…</p>}
-        {history.isError && <p className="m-0 text-[13px] text-muted">The history did not load.</p>}
-        {history.data?.length === 0 && <p className="m-0 text-[13px] text-muted">No changes yet. The first action of the user fills the balance.</p>}
+        <h3 className="m-0 text-[17px] font-bold">Last changes</h3>
+        {history.isPending && <p className="m-0 text-[15px] text-muted">Loading…</p>}
+        {history.isError && <p className="m-0 text-[15px] text-muted">The history did not load.</p>}
+        {history.data?.length === 0 && <p className="m-0 text-[15px] text-muted">No changes yet. The first action of the user fills the balance.</p>}
         {history.data && history.data.length > 0 && (
           <ul className="m-0 flex list-none flex-col p-0">
             {history.data.map((entry) => (
-              <li key={entry.id} className="flex items-baseline justify-between gap-3 border-b border-line py-1.5 text-[13px] last:border-b-0">
+              <li key={entry.id} className="flex items-baseline justify-between gap-3 border-b border-line py-1.5 text-[15px] last:border-b-0">
                 <span className="flex flex-col">
                   <span>{ENERGY_REASON_LABELS[entry.reason]}</span>
-                  <span className="text-[12px] text-subtle">{dateFormat.format(new Date(entry.createdAt))}</span>
+                  <span className="text-[14px] text-muted">{dateFormat.format(new Date(entry.createdAt))}</span>
                 </span>
                 <span className={`tabular-nums ${entry.amount < 0 ? "text-muted" : "text-text"}`}>{signed(entry.amount)}</span>
               </li>
@@ -182,26 +182,26 @@ function UserRow({ user, open, onToggle }: { user: AdminUserEnergy; open: boolea
       <td className="max-w-[360px] py-3.5 pr-4 pl-4 max-[760px]:col-span-2 max-[760px]:max-w-none max-[760px]:p-0">
         <span className="block font-semibold text-text">
           {user.name}
-          {user.role === "admin" && <span className="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-normal text-muted">Admin</span>}
+          {user.role === "admin" && <span className="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-[14px] font-normal text-muted">Admin</span>}
         </span>
-        <span className="block truncate text-[13px] text-subtle">
+        <span className="block truncate text-[15px] text-muted">
           {user.handle ? `@${user.handle}` : "No handle"}
         </span>
-        <span className="block truncate text-[12px] text-subtle">{user.email}</span>
+        <span className="block truncate text-[14px] text-muted">{user.email}</span>
       </td>
       <td className="py-3.5 pr-4 tabular-nums max-[760px]:p-0">
-        <span className="block text-[11px] text-subtle min-[761px]:hidden">Balance</span>
-        <span className="text-[18px] font-semibold text-text">{user.balance}</span> <span className="text-[12px] text-subtle">energy</span>
+        <span className="block text-[14px] text-muted min-[761px]:hidden">Balance</span>
+        <span className="text-[18px] font-semibold text-text">{user.balance}</span> <span className="text-[14px] text-muted">energy</span>
       </td>
       <td className="py-3.5 pr-4 tabular-nums max-[760px]:p-0">
-        <span className="block text-[11px] text-subtle min-[761px]:hidden">Each day</span>
+        <span className="block text-[14px] text-muted min-[761px]:hidden">Each day</span>
         <span className="block">{user.dailyEnergy}</span>
-        <span className={`block text-[12px] ${user.ownDailyEnergy === null ? "text-subtle" : "text-link"}`}>
+        <span className={`block text-[14px] ${user.ownDailyEnergy === null ? "text-subtle" : "text-link"}`}>
           {user.ownDailyEnergy === null ? "global" : "own"}
         </span>
       </td>
       <td className="py-3 pr-4 text-right max-[760px]:col-span-2 max-[760px]:p-0 max-[760px]:text-left">
-        <button type="button" className="pill pill-soft pill-sm" aria-expanded={open} onClick={onToggle}>
+        <button type="button" className="text-btn" aria-expanded={open} onClick={onToggle}>
           Manage
         </button>
       </td>
@@ -264,17 +264,17 @@ export function AdminUserEnergyList() {
         <div className="panel overflow-hidden">
           <table className="w-full border-collapse text-left max-[760px]:block">
             <thead className="max-[760px]:hidden">
-              <tr className="text-[12px] text-subtle">
-                <th scope="col" className="py-2.5 pr-4 pl-4 font-medium">
+              <tr className="text-[14px] text-muted">
+                <th scope="col" className="py-3 pr-4 pl-4 font-medium">
                   User
                 </th>
-                <th scope="col" className="py-2.5 pr-4 font-medium">
+                <th scope="col" className="py-3 pr-4 font-medium">
                   Balance now
                 </th>
-                <th scope="col" className="py-2.5 pr-4 font-medium">
+                <th scope="col" className="py-3 pr-4 font-medium">
                   Each day
                 </th>
-                <th scope="col" className="py-2.5 pr-4">
+                <th scope="col" className="py-3 pr-4">
                   <span className="sr-only">Manage</span>
                 </th>
               </tr>
@@ -303,7 +303,7 @@ export function AdminUserEnergyList() {
       )}
       {users.data && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-[13px] text-muted tabular-nums">
+          <span className="text-[15px] text-muted tabular-nums">
             {users.data.total} {users.data.total === 1 ? "user" : "users"}
           </span>
           <NumberedPager
