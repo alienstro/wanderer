@@ -104,7 +104,7 @@ export function LandingView({ characters }: { characters: Card[] }) {
     <div className="min-h-screen overflow-x-clip">
       <SessionRedirect />
       <header className="sticky top-0 z-30 px-2 sm:px-4">
-        <div className="flex items-center justify-between gap-3 rounded-b-[18px] border border-t-0 border-line bg-sidebar/85 py-2.5 pr-2.5 pl-1 backdrop-blur-md sm:pr-3">
+        <div className="flex items-center justify-between gap-3 rounded-b-[18px] border border-t-0 border-line bg-bg/85 py-2.5 pr-2.5 pl-1 backdrop-blur-md sm:pr-3">
           <Logo />
           <nav aria-label="On this page" className="hidden items-center gap-1 lg:flex">
             {ANCHORS.map((anchor) => (
@@ -281,7 +281,7 @@ export function LandingView({ characters }: { characters: Card[] }) {
         </section>
 
         <section aria-labelledby="start-title" className={`py-16 sm:py-24 ${GUTTER}`}>
-          <div className="dot-grid relative flex flex-col items-center gap-6 overflow-hidden rounded-[32px] border border-line bg-sidebar px-6 pt-16 text-center sm:pt-24">
+          <div className="dot-grid relative flex flex-col items-center gap-6 overflow-hidden rounded-[32px] border border-line bg-bg px-6 pt-16 text-center sm:pt-24">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_100%,rgb(242_182_97/0.1),transparent_70%)]"
@@ -318,7 +318,7 @@ export function LandingView({ characters }: { characters: Card[] }) {
           WANDERER
         </p>
         <div className={`relative -mt-[5vw] pb-8 ${GUTTER}`}>
-          <div className="flex flex-col gap-8 rounded-[24px] border border-line bg-sidebar p-7 sm:p-10">
+          <div className="flex flex-col gap-8 rounded-[24px] border border-line bg-bg p-7 sm:p-10">
             <div className="grid gap-8 md:grid-cols-[1.6fr_repeat(3,1fr)]">
               <div className="flex flex-col gap-3">
                 <Logo />

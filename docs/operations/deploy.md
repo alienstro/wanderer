@@ -188,7 +188,7 @@ Run `pnpm smoke` first. It checks the health routes, the login page, and the hom
 3. Expected: the handle step opens. Pick a handle. Expected: the home page opens.
 4. In the browser developer tools, find the cookie `__Host-wanderer_session` on
    `wanderer-api.alienstro.xyz`. Expected: `HttpOnly`, `Secure`, `SameSite=Lax`, and no `Domain`.
-5. Click the model card at the foot of the sidebar (**Add a model**). Add a proxy with a real API
+5. Click **Add a model** in the top bar. Add a proxy with a real API
    key, then click **Test**.
    Expected: "The proxy answered" with the time.
 6. Open a character, pick an opening, and click **Start a new chat**. Send a message.

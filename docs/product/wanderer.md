@@ -90,14 +90,16 @@ The Privacy Policy must include at least:
 
 ### 4.2 Home and Discover
 
-- A left sidebar has Create, Discover, For you, My characters, a Recent list of chats, the active
-  model card, and the user row. On a phone, the sidebar becomes a top bar.
+- A top bar has Discover, My characters, the faces of the newest chats, the energy, Create and the
+  account menu. On a phone, a bar at the bottom has Discover, Chats, Create and You.
+- "Your chats" (`/chats`) lists the newest chat with each character. "You" (`/you`) has the energy,
+  the active model and the links of the account menu.
 - "Welcome back, {name}" and a "Continue your chat" banner with the last line of the latest chat.
 - **For you:** characters with the tags that the user chats with most.
 - **Popular stories:** tall image cards with a chat count, tags, and the creator.
 - **Search:** title, chat name, tags, and creator handle.
 - **Filters:** one tag at a time, and the sort "Most chats" or "Newest".
-- Page content fills the width next to the sidebar. Only long text lines have a width limit.
+- Page content fills the width. Only long text lines have a width limit.
 - Visitors without a login can see Discover and character pages. A chat needs a login.
   *(My call. See section 12.)*
 
@@ -156,7 +158,7 @@ Fields, in the order of the prototype:
 
 - Each user adds proxies with: Name, Proxy URL, "Add /chat/completions", API key with Show or Hide,
   Model, and an optional Custom prompt.
-- The user picks one active proxy. The sidebar model card shows its name and model.
+- The user picks one active proxy. The "You" page and the model settings show its name.
 - **Test** sends a small request and shows the result.
 - After a save, the screen shows the key only as `••••3f9a`. The backend never sends a saved key
   back to the browser.

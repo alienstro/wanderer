@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 function Frame({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div aria-hidden="true" className="dot-grid pointer-events-none rounded-[20px] border border-line bg-bg p-3 select-none sm:p-5">
-      <div className="flex flex-col gap-4 rounded-[14px] border border-line bg-sidebar p-4 shadow-[0_24px_60px_rgb(0_0_0/0.45)] sm:p-5">
+      <div className="flex flex-col gap-4 rounded-[14px] border border-line bg-bg p-4 shadow-[0_24px_60px_rgb(0_0_0/0.45)] sm:p-5">
         <span className="self-start rounded-[5px] bg-accent px-2 py-0.5 text-[12px] font-medium text-on-accent">{label}</span>
         {children}
       </div>

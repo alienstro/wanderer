@@ -1,4 +1,4 @@
-# The sidebar shows the energy balance (issue #65)
+# The app shows the energy balance (issue #65)
 
 Date: 2026-10-25
 Status: draft for review
@@ -18,8 +18,7 @@ costs more than the balance, the page tells the user why it failed and when to t
 
 ## Goals
 
-- Each signed-in user sees "Energy <balance> / <daily amount>", a bar, and the refill time in
-  the sidebar.
+- Each signed-in user sees "Energy <balance> / <daily amount>", a bar, and the refill time.
 - The balance changes after each action, with no page reload.
 - A failed spend says "Not enough energy", with the price, the balance and the refill time.
 - The "Generate scene" button shows the price of one scene image.
@@ -39,37 +38,27 @@ costs more than the balance, the page tells the user why it failed and when to t
 
 ## Decisions of the user
 
-- Each user with a session sees the energy in the sidebar. This includes a user with their own
+- Each user with a session sees the energy in the top bar and on the "You" page. This includes a user with their own
   API key, because each scene image costs energy for each user
   (`apps/api/src/scenes/scenes.service.ts:32`).
-- The card shows the number and a bar (mockup option B).
+- The top bar shows the number. The "You" page shows the number and a bar.
 - The bar has one color at each level. There is no low-energy warning.
 - The toast text below is approved.
 
-## The sidebar card
+## Where it shows
 
-The model card (`apps/web/src/features/shell/components/model-card.tsx`) gets an energy part under
-the model lines.
+The top bar shows a bolt and the balance, with a link to the model settings. A hover and a screen
+reader get the full text, such as "Energy 12 / 50. Refills at 8:00 AM." A user with no model sees
+"Add a model" there.
 
-| User | Model lines | Energy label |
-|---|---|---|
-| Free model | "Model", then the free model name | "Energy" |
-| Own API key | "Model", the proxy name, the model id (as now) | "Energy for scenes" |
-| No model | "Model", then "Add a model" (as now) | "Energy for scenes" |
-
-The energy part has three lines:
+The "You" page shows three lines:
 
 1. The label on the left, "12 / 50" on the right.
 2. A bar. Its width is `balance / dailyEnergy`, from 0% to 100%.
 3. "Refills at 8:00 AM" in the local time of the browser.
 
-A visitor sees no card, as now.
-
-### The rail
-
-The rail (the narrow sidebar) hides the model card now. In the rail, a small energy icon with the
-balance number shows in place of the card. A hover or a keyboard focus shows the full text, such as
-"Energy 12 / 50. Refills at 8:00 AM." The text uses the `.side-label` tooltip of the other rail items.
+The label is "Energy" on a free model, and "Energy for scenes" for each other user. A visitor sees no
+energy.
 
 ## The data
 
@@ -80,12 +69,12 @@ balance number shows in place of the card. A hover or a keyboard focus shows the
 (`apps/api/src/free-models/free-models.service.ts:73`). The value is null when `model` is not
 `"free"`.
 
-This keeps the card on one request. A second request to `GET /free-models` for one name is
+This keeps the energy on one request. A second request to `GET /free-models` for one name is
 slower and has two loading states.
 
 ### The web query
 
-- One hook, `useEnergy()`, loads `GET /energy`. The card, the scene button and the chat read this
+- One hook, `useEnergy()`, loads `GET /energy`. The top bar, the scene button and the chat read this
   one query. The key is `["energy", userId, proxyId]`, because a logout does not clear the cache.
   A new user or a new model loads the energy again. A refresh uses the `["energy"]` prefix.
 - The query runs only when `useMe()` has a user.
@@ -96,7 +85,7 @@ slower and has two loading states.
   - a memory draft ends, with a result or an error,
   - a scene image ends, with a result or an error,
   - each `energy_low` error.
-- After `nextRefillAt`, the page refetches `["energy"]` one time, so the card shows the full
+- After `nextRefillAt`, the page refetches `["energy"]` one time, so the app shows the full
   amount with no reload. The wait stays from 1 minute to 1 day. A longer timer delay runs at once,
   and a wrong clock can show the refill in the past.
 - The page also refetches the energy when the user comes back to the tab, because the timer stops
@@ -131,12 +120,11 @@ These choices are mine, not the user's. The user can change each one.
 - The toast shows only the clock time, not "tomorrow". The refill is always less than 24 hours
   away.
 - The "Generate scene" button stays active when the balance is low. A click shows the reason.
-- The rail hover uses the `.side-label` tooltip of the other rail items, not the `title` attribute.
 - The energy display parts go in a new web feature folder, `apps/web/src/features/energy/`. The
   shell and the chats import it through its `index.ts`.
 - The numbers show with no trailing zeros, such as 1.5 and 12. The API already sends them so.
 - The text of the memory draft message follows the approved toast text.
-- When `GET /energy` fails, the card shows the model lines and no energy part.
+- When `GET /energy` fails, the top bar and the "You" page show no energy.
 - The bar width stays from 0% to 100%. An admin can give more than the daily amount, and the
   daily amount can be 0.
 
@@ -152,13 +140,13 @@ These choices are mine, not the user's. The user can change each one.
 
 ## Done when
 
-- A user on a free model sees "Energy <balance> / <daily amount>" and a bar in the sidebar card.
+- A user on a free model sees "Energy <balance> / <daily amount>" with a bar on the "You" page.
 - A user with their own API key sees "Energy for scenes" with the balance and the bar.
-- The card shows the next refill time in the local time of the user.
+- The page shows the next refill time in the local time of the user.
 - After one reply, the balance goes down by the reply price with no page reload.
 - With a balance below the reply price, a send shows "Not enough energy" with the refill time.
 - With a balance below the scene price, "Generate scene" shows "Not enough energy" with the
   refill time.
 - The "Generate scene" button shows the scene price.
 - A real rate limit (429 with no `energy_low`) still shows the rate-limit message.
-- After 00:00 UTC, the card shows the full daily amount with no reload.
+- After 00:00 UTC, the app shows the full daily amount with no reload.

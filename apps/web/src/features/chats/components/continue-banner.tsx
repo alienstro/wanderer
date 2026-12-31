@@ -9,7 +9,7 @@ import { useRecentChats } from "../recent-chats-query";
 /** "Continue your chat": the latest chat of the user, with its last line. Nothing shows with no chats. */
 export function ContinueBanner() {
   const { data: me } = useMe();
-  // The same query as the Recent list in the sidebar. Its first chat is the latest chat of the user.
+  // The same query as the faces in the top bar. Its first chat is the latest chat of the user.
   const chats = useRecentChats();
   const latest = chats.data?.items[0];
   if (!me || !latest) {

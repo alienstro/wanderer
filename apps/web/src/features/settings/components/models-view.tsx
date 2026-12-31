@@ -25,7 +25,7 @@ export function ModelsView() {
     enabled: me !== undefined,
   });
 
-  // A change applies at once: the keys, the models, and the sidebar model card load again.
+  // A change applies at once: the keys, the models, and the active model load again.
   // A key change also changes the models, which show the key name, and a model change changes the key counts.
   function refresh() {
     void queryClient.invalidateQueries({ queryKey: ["api-keys"] });

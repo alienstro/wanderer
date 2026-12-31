@@ -270,8 +270,8 @@ export function ChatView({ chatId }: { chatId: string }) {
     void run(`/chats/${chatId}/messages`, { content }, null, { text: content, fromBox });
 
   return (
-    // On a phone the chat fills the screen under the 56 px top bar of SidebarDrawer.
-    <div className="flex h-screen max-[760px]:h-[calc(100dvh-56px)]">
+    // The chat fills the screen between the 64 px bar of the shell and the other edge.
+    <div className="flex h-[calc(100dvh-64px)]">
       <section aria-label="Chat" className="relative isolate flex min-w-0 flex-1 flex-col overflow-hidden bg-bg">
         <ChatGlow src={character.src} />
         <PanelToggle open={panelOpen} onToggle={() => setPanelPicked(!panelOpen)} />

@@ -47,7 +47,7 @@ export function SettingsView({ me }: { me: MeResponse }) {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState(false);
 
-  /** Saves a change and puts the new /me answer in the cache, so the sidebar and the chat see it at once. */
+  /** Saves a change and puts the new /me answer in the cache, so the top bar and the chat see it at once. */
   async function save(path: string, method: string, body?: UpdateMeRequest): Promise<void> {
     const updated = await apiFetch<MeResponse>(path, { method, body: body ? JSON.stringify(body) : undefined });
     queryClient.setQueryData(["me"], updated);
