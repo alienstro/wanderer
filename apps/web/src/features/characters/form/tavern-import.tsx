@@ -73,7 +73,7 @@ export function TavernImport({ onImported }: { onImported: (draft: Partial<Chara
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={inputId} className="pill pill-soft pill-sm relative self-start">
+      <label htmlFor={inputId} className="pill pill-soft relative self-start focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
         {busy ? "Importing…" : "Import a character card"}
         <input
           id={inputId}
@@ -88,7 +88,7 @@ export function TavernImport({ onImported }: { onImported: (draft: Partial<Chara
         />
       </label>
       {error && (
-        <span role="alert" className="text-[13px] text-error">
+        <span role="alert" className="text-error">
           {error}
         </span>
       )}

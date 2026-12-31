@@ -227,14 +227,14 @@
   .chip {
     display: inline-flex;
     align-items: center;
-    min-height: 30px;
-    padding: 0 12px;
+    min-height: 44px;
+    padding: 0 16px;
     border-radius: 8px;
     border: 1px solid transparent;
-    background: var(--color-surface-2);
+    background: var(--color-current);
     color: var(--color-soft);
     font: inherit;
-    font-size: 12.5px;
+    font-size: 16px;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
@@ -284,14 +284,14 @@
   }
 
   .seg {
-    min-height: 30px;
+    min-height: 40px;
     padding: 0 12px;
     border: 0;
     border-radius: 8px;
     background: transparent;
     color: var(--color-muted);
     font: inherit;
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
   }
@@ -481,13 +481,14 @@
     display: block;
     width: 100%;
     box-sizing: border-box;
-    border: 1px solid var(--color-line);
+    border: 1px solid transparent;
     border-radius: 8px;
     background: var(--color-surface-2);
     color: var(--color-text);
     font: inherit;
-    font-size: 13.5px;
-    padding: 10px 12px;
+    font-size: 17px;
+    line-height: 1.5;
+    padding: 10px 15px;
   }
 
   /* A panel is as light as a field, so a field in it is a dark well. */
@@ -501,8 +502,11 @@
 
   .field:focus {
     outline: none;
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px rgb(242 182 97 / 0.25);
+    box-shadow: inset 0 0 0 2px var(--color-focus);
+  }
+
+  .field[aria-invalid="true"] {
+    box-shadow: inset 0 0 0 2px var(--color-error);
   }
 
   /* The icon buttons of the message bar. 44 px, so each one is easy to tap. */
@@ -728,14 +732,14 @@
   }
 
   .label {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--color-text);
   }
 
   .hint {
-    font-size: 12px;
-    color: var(--color-subtle);
+    font-size: 14px;
+    color: var(--color-muted);
   }
 
   /* The title of an app page. */

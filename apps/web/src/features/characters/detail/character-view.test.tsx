@@ -135,7 +135,7 @@ describe("character page", () => {
     expect(screen.queryByRole("complementary", { name: "Character settings" })).not.toBeInTheDocument();
 
     expect(await screen.findByRole("heading", { name: "Everyone can see this character" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("checkbox", { name: /Public/ }));
+    await userEvent.click(screen.getByRole("switch", { name: "Public" }));
 
     await vi.waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
@@ -144,7 +144,7 @@ describe("character page", () => {
       ),
     );
     expect(await screen.findByRole("heading", { name: "Only you see this character" })).toBeInTheDocument();
-    expect(screen.getByRole("checkbox", { name: /Public/ })).not.toBeChecked();
+    expect(screen.getByRole("switch", { name: "Public" })).not.toBeChecked();
   });
 
   it("Delete asks first, Cancel keeps the character, and the second Delete sends DELETE and goes to /my-characters", async () => {

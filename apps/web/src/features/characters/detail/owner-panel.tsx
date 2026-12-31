@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { CharacterDetail, CharacterInput } from "@wanderer/shared";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Switch } from "@/components/ui/form-field";
 import { apiFetch } from "@/lib/api";
 import { nameAndRole, statusLabel } from "@/lib/format";
 
@@ -13,24 +14,6 @@ const WHO_SEES_IT: Record<string, string> = {
   Private: "Only you see this character",
   Published: "Everyone can see this character",
 };
-
-function Switch({ label, hint, checked, disabled, onChange }: { label: string; hint: string; checked: boolean; disabled: boolean; onChange: (checked: boolean) => void }) {
-  return (
-    <label className="flex cursor-pointer items-start gap-3.5">
-      <input
-        type="checkbox"
-        checked={checked}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-        className="mt-px size-[22px] flex-none accent-accent"
-      />
-      <span className="flex flex-col">
-        <span className="font-bold">{label}</span>
-        <span className="text-muted">{hint}</span>
-      </span>
-    </label>
-  );
-}
 
 /** The settings that only the creator sees. Each change saves at once with PATCH. `confirming` shows the delete question. */
 export function OwnerPanel({
@@ -98,6 +81,7 @@ export function OwnerPanel({
       <div className="panel flex flex-col gap-4 p-6">
         <h2 className="m-0 font-display text-[30px] leading-none font-extrabold">{WHO_SEES_IT[statusLabel(detail)]}</h2>
         <Switch
+          name="isPublic"
           label="Public"
           hint="It shows on Discover and in search."
           checked={detail.isPublic}
@@ -105,6 +89,7 @@ export function OwnerPanel({
           onChange={(isPublic) => void save({ isPublic })}
         />
         <Switch
+          name="definitionVisible"
           label="Definition visible"
           hint="Players can read the personality and scenario."
           checked={detail.definitionVisible}

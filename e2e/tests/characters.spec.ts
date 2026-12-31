@@ -11,7 +11,7 @@ test.describe("as the creator", () => {
     await page.getByLabel("Bio").fill("A smith in a quiet town.");
     await page.getByRole("button", { name: "Fantasy" }).click();
     await page.getByLabel("Personality").fill("Direct and warm.");
-    await page.getByLabel("Message 1 text").fill("*Mira puts down the hammer.* Welcome.");
+    await page.getByLabel("Opening 1 text").fill("*Mira puts down the hammer.* Welcome.");
     await page.getByRole("button", { name: "Publish" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Mira the Smith" })).toBeVisible();
 

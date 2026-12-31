@@ -25,7 +25,7 @@ export function Field({
       <label htmlFor={inputId} className="label">
         {label}
         {required && (
-          <span className="text-link" aria-hidden="true">
+          <span className="text-accent" aria-hidden="true">
             {" "}
             *
           </span>
@@ -33,7 +33,7 @@ export function Field({
       </label>
       {children({ inputId, describedBy })}
       {error && (
-        <span id={errorId} className="text-[13px] text-error">
+        <span id={errorId} className="text-[15px] text-error">
           {error}
         </span>
       )}
@@ -46,22 +46,41 @@ export function Field({
   );
 }
 
-/** An on/off switch with its label and hint, as a button with role "switch". */
-export function Switch({ name, label, hint, checked, onChange }: { name: string; label: string; hint: string; checked: boolean; onChange: (value: boolean) => void }) {
+/** An on/off setting: a checkbox with its label and hint at the right. A click on the text changes it too. */
+export function Switch({
+  name,
+  label,
+  hint,
+  checked,
+  disabled,
+  onChange,
+}: {
+  name: string;
+  label: string;
+  hint: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (value: boolean) => void;
+}) {
   const hintId = useId();
   return (
-    <div data-field={name} className="flex items-start justify-between gap-4 rounded-xl bg-surface px-3.5 py-3">
+    <label data-field={name} className="flex min-h-12 cursor-pointer items-start gap-3.5">
+      <input
+        type="checkbox"
+        role="switch"
+        aria-label={label}
+        aria-describedby={hintId}
+        checked={checked}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.checked)}
+        className="mt-px size-[22px] flex-none accent-accent"
+      />
       <span className="flex flex-col">
-        <span className="label">{label}</span>
-        <span id={hintId} className="hint">
+        <span className="font-bold">{label}</span>
+        <span id={hintId} className="text-muted">
           {hint}
         </span>
       </span>
-      <button type="button" role="switch" aria-checked={checked} aria-label={label} aria-describedby={hintId} className="switch" onClick={() => onChange(!checked)}>
-        <span className="track">
-          <span className="knob" />
-        </span>
-      </button>
-    </div>
+    </label>
   );
 }
