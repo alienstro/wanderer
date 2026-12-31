@@ -108,14 +108,17 @@ The Privacy Policy must include at least:
 
 ### 4.3 Character page
 
-- A banner with a blurred copy of the image, the image, the title, "Chat with {name}", the creator,
-  the chat count, the bio, and the tags.
-- **Start a new chat**, after the user picks one of the first messages ("How the story starts").
+- The portrait on the stage, with the name, the role and the buttons. The bio, the tags, the creator and
+  the counts are at its left.
+- **How the story opens:** the first four lines of the first opening. See
+  [ADR 0007](../decisions/0007-the-stage-look.md).
+- **Start chat**, or **Continue latest chat** and **Start a new chat** when the user has a chat. The user
+  picks a different opening in the chat.
+- **About:** the full bio, when the bio is too long for the stage.
 - **Your chats:** the chats of this user with this character, with open and delete.
 - **Definition:** the Personality and the Scenario, or the text "The creator keeps the definition of
   this character hidden."
-- **Owner panel:** Public or Private, Definition visible or hidden, Edit, and Delete with a confirm
-  step on the page.
+- **Owner:** Edit, Delete with a confirm step on the page, and a panel with Public and Definition visible.
 - **Report** button for other users (section 4.8).
 
 ### 4.4 Create and edit a character

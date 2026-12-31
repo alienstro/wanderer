@@ -36,7 +36,7 @@ test.describe("as the reader", () => {
   test("another user opens the character and starts a chat", async ({ page }) => {
     const id = await createCharacter(E2E_USERS.creator, { title: "Bram", opening: "Bram waves from the gate." });
     await page.goto(`/characters/${id}`);
-    await page.getByRole("button", { name: "Start a new chat" }).click();
+    await page.getByRole("button", { name: "Start chat" }).click();
     await expect(page).toHaveURL(/\/chats\/[0-9a-f-]+$/);
     await expect(page.getByText("Bram waves from the gate.")).toBeVisible();
   });

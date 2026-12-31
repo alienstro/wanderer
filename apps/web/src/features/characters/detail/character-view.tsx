@@ -1,148 +1,142 @@
 "use client";
 
 import type { CharacterDetail } from "@wanderer/shared";
-import { type ReactNode, useId, useState } from "react";
-import { Markdown } from "@/components/ui/markdown";
+import { type ReactNode, useId } from "react";
+import { InlineMarkdown, Markdown } from "@/components/ui/markdown";
 import { ShareButton } from "@/components/ui/share-button";
-import { TabBar, type TabBarItem } from "@/components/ui/tab-bar";
-import { fileSrc } from "@/lib/api";
-import { compactCount, statusLabel } from "@/lib/format";
-import { useMe } from "@/lib/query-provider";
 import { CharacterComments } from "@/features/comments";
+import { fileSrc } from "@/lib/api";
+import { chatsLabel, likesLabel, nameAndRole } from "@/lib/format";
 import { LikeButton } from "./like-button";
 import { StartChat } from "./start-chat";
-import { useCharacterChats, YourChats } from "./your-chats";
+import { YourChats } from "./your-chats";
 
-type TabId = "chats" | "comments" | "definition";
+/** A longer bio does not fit beside the portrait, so the stage shows the preview and "About" shows all of it. */
+const STAGE_BIO_MAX = 400;
 
-/** One count under the bio, such as "412 Chats". */
-function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="flex flex-col items-center">
-      <span className="text-base font-bold">{value}</span>
-      <span className="text-[11px] text-subtle">{label}</span>
-    </div>
-  );
+const SECTION_TITLE = "m-0 text-center font-display text-[34px] leading-none font-extrabold max-[760px]:text-left max-[760px]:text-[30px]";
+
+/** A long name gets smaller letters, so it stays on two or three lines. */
+function nameSize(name: string): string {
+  if (name.length <= 12) return "text-[92px] max-[760px]:text-[56px]";
+  if (name.length <= 26) return "text-[72px] max-[760px]:text-[48px]";
+  return "text-[50px] max-[760px]:text-[38px]";
 }
 
 function Definition({ detail }: { detail: CharacterDetail }) {
-  if (!detail.definition) {
-    return <p className="m-0 text-muted">The creator keeps the definition of this character hidden.</p>;
-  }
+  const id = useId();
   const parts: [string, string][] = [
-    ["Personality", detail.definition.personality],
-    ["Scenario", detail.definition.scenario],
-    ["Example dialogs", detail.definition.exampleDialogs],
+    ["Personality", detail.definition?.personality ?? ""],
+    ["Scenario", detail.definition?.scenario ?? ""],
+    ["Example dialogs", detail.definition?.exampleDialogs ?? ""],
   ];
   return (
-    <div className="flex flex-col gap-2">
-      {parts
-        .filter(([, text]) => text)
-        .map(([label, text]) => (
-          <div key={label} className="rounded-[14px] bg-surface px-4 py-3.5">
-            <div className="mb-1 text-xs font-bold">{label}</div>
-            <p className="m-0 whitespace-pre-wrap text-muted [overflow-wrap:anywhere]">{text}</p>
-          </div>
-        ))}
-    </div>
+    <section aria-labelledby={id} className="flex flex-col gap-5">
+      <h2 id={id} className={SECTION_TITLE}>
+        Definition
+      </h2>
+      {detail.definition ? (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-4">
+          {parts
+            .filter(([, text]) => text)
+            .map(([label, text]) => (
+              <div key={label} className="panel p-6 max-[760px]:p-5">
+                <h3 className="m-0 mb-2 text-[15px] font-semibold text-muted">{label}</h3>
+                {/* The definition can have thousands of characters, so a part scrolls and does not push the comments away. */}
+                <p tabIndex={0} className="m-0 max-h-[320px] overflow-y-auto text-[17px] whitespace-pre-wrap [overflow-wrap:anywhere]">
+                  {text}
+                </p>
+              </div>
+            ))}
+        </div>
+      ) : (
+        <p className="m-0 text-center text-soft max-[760px]:text-left">The creator keeps the definition of this character hidden.</p>
+      )}
+    </section>
   );
 }
 
 /**
- * The character page body in the v2 Joyland profile layout: a blurred banner, the round avatar, the name, the bio, the
- * counts and the buttons in the center, then the tabs "Your chats", "Comments" and "Definition".
- * `actions` goes in the row of buttons, such as Report. `children` goes under the buttons, such as the owner panel.
- * All tab panels stay in the page, and only the picked one is visible, so the comments do not load again on each pick.
+ * The character page body: the portrait on the stage with the name and the buttons, the bio at its left, and the start
+ * of the opening at its right. The chats of the user, the definition and the comments come under it.
+ * `actions` goes in the row of buttons, such as Edit. `aside` goes next to Share, such as Report.
+ * `children` goes under the stage, such as the owner panel.
  */
-export function CharacterView({ detail, actions, children }: { detail: CharacterDetail; actions?: ReactNode; children?: ReactNode }) {
+export function CharacterView({
+  detail,
+  actions,
+  aside,
+  children,
+}: {
+  detail: CharacterDetail;
+  actions?: ReactNode;
+  aside?: ReactNode;
+  children?: ReactNode;
+}) {
   const id = useId();
-  const image = detail.avatarUrl ? fileSrc(detail.avatarUrl) : null;
-  const { data: me } = useMe();
-  const chatTotal = useCharacterChats(detail.id).data?.items.length ?? 0;
-  const hasChats = Boolean(me) && chatTotal > 0;
-  const [picked, setPicked] = useState<TabId | null>(null);
-  const tab = picked === "chats" && !hasChats ? "comments" : (picked ?? (hasChats ? "chats" : "comments"));
-  const tabs: TabBarItem<TabId>[] = [
-    ...(hasChats ? [{ id: "chats" as const, label: "Your chats", count: chatTotal }] : []),
-    { id: "comments", label: "Comments" },
-    { id: "definition", label: "Definition" },
-  ];
+  const src = detail.avatarUrl ? fileSrc(detail.avatarUrl) : null;
+  const { name, role } = nameAndRole(detail.title);
+  const longBio = detail.bio.length > STAGE_BIO_MAX;
+  const counts = [detail.chatCount > 0 && chatsLabel(detail.chatCount), detail.likeCount > 0 && likesLabel(detail.likeCount)].filter(Boolean);
 
   return (
-    <div className="mx-auto flex w-full max-w-[980px] flex-col items-center">
-      <section aria-label={`About ${detail.title}`} className="flex w-full flex-col items-center text-center">
-        <div aria-hidden="true" className="relative h-[200px] w-full overflow-hidden rounded-[18px] bg-surface max-[760px]:h-[140px]">
-          {image && (
-            <img src={image} alt="" className="absolute -top-[40%] -left-[10%] h-[180%] w-[120%] object-cover blur-[28px] brightness-[0.7] saturate-[1.3]" />
-          )}
-        </div>
-        {image ? (
-          <img
-            src={image}
-            alt={detail.title}
-            width={112}
-            height={112}
-            className="relative z-[1] -mt-14 size-28 rounded-full object-cover object-[50%_15%] shadow-[0_0_0_4px_var(--color-bg)]"
-          />
-        ) : (
-          <span
-            aria-hidden="true"
-            className="relative z-[1] -mt-14 flex size-28 items-center justify-center rounded-full bg-(--color-current) text-[44px] font-bold text-subtle shadow-[0_0_0_4px_var(--color-bg)]"
+    <>
+      <section aria-label={detail.title} className={`stage stage-center ${src ? "" : "stage-empty"}`}>
+        {src && <img src={src} alt="" className="stage-glow" />}
+        {src && <img src={src} alt={`Portrait of ${name}`} className="stage-who" />}
+        <div className="grid grid-cols-[minmax(0,1fr)_480px_minmax(0,1fr)] items-center gap-8 px-10 pb-10 max-[1000px]:grid-cols-1 max-[1000px]:gap-6 max-[760px]:px-5">
+          <div
+            className={`order-2 flex flex-col items-center text-center max-[1000px]:order-none max-[760px]:items-stretch max-[760px]:text-left ${src ? "pt-[560px] max-[760px]:pt-[340px]" : "pt-40 max-[760px]:pt-24"}`}
           >
-            {detail.title.charAt(0).toUpperCase()}
-          </span>
-        )}
-
-        <h1 className="m-0 mt-3 page-title [overflow-wrap:anywhere]">{detail.title}</h1>
-        <span className="mt-0.5 text-xs text-subtle">
-          Chat with <strong className="text-text">{detail.chatName || detail.title}</strong> · Made by{" "}
-          <span className="font-semibold text-link">@{detail.creatorHandle}</span>
-        </span>
-        <div className="mt-2.5 max-w-[56ch] text-[14px] leading-[1.6] text-pretty text-soft [&_strong]:text-text">
-          <Markdown text={detail.bio} />
-        </div>
-        {(detail.tags.length > 0 || detail.isOwner) && (
-          <div className="mt-2.5 flex flex-wrap justify-center gap-[5px]">
-            {detail.isOwner && <span className="inline-flex h-[22px] items-center rounded-full bg-surface-2 px-[9px] text-[11.5px] text-soft">{statusLabel(detail)}</span>}
-            {detail.tags.map((tag) => (
-              <span key={tag.slug} className="inline-flex h-[22px] items-center rounded-full bg-surface-2 px-[9px] text-[11.5px] text-soft">
-                {tag.label}
-              </span>
-            ))}
+            <h1 className={`m-0 font-display leading-[0.92] font-extrabold text-balance [overflow-wrap:anywhere] ${nameSize(name)}`}>{name}</h1>
+            {role && <p className="m-0 mt-2.5 text-lg text-soft">{role}</p>}
+            <div className="mt-[22px] flex flex-wrap items-start justify-center gap-2.5 max-[760px]:justify-start">
+              <StartChat characterId={detail.id} />
+              {!detail.isOwner && <LikeButton characterId={detail.id} likeCount={detail.likeCount} likedByMe={detail.likedByMe} />}
+              {actions}
+            </div>
           </div>
-        )}
-
-        <div className="mt-[18px] flex justify-center gap-7">
-          <Stat value={compactCount(detail.chatCount)} label="Chats" />
-          <Stat value={compactCount(detail.likeCount)} label="Likes" />
-          <Stat value={compactCount(detail.commentCount)} label="Comments" />
-        </div>
-
-        <div className="mt-[18px] flex flex-wrap items-start justify-center gap-2">
-          <StartChat characterId={detail.id} />
-          <LikeButton characterId={detail.id} likeCount={detail.likeCount} likedByMe={detail.likedByMe} isOwner={detail.isOwner} />
-          <ShareButton title={detail.title} path={`/characters/${detail.id}`} />
-          {actions}
+          <div className="order-1 flex max-w-[360px] flex-col items-start gap-4 max-[1000px]:order-none max-[1000px]:w-full max-[1000px]:max-w-[640px] max-[1000px]:justify-self-center">
+            <div className="text-[19px] text-pretty [overflow-wrap:anywhere] max-[760px]:text-lg">
+              {longBio ? <p className="m-0">{detail.bioPreview}</p> : <Markdown text={detail.bio} />}
+            </div>
+            {detail.tags.length > 0 && <p className="m-0 text-soft">{detail.tags.map((tag) => tag.label).join(", ")}</p>}
+            <p className="m-0 text-soft">
+              Made by <span className="font-semibold text-text">{detail.isOwner ? "you" : `@${detail.creatorHandle}`}</span>
+            </p>
+            {counts.length > 0 && <p className="m-0 text-soft">{counts.join(", ")}</p>}
+            <div className="-ml-[18px] flex flex-wrap">
+              <ShareButton title={detail.title} path={`/characters/${detail.id}`} />
+              {aside}
+            </div>
+          </div>
+          {detail.openingPreview && (
+            <div className="order-3 flex max-w-[380px] flex-col gap-3 justify-self-end max-[1000px]:order-none max-[1000px]:w-full max-[1000px]:max-w-[640px] max-[1000px]:justify-self-center">
+              <h2 className="m-0 text-[15px] font-semibold text-soft">How the story opens</h2>
+              <p className="stage-line m-0 line-clamp-4 text-[22px] leading-[1.42] font-medium text-pretty max-[760px]:text-[19px] [&_em]:text-[0.78em] [&_em]:font-normal [&_em]:text-soft">
+                <InlineMarkdown text={detail.openingPreview} />
+              </p>
+            </div>
+          )}
         </div>
       </section>
 
-      {children && <div className="mt-6 w-full max-w-[640px]">{children}</div>}
-
-      <TabBar label="Character sections" idPrefix={id} tabs={tabs} current={tab} onPick={setPicked} />
-
-      <div className="w-full max-w-[640px] pt-[18px] [&_section>h2]:sr-only">
-        {hasChats && (
-          <div role="tabpanel" id={`${id}-chats`} aria-labelledby={`${id}-chats-tab`} hidden={tab !== "chats"}>
-            <YourChats characterId={detail.id} />
-          </div>
+      <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-14 px-10 pt-8 pb-16 max-[760px]:gap-10 max-[760px]:px-5 max-[760px]:pt-4">
+        {children}
+        {longBio && (
+          <section aria-labelledby={id} className="flex flex-col gap-5">
+            <h2 id={id} className={SECTION_TITLE}>
+              About {name}
+            </h2>
+            <div className="mx-auto w-full max-w-[68ch] text-[17px] text-pretty text-soft [overflow-wrap:anywhere] [&_strong]:text-text">
+              <Markdown text={detail.bio} />
+            </div>
+          </section>
         )}
-        <div role="tabpanel" id={`${id}-comments`} aria-labelledby={`${id}-comments-tab`} hidden={tab !== "comments"}>
-          <CharacterComments characterId={detail.id} />
-        </div>
-        <div role="tabpanel" id={`${id}-definition`} aria-labelledby={`${id}-definition-tab`} hidden={tab !== "definition"}>
-          <Definition detail={detail} />
-        </div>
+        <YourChats characterId={detail.id} titleClass={SECTION_TITLE} />
+        <Definition detail={detail} />
+        <CharacterComments characterId={detail.id} titleClass={SECTION_TITLE} />
       </div>
-    </div>
+    </>
   );
 }

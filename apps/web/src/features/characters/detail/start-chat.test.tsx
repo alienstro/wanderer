@@ -68,10 +68,10 @@ describe("start a chat", () => {
     vi.unstubAllGlobals();
   });
 
-  it("a user with no chat sees only Start a new chat, and a click sends POST /chats with only characterId", async () => {
+  it("a user with no chat sees only Start chat, and a click sends POST /chats with only characterId", async () => {
     const fetchMock = stubApi(me, { items: [] });
     withClient(<StartChat characterId="c1" />);
-    await userEvent.click(await screen.findByRole("button", { name: "Start a new chat" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Start chat" }));
     await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/chats/new-chat"));
     expect(postBody(fetchMock)).toEqual({ characterId: "c1" });
     expect(screen.queryByRole("link", { name: "Continue latest chat" })).not.toBeInTheDocument();
@@ -95,7 +95,7 @@ describe("start a chat", () => {
     stubApi(null);
     withClient(<StartChat characterId="c1" />);
     expect(await screen.findByRole("link", { name: "Log in to chat" })).toHaveAttribute("href", "/login");
-    expect(screen.queryByRole("button", { name: "Start a new chat" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Start/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Continue latest chat" })).not.toBeInTheDocument();
   });
 

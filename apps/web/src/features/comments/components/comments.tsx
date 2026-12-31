@@ -6,6 +6,7 @@ import Link from "next/link";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { ReportButton } from "@/features/reports";
 import { ApiError, apiFetch } from "@/lib/api";
+import { commentsLabel } from "@/lib/format";
 import { useMe } from "@/lib/query-provider";
 
 function postErrorText(error: unknown): string {
@@ -61,12 +62,12 @@ function CommentForm({ characterId, onPosted }: { characterId: string; onPosted:
         <span className="hint">
           {body.length} / {COMMENT_MAX}
         </span>
-        <button type="submit" className="pill pill-accent pill-sm" disabled={busy || body.trim() === ""}>
+        <button type="submit" className="pill pill-soft" disabled={busy || body.trim() === ""}>
           Post comment
         </button>
       </div>
       {error && (
-        <p role="alert" className="m-0 text-[13px] text-error">
+        <p role="alert" className="m-0 text-error">
           {error}
         </p>
       )}
@@ -88,37 +89,37 @@ function CommentRow({ comment, signedIn, onDeleted }: { comment: CharacterCommen
   }
 
   return (
-    <li className="flex flex-col gap-2 rounded-[16px] border border-line bg-surface px-4 py-3">
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+    <li className="flex flex-col gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <span>
-          <span className="font-semibold text-link">@{comment.authorHandle ?? "unknown"}</span>{" "}
+          <span className="font-bold">@{comment.authorHandle ?? "unknown"}</span>{" "}
           <span className="text-muted">
             {new Date(comment.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
           </span>
         </span>
-        <div className="flex gap-2">
-          {signedIn && !comment.isOwn && <ReportButton commentId={comment.id} className="pill pill-ghost pill-sm" />}
+        <div className="-mr-[18px] flex">
+          {signedIn && !comment.isOwn && <ReportButton commentId={comment.id} className="pill pill-ghost" />}
           {comment.canDelete && (
-            <button type="button" className="pill pill-ghost pill-sm" onClick={() => setConfirming(true)}>
+            <button type="button" className="pill pill-ghost" onClick={() => setConfirming(true)}>
               Delete
             </button>
           )}
         </div>
       </div>
       {/* React puts the body in as text, so a comment cannot add markup to the page. */}
-      <p className="m-0 whitespace-pre-wrap text-text [overflow-wrap:anywhere]">{comment.body}</p>
+      <p className="m-0 whitespace-pre-wrap text-[17px] [overflow-wrap:anywhere]">{comment.body}</p>
       {confirming && (
         <div className="flex flex-wrap items-center gap-2.5" role="group" aria-label="Delete this comment">
           <span>Delete this comment? You cannot undo this.</span>
-          <button type="button" className="pill pill-danger pill-sm" onClick={() => void remove()}>
+          <button type="button" className="pill pill-danger" onClick={() => void remove()}>
             Yes, delete
           </button>
-          <button type="button" className="pill pill-ghost pill-sm" onClick={() => setConfirming(false)}>
+          <button type="button" className="pill pill-ghost" onClick={() => setConfirming(false)}>
             Cancel
           </button>
         </div>
       )}
-      {error && <p className="m-0 text-error">The comment did not delete. Try again.</p>}
+      {error && <p role="alert" className="m-0 text-error">The comment did not delete. Try again.</p>}
     </li>
   );
 }
@@ -127,7 +128,7 @@ function CommentRow({ comment, signedIn, onDeleted }: { comment: CharacterCommen
  * The comments of the character page, newest first. A signed-in user can post. The next page loads when the
  * user scrolls to the end of the list, or clicks "Load more comments".
  */
-export function CharacterComments({ characterId }: { characterId: string }) {
+export function CharacterComments({ characterId, titleClass }: { characterId: string; titleClass?: string }) {
   const queryClient = useQueryClient();
   const { data: me, isPending: mePending } = useMe();
   const queryKey = ["comments", characterId];
@@ -162,9 +163,9 @@ export function CharacterComments({ characterId }: { characterId: string }) {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
-    <section aria-labelledby="comments-h" className="flex flex-col gap-3">
-      <h2 id="comments-h" className="m-0 flex items-center gap-2 text-lg font-bold">
-        Comments <span className="tag px-2.5 py-[3px] text-xs">{count}</span>
+    <section aria-labelledby="comments-h" className="mx-auto flex w-full max-w-[760px] flex-col gap-5">
+      <h2 id="comments-h" className={titleClass}>
+        {count > 0 ? commentsLabel(count) : "Comments"}
       </h2>
       {me ? (
         <CommentForm characterId={characterId} onPosted={reload} />
@@ -184,14 +185,14 @@ export function CharacterComments({ characterId }: { characterId: string }) {
         </p>
       ) : (
         items.length > 0 && (
-          <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+          <ul className="m-0 flex list-none flex-col gap-5 p-0">
             {items.map((comment) => (
               <CommentRow key={comment.id} comment={comment} signedIn={Boolean(me)} onDeleted={reload} />
             ))}
           </ul>
         )
       )}
-      {list.isSuccess && items.length === 0 && <p className="m-0 text-muted">No comments yet.</p>}
+      {list.isSuccess && items.length === 0 && <p className="m-0 text-muted">{me ? "No comments yet. Yours can be the first." : "No comments yet."}</p>}
       {hasNextPage && (
         <div ref={end} className="flex justify-center">
           <button type="button" className="pill pill-soft" disabled={isFetchingNextPage} onClick={() => void fetchNextPage()}>
