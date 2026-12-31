@@ -1,6 +1,6 @@
 # The opening picker moves into the chat (issue #29)
 
-> **Status (2026-10-25):** The team wrote this spec before the build. The feature is in the app now. Later issues changed some parts. When this file and the code do not agree, the code is correct.
+> **Status (2026-10-25):** The team wrote this spec before the build. The feature is in the app now. Later issues changed some parts. When this file and the code do not agree, the code is correct. [ADR 0007](../decisions/0007-the-stage-look.md) replaces the rule that the character page shows no opening text.
 
 ## Intent
 

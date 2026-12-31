@@ -40,8 +40,8 @@ export function useStartChat(characterId: string) {
 }
 
 /**
- * "Continue latest chat" and "Start a new chat". A new chat starts with the first opening.
- * The user picks the opening in the chat, so this page shows no opening text.
+ * "Continue latest chat" and "Start a new chat", or only "Start chat" when the user has no chat with the character.
+ * A new chat starts with the first opening. The user picks a different opening in the chat.
  */
 export function StartChat({ characterId }: { characterId: string }) {
   const { data: me, isPending } = useMe();
@@ -52,24 +52,24 @@ export function StartChat({ characterId }: { characterId: string }) {
     return null;
   }
   return (
-    <section aria-label="Start a chat" className="flex flex-col items-center gap-2">
+    <section aria-label="Start a chat" className="flex flex-col gap-2 max-[760px]:w-full">
       {me ? (
-        <div className="flex flex-wrap justify-center gap-2">
+        <div className="flex flex-wrap justify-center gap-2.5">
           {latest && (
-            <Link href={`/chats/${latest.id}`} className="pill pill-light min-h-[38px]">
+            <Link href={`/chats/${latest.id}`} className="pill pill-accent min-h-12 text-[17px] max-[760px]:flex-1">
               Continue latest chat
             </Link>
           )}
-          <button type="button" className={`pill min-h-[38px] ${latest ? "pill-soft" : "pill-light"}`} disabled={starting} onClick={() => void start()}>
-            Start a new chat
+          <button type="button" className={`pill min-h-12 text-[17px] max-[760px]:flex-1 ${latest ? "pill-soft" : "pill-accent"}`} disabled={starting} onClick={() => void start()}>
+            {latest ? "Start a new chat" : "Start chat"}
           </button>
         </div>
       ) : (
-        <Link href="/login" className="pill pill-light min-h-[38px]">
+        <Link href="/login" className="pill pill-accent min-h-12 text-[17px] max-[760px]:flex-1">
           Log in to chat
         </Link>
       )}
-      {error && <p className="m-0 text-error">The chat did not start. Try again.</p>}
+      {error && <p role="alert" className="m-0 text-error">The chat did not start. Try again.</p>}
     </section>
   );
 }

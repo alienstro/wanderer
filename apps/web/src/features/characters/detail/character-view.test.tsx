@@ -56,39 +56,38 @@ describe("character page", () => {
     vi.unstubAllGlobals();
   });
 
-  it('the view shows the title, "Chat with" the chat name, @creator, the bio, the tags, and no openings', () => {
+  it("the view shows the name, the role, @creator, the bio, the tags, the counts, and all sections at the same time", () => {
     stubFetch(() => undefined);
-    withClient(<CharacterView detail={detail} />);
+    withClient(<CharacterView detail={{ ...detail, title: "Mira Vale, Ship Mechanic", likeCount: 1 }} />);
     expect(screen.getByRole("heading", { level: 1, name: "Mira Vale" })).toBeInTheDocument();
-    expect(screen.getByText(/Chat with/)).toHaveTextContent("Chat with Mira");
+    expect(screen.getByText("Ship Mechanic")).toBeInTheDocument();
     expect(screen.getByText("@tian")).toBeInTheDocument();
     expect(screen.getByText("ship").tagName).toBe("STRONG");
     expect(screen.getByText("SciFi")).toBeInTheDocument();
-    expect(screen.queryByText("The engine coughs.")).not.toBeInTheDocument();
-    expect(screen.queryByText("The lights go out.")).not.toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "How the story starts" })).not.toBeInTheDocument();
+    expect(screen.getByText("3 chats, 1 like")).toBeInTheDocument();
     expect(screen.getByText(/Calm and dry\./)).toBeInTheDocument();
-  });
-
-  it("the tabs show one section at a time: Comments first for a visitor, then Definition after a click", async () => {
-    stubFetch(() => undefined);
-    withClient(<CharacterView detail={detail} />);
-    expect(screen.queryByRole("tab", { name: /Your chats/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Comments" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.queryByRole("tabpanel", { name: "Definition" })).not.toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole("tab", { name: "Definition" }));
-
-    expect(screen.getByRole("tab", { name: "Definition" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tabpanel", { name: "Definition" })).toHaveTextContent(/Calm and dry\./);
-    expect(screen.queryByRole("tabpanel", { name: "Comments" })).not.toBeInTheDocument();
-  });
-
-  it("the counts show the chats, the likes and the comments, and a Share button is next to Like", () => {
-    stubFetch(() => undefined);
-    withClient(<CharacterView detail={detail} />);
-    expect(screen.getByText("Comments", { selector: "span.text-subtle" }).previousSibling).toHaveTextContent("7");
+    expect(screen.getByRole("heading", { name: "Comments" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Your chats" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Share this character" })).toBeInTheDocument();
+  });
+
+  it("the view shows the start of the first opening, and no box when there is no opening text", () => {
+    stubFetch(() => undefined);
+    const { unmount } = withClient(<CharacterView detail={{ ...detail, openingPreview: "*The engine coughs.* Hand me the wrench." }} />);
+    expect(screen.getByRole("heading", { name: "How the story opens" })).toBeInTheDocument();
+    expect(screen.getByText("The engine coughs.").tagName).toBe("EM");
+    expect(screen.queryByText("The lights go out.")).not.toBeInTheDocument();
+    unmount();
+
+    withClient(<CharacterView detail={detail} />);
+    expect(screen.queryByRole("heading", { name: "How the story opens" })).not.toBeInTheDocument();
+  });
+
+  it("a long bio shows the preview on the stage and the full text in About", () => {
+    stubFetch(() => undefined);
+    withClient(<CharacterView detail={{ ...detail, bio: `${"word ".repeat(100)}end` }} />);
+    expect(screen.getByText("A ship mechanic.")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "About Mira Vale" })).toHaveTextContent(/word end$/);
   });
 
   it('definition null shows "The creator keeps the definition of this character hidden."', () => {
@@ -113,7 +112,7 @@ describe("character page", () => {
       return undefined;
     });
     const owner = withClient(<CharacterPage id="c1" initial={detail} initialError={null} />);
-    expect(await screen.findByRole("heading", { name: "Character settings" })).toBeInTheDocument();
+    expect(await screen.findByRole("complementary", { name: "Character settings" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Report" })).not.toBeInTheDocument();
     owner.unmount();
 
@@ -133,9 +132,10 @@ describe("character page", () => {
     });
 
     withClient(<CharacterPage id="c1" initial={detail} initialError={null} />);
-    expect(screen.queryByRole("heading", { name: "Character settings" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("complementary", { name: "Character settings" })).not.toBeInTheDocument();
 
-    await userEvent.click(await screen.findByRole("radio", { name: /Private/ }));
+    expect(await screen.findByRole("heading", { name: "Everyone can see this character" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("checkbox", { name: /Public/ }));
 
     await vi.waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
@@ -143,7 +143,8 @@ describe("character page", () => {
         expect.objectContaining({ method: "PATCH", body: JSON.stringify({ isPublic: false }) }),
       ),
     );
-    expect(await screen.findByRole("radio", { name: /Private/ })).toBeChecked();
+    expect(await screen.findByRole("heading", { name: "Only you see this character" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /Public/ })).not.toBeChecked();
   });
 
   it("Delete asks first, Cancel keeps the character, and the second Delete sends DELETE and goes to /my-characters", async () => {
@@ -157,13 +158,13 @@ describe("character page", () => {
     withClient(<CharacterPage id="c1" initial={detail} initialError={null} />);
 
     await userEvent.click(await screen.findByRole("button", { name: "Delete" }));
-    expect(screen.getByText("Delete Mira Vale? This cannot be undone.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Delete Mira Vale?" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.queryByText("Delete Mira Vale? This cannot be undone.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Delete Mira Vale?" })).not.toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ method: "DELETE" }));
 
     await userEvent.click(screen.getByRole("button", { name: "Delete" }));
-    await userEvent.click(screen.getByRole("button", { name: "Delete character" }));
+    await userEvent.click(screen.getByRole("button", { name: "Yes, delete" }));
 
     await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/my-characters"));
     expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/\/characters\/c1$/), expect.objectContaining({ method: "DELETE" }));

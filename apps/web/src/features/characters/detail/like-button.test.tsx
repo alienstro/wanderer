@@ -38,7 +38,7 @@ describe("the like button", () => {
 
   it("a tap fills the heart and adds one before the answer comes", async () => {
     const api = stubApi();
-    withClient(<LikeButton characterId="c1" likeCount={3} likedByMe={false} isOwner={false} />);
+    withClient(<LikeButton characterId="c1" likeCount={3} likedByMe={false} />);
 
     const button = await screen.findByRole("button", { name: /like/i });
     expect(button).toHaveAttribute("aria-pressed", "false");
@@ -55,7 +55,7 @@ describe("the like button", () => {
 
   it("a second tap removes the like", async () => {
     const api = stubApi();
-    withClient(<LikeButton characterId="c1" likeCount={4} likedByMe={true} isOwner={false} />);
+    withClient(<LikeButton characterId="c1" likeCount={4} likedByMe={true} />);
 
     const button = await screen.findByRole("button", { name: /like/i });
     await userEvent.click(button);
@@ -69,7 +69,7 @@ describe("the like button", () => {
 
   it("a tap while the request runs does nothing", async () => {
     const api = stubApi();
-    withClient(<LikeButton characterId="c1" likeCount={3} likedByMe={false} isOwner={false} />);
+    withClient(<LikeButton characterId="c1" likeCount={3} likedByMe={false} />);
 
     const button = await screen.findByRole("button", { name: /like/i });
     await userEvent.click(button);
@@ -82,7 +82,7 @@ describe("the like button", () => {
 
   it("an error puts the heart and the count back", async () => {
     const api = stubApi({ fail: true });
-    withClient(<LikeButton characterId="c1" likeCount={3} likedByMe={false} isOwner={false} />);
+    withClient(<LikeButton characterId="c1" likeCount={3} likedByMe={false} />);
 
     const button = await screen.findByRole("button", { name: /like/i });
     await userEvent.click(button);
@@ -94,18 +94,10 @@ describe("the like button", () => {
 
   it("a visitor gets a link to /login with the count", async () => {
     stubApi({ user: null });
-    withClient(<LikeButton characterId="c1" likeCount={1} likedByMe={false} isOwner={false} />);
+    withClient(<LikeButton characterId="c1" likeCount={1} likedByMe={false} />);
 
     const link = await screen.findByRole("link", { name: /like/i });
     expect(link).toHaveAttribute("href", "/login");
     expect(link).toHaveTextContent("1 like");
-  });
-
-  it("the owner sees only the count", async () => {
-    stubApi();
-    withClient(<LikeButton characterId="c1" likeCount={2} likedByMe={false} isOwner={true} />);
-
-    expect(await screen.findByText("2 likes")).toBeInTheDocument();
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });

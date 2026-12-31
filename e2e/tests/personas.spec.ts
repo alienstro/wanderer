@@ -17,7 +17,7 @@ test.describe("personas", () => {
 
     const id = await createCharacter(E2E_USERS.creator, { title: "Sela", opening: "Sela opens the door of the inn." });
     await page.goto(`/characters/${id}`);
-    await page.getByRole("button", { name: "Start a new chat" }).click();
+    await page.getByRole("button", { name: "Start chat" }).click();
     await expect(page).toHaveURL(/\/chats\/[0-9a-f-]+$/);
     await expect(page.locator("header").getByText("You play as")).toContainText("You play as Aria");
   });

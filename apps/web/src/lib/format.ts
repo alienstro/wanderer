@@ -22,6 +22,11 @@ export function likesLabel(count: number): string {
   return `${compact.format(count)} ${count === 1 ? "like" : "likes"}`;
 }
 
+/** "1 comment", "12 comments", "1.2K comments". */
+export function commentsLabel(count: number): string {
+  return `${compact.format(count)} ${count === 1 ? "comment" : "comments"}`;
+}
+
 /** "1 message", "12 messages", "1.2K messages". */
 export function messagesLabel(count: number): string {
   return `${compact.format(count)} ${count === 1 ? "message" : "messages"}`;

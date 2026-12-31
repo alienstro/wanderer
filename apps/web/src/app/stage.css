@@ -25,7 +25,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    z-index: -2;
+    z-index: -1;
     background: linear-gradient(0deg, var(--color-bg) 0%, transparent 34%);
   }
 
@@ -55,6 +55,30 @@
       right: 0;
       width: 100%;
       mask-image: linear-gradient(0deg, transparent 4%, #000 46%);
+    }
+  }
+
+  /* The character page: the portrait stands in the middle, and the text is on its two sides. */
+  .stage-center .stage-who {
+    right: auto;
+    left: 50%;
+    width: 600px;
+    margin-left: -300px;
+  }
+
+  .stage-center .stage-glow {
+    opacity: 0.28;
+  }
+
+  .stage-empty {
+    background: radial-gradient(58% 78% at 50% 30%, #2c3836 0%, #1c2525 55%, var(--color-bg) 100%);
+  }
+
+  @media (max-width: 760px) {
+    .stage-center .stage-who {
+      left: 0;
+      width: 100%;
+      margin-left: 0;
     }
   }
 
