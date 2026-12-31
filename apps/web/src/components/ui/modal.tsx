@@ -91,7 +91,7 @@ export function Modal({
     >
       <div className="modal-panel panel">
         <div className="flex items-center justify-between gap-3">
-          <h2 id={titleId} className="m-0 text-lg font-bold">
+          <h2 id={titleId} className="m-0 font-display text-[34px] leading-none font-extrabold">
             {title}
           </h2>
           {closeButton && (

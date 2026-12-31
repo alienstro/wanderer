@@ -2,6 +2,7 @@
 
 import { API_KEY_LIMIT, apiKeyCreateSchema, type ApiKeyInUse, type ApiKeyView } from "@wanderer/shared";
 import { useState } from "react";
+import { RowSection } from "@/components/ui/row-section";
 import { ApiError, apiFetch } from "@/lib/api";
 import { Field } from "@/components/ui/form-field";
 
@@ -154,10 +155,10 @@ function KeyForm({
         </p>
       )}
       <div className="flex gap-2.5">
-        <button type="submit" className="pill pill-accent pill-sm" disabled={saving}>
+        <button type="submit" className="pill pill-accent" disabled={saving}>
           Save
         </button>
-        <button type="button" className="pill pill-ghost pill-sm" onClick={onCancel}>
+        <button type="button" className="pill pill-ghost" onClick={onCancel}>
           Cancel
         </button>
       </div>
@@ -193,23 +194,23 @@ function KeyRow({ apiKey, onChanged }: { apiKey: ApiKeyView; onChanged: () => vo
   }
 
   return (
-    <li className="flex flex-col gap-2.5 panel p-4">
+    <li className="flex flex-col gap-2.5 border-b border-line px-5 py-3 last:border-b-0 max-[760px]:px-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col">
           <span className="font-semibold">{apiKey.name}</span>
-          <span className="truncate text-sm text-muted">
+          <span className="text-muted">
             ••••{apiKey.keyLast4} · {usedBy(apiKey.modelCount)}
           </span>
         </div>
         {mode === null && (
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="pill pill-soft pill-sm" onClick={() => setMode("rename")}>
+          <div className="flex flex-wrap gap-x-5">
+            <button type="button" className="text-btn" onClick={() => setMode("rename")}>
               Rename
             </button>
-            <button type="button" className="pill pill-soft pill-sm" onClick={() => setMode("replace")}>
+            <button type="button" className="text-btn" onClick={() => setMode("replace")}>
               Replace
             </button>
-            <button type="button" className="pill pill-ghost pill-sm" onClick={() => setMode("delete")}>
+            <button type="button" className="text-btn text-on-danger" onClick={() => setMode("delete")}>
               Delete
             </button>
           </div>
@@ -230,12 +231,12 @@ function KeyRow({ apiKey, onChanged }: { apiKey: ApiKeyView; onChanged: () => vo
       {mode === "delete" && (
         <div className="flex flex-wrap items-center gap-2.5" role="group" aria-label={`Delete ${apiKey.name}`}>
           <span>Delete {apiKey.name}? You cannot undo this.</span>
-          <button type="button" className="pill pill-danger pill-sm" onClick={remove}>
+          <button type="button" className="pill pill-danger" onClick={remove}>
             Yes, delete
           </button>
           <button
             type="button"
-            className="pill pill-ghost pill-sm"
+            className="pill pill-ghost"
             onClick={() => {
               setMode(null);
               setError(null);
@@ -254,19 +255,17 @@ function KeyRow({ apiKey, onChanged }: { apiKey: ApiKeyView; onChanged: () => vo
 export function ApiKeysSection({ apiKeys, onChanged }: { apiKeys: ApiKeyView[]; onChanged: () => void }) {
   const [adding, setAdding] = useState(false);
   return (
-    <section className="flex flex-col gap-3" aria-labelledby="api-keys-title">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="api-keys-title" className="m-0 text-xl font-bold">
-          API keys
-        </h2>
-        {!adding && (
-          <button type="button" className="pill pill-soft" onClick={() => setAdding(true)}>
-            Add a key
-          </button>
-        )}
-      </div>
-      {adding && (
-        <div className="panel p-4">
+    <RowSection title="API keys" hint={`You can save up to ${API_KEY_LIMIT} keys.`}>
+      {apiKeys.length === 0 && !adding && <p className="m-0 text-soft">You have no saved keys yet.</p>}
+      {apiKeys.length > 0 && (
+        <ul className="m-0 w-full list-none overflow-hidden rounded-xl bg-surface p-0">
+          {apiKeys.map((apiKey) => (
+            <KeyRow key={apiKey.id} apiKey={apiKey} onChanged={onChanged} />
+          ))}
+        </ul>
+      )}
+      {adding ? (
+        <div className="w-full panel p-6 max-[760px]:p-4">
           <KeyForm
             label="Add a key"
             showName
@@ -280,15 +279,11 @@ export function ApiKeysSection({ apiKeys, onChanged }: { apiKeys: ApiKeyView[]; 
             onCancel={() => setAdding(false)}
           />
         </div>
+      ) : (
+        <button type="button" className="pill pill-soft" onClick={() => setAdding(true)}>
+          Add a key
+        </button>
       )}
-      {apiKeys.length === 0 && !adding && <p className="m-0 text-muted">You have no saved keys yet.</p>}
-      {apiKeys.length > 0 && (
-        <ul className="m-0 flex list-none flex-col gap-3 p-0">
-          {apiKeys.map((apiKey) => (
-            <KeyRow key={apiKey.id} apiKey={apiKey} onChanged={onChanged} />
-          ))}
-        </ul>
-      )}
-    </section>
+    </RowSection>
   );
 }

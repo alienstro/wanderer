@@ -90,13 +90,14 @@ function ReportDialog({ target, onClose }: { target: ReportTarget; onClose: () =
         <p className="m-0 text-muted">Thanks. The admin will look at it.</p>
       ) : (
         <form className="flex flex-col gap-4" onSubmit={(event) => void send(event)}>
-          <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+          <fieldset className="m-0 flex flex-col border-0 p-0">
             <legend className="label mb-2">Reason</legend>
             {reasons.map((value) => (
-              <label key={value} className="flex items-center gap-2.5">
+              <label key={value} className="flex min-h-11 cursor-pointer items-center gap-3">
                 <input
                   type="radio"
                   name="reason"
+                  className="size-5 accent-accent"
                   value={value}
                   checked={reason === value}
                   onChange={() => setReason(value)}
@@ -122,7 +123,7 @@ function ReportDialog({ target, onClose }: { target: ReportTarget; onClose: () =
             </span>
           </div>
           {error && (
-            <p role="alert" className="m-0 text-[13px] text-error">
+            <p role="alert" className="m-0 text-error">
               {error}
             </p>
           )}

@@ -199,8 +199,8 @@ Fields, in the order of the page:
 
 ### 4.9 Account settings
 
-- The Reply choices default and the handle.
-- **Delete account** removes the user, their characters, chats, proxies, sessions, and uploads.
+- The active model with the energy, the personas, the Reply choices default with its instructions, and the handle.
+- **Delete account** opens a dialog that asks the user to type DELETE. It removes the user, their characters, chats, proxies, sessions, and uploads.
   Their reports stay for the admin, without the reporter's identity.
 
 ## 5. Architecture

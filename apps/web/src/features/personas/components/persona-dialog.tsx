@@ -65,7 +65,7 @@ export function PersonaDialog({
 
   return (
     <Modal title={persona ? "Edit persona" : "Add persona"} onClose={onClose}>
-      <form className="flex flex-col gap-3" noValidate onSubmit={(event) => void submit(event)}>
+      <form className="flex flex-col gap-4" noValidate onSubmit={(event) => void submit(event)}>
         <Field name="name" label="Name" required error={errors.name}>
           {({ inputId, describedBy }) => (
             <input
@@ -104,10 +104,10 @@ export function PersonaDialog({
           </p>
         )}
         <div className="flex gap-2.5">
-          <button type="submit" className="pill pill-accent pill-sm" disabled={saving}>
+          <button type="submit" className="pill pill-accent" disabled={saving}>
             Save
           </button>
-          <ModalClose className="pill pill-ghost pill-sm">Cancel</ModalClose>
+          <ModalClose className="pill pill-ghost">Cancel</ModalClose>
         </div>
       </form>
     </Modal>

@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PERSONA_LIMIT, type Persona } from "@wanderer/shared";
 import { useState } from "react";
 import { Modal, ModalClose } from "@/components/ui/modal";
+import { RowSection } from "@/components/ui/row-section";
 import { deletePersona, fetchPersonas, makeDefaultPersona, personasKey } from "../api";
 import { PersonaDialog } from "./persona-dialog";
 
@@ -34,10 +35,10 @@ function DeleteModal({ persona, onDone, onClose }: { persona: Persona; onDone: (
         </p>
       )}
       <div className="flex gap-2.5">
-        <button type="button" className="pill pill-danger pill-sm" disabled={deleting} onClick={() => void remove()}>
+        <button type="button" className="pill pill-danger" disabled={deleting} onClick={() => void remove()}>
           Delete
         </button>
-        <ModalClose className="pill pill-ghost pill-sm">Cancel</ModalClose>
+        <ModalClose className="pill pill-ghost">Cancel</ModalClose>
       </div>
     </Modal>
   );
@@ -55,21 +56,22 @@ function PersonaRow({
   onDelete: () => void;
 }) {
   return (
-    <li aria-label={persona.name} className="flex flex-wrap items-center justify-between gap-3 panel p-4">
-      <div className="flex min-w-0 items-center gap-2">
-        <span className="truncate font-semibold">{persona.name}</span>
-        {persona.isDefault && <span className="rounded-full border border-line px-2 text-xs text-muted">Default</span>}
+    <li aria-label={persona.name} className="flex min-w-0 flex-col gap-1.5 panel px-5 pt-5 pb-2.5">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="m-0 min-w-0 font-display text-[30px] leading-none font-extrabold [overflow-wrap:anywhere]">{persona.name}</h3>
+        {persona.isDefault && <span className="font-semibold text-accent">Default</span>}
       </div>
-      <div className="flex gap-2">
+      {persona.description && <p className="m-0 line-clamp-3 [overflow-wrap:anywhere] text-soft">{persona.description}</p>}
+      <div className="mt-auto flex flex-wrap gap-x-5">
+        <button type="button" className="text-btn" onClick={onEdit}>
+          Edit
+        </button>
         {!persona.isDefault && (
-          <button type="button" className="pill pill-soft pill-sm" onClick={onMakeDefault}>
+          <button type="button" className="text-btn" onClick={onMakeDefault}>
             Make default
           </button>
         )}
-        <button type="button" className="pill pill-soft pill-sm" onClick={onEdit}>
-          Edit
-        </button>
-        <button type="button" className="pill pill-ghost pill-sm" onClick={onDelete}>
+        <button type="button" className="text-btn text-on-danger" onClick={onDelete}>
           Delete
         </button>
       </div>
@@ -100,46 +102,48 @@ export function PersonasSection() {
   }
 
   return (
-    <section className="flex flex-col gap-3 panel p-5">
-      <div className="text-center">
-        <h2 className="m-0 text-[15px] font-bold">
+    <RowSection
+      title={
+        <>
           Personas{" "}
-          <span className="font-normal text-muted">
+          <span className="text-muted">
             ({list.length} of {PERSONA_LIMIT})
           </span>
-        </h2>
-        <p className="m-0 text-xs text-subtle">A new chat uses your default persona as your name and facts.</p>
-      </div>
+        </>
+      }
+      hint="Who you are in a story. A new chat uses your default persona."
+    >
       {personas.isError && <p className="m-0 text-error">The personas did not load. Try again.</p>}
-      {list.length > 0 && (
-        <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
-          {list.map((persona) => (
-            <PersonaRow
-              key={persona.id}
-              persona={persona}
-              onMakeDefault={() => void makeDefault(persona)}
-              onEdit={() => setEditing(persona)}
-              onDelete={() => setDeleting(persona)}
-            />
-          ))}
-        </ul>
-      )}
+      <ul className="m-0 grid w-full list-none grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-4 p-0">
+        {list.map((persona) => (
+          <PersonaRow
+            key={persona.id}
+            persona={persona}
+            onMakeDefault={() => void makeDefault(persona)}
+            onEdit={() => setEditing(persona)}
+            onDelete={() => setDeleting(persona)}
+          />
+        ))}
+        <li className="flex">
+          <button
+            type="button"
+            className="flex min-h-[132px] flex-1 cursor-pointer flex-col items-start justify-between gap-3 rounded-xl border-0 bg-surface p-5 text-left font-semibold text-text hover:bg-surface-2 disabled:cursor-not-allowed disabled:text-muted"
+            disabled={full || personas.isPending}
+            onClick={() => setEditing("new")}
+          >
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Add persona
+          </button>
+        </li>
+      </ul>
+      {full && <p className="m-0 text-muted">{LIMIT_TEXT}</p>}
       {error && (
         <p role="alert" className="m-0 text-error">
           {error}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          className="pill pill-light pill-sm"
-          disabled={full || personas.isPending}
-          onClick={() => setEditing("new")}
-        >
-          Add persona
-        </button>
-        {full && <span className="text-sm text-muted">{LIMIT_TEXT}</span>}
-      </div>
       {editing && (
         <PersonaDialog
           persona={editing === "new" ? undefined : editing}
@@ -160,6 +164,6 @@ export function PersonasSection() {
           }}
         />
       )}
-    </section>
+    </RowSection>
   );
 }

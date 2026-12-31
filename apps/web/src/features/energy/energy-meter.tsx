@@ -20,25 +20,25 @@ function fillPercent(energy: EnergyView): number {
 export function EnergyMeter({ energy }: { energy: EnergyView }) {
   const percent = fillPercent(energy);
   return (
-    <span className="mt-1.5 flex flex-col gap-1">
-      <span className="flex items-baseline justify-between gap-2 text-sm">
-        <span className="text-xs text-subtle">{energyLabel(energy)}</span>
+    <span className="flex flex-col gap-2">
+      <span className="flex items-baseline justify-between gap-2">
+        <span className="text-soft">{energyLabel(energy)}</span>
         <span className="font-semibold">
           {energy.balance} / {energy.dailyEnergy}
         </span>
       </span>
-      <span className="block h-1.5 overflow-hidden rounded-full bg-field-line">
+      <span className="block h-2 overflow-hidden rounded bg-(--color-current)">
         <span
           role="meter"
           aria-label="Energy"
           aria-valuemin={0}
           aria-valuemax={energy.dailyEnergy}
           aria-valuenow={Math.min(energy.balance, energy.dailyEnergy)}
-          className="block h-full rounded-full bg-accent"
+          className="block h-full rounded bg-accent"
           style={{ width: `${Math.round(percent)}%` }}
         />
       </span>
-      <span className="text-xs text-subtle">Refills at {refillTimeText(energy.nextRefillAt)}</span>
+      <span className="text-[15px] text-muted">Refills at {refillTimeText(energy.nextRefillAt)}</span>
     </span>
   );
 }
