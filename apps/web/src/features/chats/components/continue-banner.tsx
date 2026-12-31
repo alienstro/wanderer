@@ -21,7 +21,7 @@ export function ContinueBanner() {
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="text-sm text-muted">Continue your chat</span>
         <span className="font-semibold">{latest.title}</span>
-        <span className="max-w-[64ch] truncate text-[#c4c4cc]">{latest.lastMessage}</span>
+        <span className="max-w-[64ch] truncate text-soft">{latest.lastMessage}</span>
       </span>
     </Link>
   );

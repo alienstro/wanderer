@@ -79,14 +79,14 @@ export function TrendLine({ label, days, values, accent }: TrendLineProps) {
             strokeWidth={1.5}
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
-            className="text-[#4a4a54]"
+            className="text-subtle"
           />
         </svg>
         {/* The marks are HTML, so the stretched viewBox does not stretch them. */}
         {active !== null && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 w-px bg-[#3a3a42]"
+            className="pointer-events-none absolute inset-y-0 w-px bg-field-line"
             style={{ left: `${x(shown)}%` }}
           />
         )}

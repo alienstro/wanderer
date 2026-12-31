@@ -11,7 +11,7 @@ export default function SettingsPage() {
     <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-3.5 px-8 pt-8 pb-14 max-[760px]:px-4">
       <header className="mb-3 flex flex-col items-center gap-1 text-center">
         {me && <Avatar name={me.name} src={me.pictureUrl} size={64} />}
-        <h1 className="m-0 mt-2 text-2xl font-extrabold tracking-[-0.01em]">Settings</h1>
+        <h1 className="m-0 mt-2 page-title">Settings</h1>
         {me && (
           <span className="text-subtle">
             {me.name}

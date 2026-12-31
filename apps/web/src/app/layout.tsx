@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Cinzel, Inter } from "next/font/google";
+import { Sofia_Sans, Sofia_Sans_Extra_Condensed } from "next/font/google";
 import type { ReactNode } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { QueryProvider } from "@/lib/query-provider";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-// Cinzel is for the WANDERER name only.
-const cinzel = Cinzel({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-cinzel" });
+const sofia = Sofia_Sans({ subsets: ["latin"], variable: "--font-sofia" });
+// The condensed cut is for names and titles.
+const sofiaCondensed = Sofia_Sans_Extra_Condensed({ subsets: ["latin"], variable: "--font-sofia-condensed" });
 
 export const metadata: Metadata = {
   title: "Wanderer",
@@ -24,7 +24,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${cinzel.variable}`}>
+    <html lang="en" className={`${sofia.variable} ${sofiaCondensed.variable}`}>
       <body>
         <QueryProvider>{children}</QueryProvider>
         <Toaster />

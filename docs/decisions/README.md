@@ -11,6 +11,7 @@ A decision stays true until a new ADR replaces it.
 | [0004](0004-energy-in-hundredths.md) | Energy is stored as whole hundredths | Accepted |
 | [0005](0005-no-adult-content.md) | Wanderer has no 18+ content | Accepted |
 | [0006](0006-starter-characters-system-account.md) | The starter characters belong to a system account | Accepted |
+| [0007](0007-the-stage-look.md) | Wanderer has the look named "The stage" | Accepted |
 
 ## Add an ADR
 

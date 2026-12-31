@@ -75,7 +75,7 @@ export function ModelTiles() {
         {tiles.map((tile) => (
           <label
             key={tile.id}
-            className={`flex cursor-pointer flex-col gap-2.5 rounded-[14px] border-[1.5px] bg-surface p-3.5 hover:border-[#3a3a42] has-focus-visible:outline-2 has-focus-visible:outline-focus ${tile.active ? "border-accent" : "border-line"}`}
+            className={`flex cursor-pointer flex-col gap-2.5 rounded-[14px] border-[1.5px] bg-surface p-3.5 hover:border-field-line has-focus-visible:outline-2 has-focus-visible:outline-focus ${tile.active ? "border-accent" : "border-line"}`}
           >
             <span className="flex items-center justify-between gap-2">
               <span className="text-sm font-bold">{tile.name}</span>
@@ -89,14 +89,14 @@ export function ModelTiles() {
               />
             </span>
             <span className="text-xs break-all text-subtle">{tile.hint}</span>
-            <span className="text-xs font-semibold text-[#c4c4cc]">{tile.side}</span>
+            <span className="text-xs font-semibold text-soft">{tile.side}</span>
           </label>
         ))}
         <Link
           href="/settings/models"
-          className="flex min-h-[104px] flex-col items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-dashed border-field-line font-semibold text-[#c4c4cc] no-underline hover:border-[#3a3a42]"
+          className="flex min-h-[104px] flex-col items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-dashed border-field-line font-semibold text-soft no-underline hover:border-field-line"
         >
-          <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-surface-2 text-white">
+          <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-surface-2 text-text">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
               <path d="M12 5v14M5 12h14" />
             </svg>

@@ -11,7 +11,7 @@ function Frame({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div aria-hidden="true" className="dot-grid pointer-events-none rounded-[20px] border border-line bg-bg p-3 select-none sm:p-5">
       <div className="flex flex-col gap-4 rounded-[14px] border border-line bg-sidebar p-4 shadow-[0_24px_60px_rgb(0_0_0/0.45)] sm:p-5">
-        <span className="self-start rounded-[5px] bg-accent px-2 py-0.5 text-[12px] font-medium text-white">{label}</span>
+        <span className="self-start rounded-[5px] bg-accent px-2 py-0.5 text-[12px] font-medium text-on-accent">{label}</span>
         {children}
       </div>
     </div>
@@ -22,7 +22,7 @@ function FakeField({ label, children }: { label: string; children: ReactNode }) 
   return (
     <div className="flex flex-col gap-1.5">
       <span className="label text-[13px]">{label}</span>
-      <div className="rounded-[12px] border border-field-line bg-surface px-3 py-2.5 text-[13px] leading-[1.55] text-[#d4d4d8]">{children}</div>
+      <div className="rounded-[12px] border border-field-line bg-surface px-3 py-2.5 text-[13px] leading-[1.55] text-soft">{children}</div>
     </div>
   );
 }
@@ -65,10 +65,10 @@ export function ReplyChoicesPreview() {
   return (
     <Frame label="Chat">
       <div className="flex gap-3">
-        <span className="av size-9 bg-[#3b2f5c] text-[15px] text-white">M</span>
+        <span className="av size-9 bg-(--color-current) text-[15px] text-text">M</span>
         <div className="flex min-w-0 flex-col gap-1.5">
           <span className="text-[13px] font-semibold text-muted">Mira</span>
-          <p className="m-0 rounded-[6px_20px_20px_20px] border border-line bg-surface px-4 py-3 text-[14px] leading-[1.6] text-[#ececee]">
+          <p className="m-0 rounded-[6px_20px_20px_20px] border border-line bg-surface px-4 py-3 text-[14px] leading-[1.6] text-text">
             <em className="text-muted">She puts a cup of tea in front of you.</em> The storm stays until morning. You can sleep in the lamp
             room, if the noise does not stop you.
           </p>
@@ -107,13 +107,13 @@ export function ModelPreview() {
       <div className="flex flex-col gap-3 rounded-[14px] border border-accent/60 bg-surface p-4">
         <span className="flex items-center justify-between gap-3">
           <span className="text-[15px] font-bold">OpenRouter</span>
-          <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-white">Active</span>
+          <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-on-accent">Active</span>
         </span>
         <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-[13px]">
           {MODEL_ROWS.map((row) => (
             <div key={row.label} className="contents">
               <dt className="text-subtle">{row.label}</dt>
-              <dd className="m-0 truncate font-mono text-[12.5px] text-[#d4d4d8]">{row.value}</dd>
+              <dd className="m-0 truncate font-mono text-[12.5px] text-soft">{row.value}</dd>
             </div>
           ))}
         </dl>

@@ -116,7 +116,7 @@ export function OwnerPanel({ detail, onSaved }: { detail: CharacterDetail; onSav
           {error}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-2 border-t border-[#26262b] pt-3.5">
+      <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3.5">
         {confirming ? (
           <>
             <span className="flex-[1_1_100%] text-[13px] text-error">Delete {detail.title}? This cannot be undone.</span>

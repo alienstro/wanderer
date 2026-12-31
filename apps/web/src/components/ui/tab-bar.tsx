@@ -35,7 +35,7 @@ export function TabBar<Id extends string>({
             aria-selected={on}
             aria-controls={`${idPrefix}-${item.id}`}
             onClick={() => onPick(item.id)}
-            className={`relative inline-flex h-11 cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 ${on ? "text-[15px] font-bold text-white" : "text-sm font-medium text-subtle"}`}
+            className={`relative inline-flex h-11 cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 ${on ? "text-[15px] font-bold text-text" : "text-sm font-medium text-subtle"}`}
           >
             {item.label}
             {item.count !== undefined && <span className="text-xs font-medium text-subtle">{item.count}</span>}

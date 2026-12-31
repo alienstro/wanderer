@@ -33,7 +33,7 @@ export function ShareButton({ title, path, small = false }: { title: string; pat
       type="button"
       aria-label="Share this character"
       onClick={() => void share()}
-      className={`grid cursor-pointer place-items-center rounded-full border-0 bg-surface-2 text-[#e4e4e7] hover:bg-[#26262b] ${small ? "size-[34px]" : "size-[38px]"}`}
+      className={`grid cursor-pointer place-items-center rounded-full border-0 bg-surface-2 text-text hover:bg-(--color-current) ${small ? "size-[34px]" : "size-[38px]"}`}
     >
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7" />

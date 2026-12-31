@@ -34,7 +34,7 @@ export function AvatarField({ value, onChange }: { value: string | null; onChang
     <div className="flex items-center gap-[18px]">
       <label
         htmlFor={inputId}
-        className="relative flex size-24 flex-none cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed border-[#3a3a42] bg-surface text-muted"
+        className="relative flex size-24 flex-none cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed border-field-line bg-surface text-muted"
       >
         {value ? (
           <img src={fileSrc(`/files/${value}`)} alt="Your avatar" className="size-full object-cover" />

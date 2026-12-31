@@ -53,7 +53,7 @@ export function Composer({ characterName, value, onChange, disabled, streaming, 
         <textarea
           ref={boxRef}
           aria-label="Message"
-          className="min-h-11 min-w-0 flex-1 resize-none rounded-[20px] bg-[#2a2a2f] px-4 py-[11px] text-[14px] leading-[1.55] outline-none max-[760px]:text-base max-[760px]:leading-[1.4]"
+          className="min-h-11 min-w-0 flex-1 resize-none rounded-[20px] bg-(--color-current) px-4 py-[11px] text-[14px] leading-[1.55] outline-none max-[760px]:text-base max-[760px]:leading-[1.4]"
           rows={1}
           value={value}
           placeholder="Write a message"

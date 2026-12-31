@@ -14,7 +14,7 @@ export function ChatGlow({ src }: { src: string | null }) {
           className="pointer-events-none absolute -top-[20%] -left-[10%] -z-10 h-[70%] w-[120%] object-cover opacity-35 blur-[48px] saturate-[1.2]"
         />
       )}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(11,11,13,0.2)_0%,#0b0b0d_55%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(18,25,26,0.2)_0%,#12191a_55%)]" />
     </>
   );
 }

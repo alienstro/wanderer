@@ -18,7 +18,7 @@ export function CreateCharacterView() {
       <CharacterForm
         header={
           <>
-            <h1 className="m-0 text-2xl font-extrabold tracking-[-0.01em]">Create a character</h1>
+            <h1 className="page-title">Create a character</h1>
             <p className="m-0 text-subtle">The card above is what people see on Discover.</p>
           </>
         }

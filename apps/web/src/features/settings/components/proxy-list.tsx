@@ -47,7 +47,7 @@ function ProxyRow({ proxy, onEdit, onChanged }: { proxy: ProxyView; onEdit: () =
         <div className="flex min-w-0 flex-col">
           <span className="flex items-center gap-2 font-semibold">
             {proxy.name}
-            {proxy.isActive && <span className="rounded-full bg-accent px-2 py-0.5 text-xs text-white">Active</span>}
+            {proxy.isActive && <span className="rounded-full bg-accent px-2 py-0.5 text-xs text-on-accent">Active</span>}
           </span>
           <span className="truncate text-sm text-muted">
             {proxy.model} · {proxy.savedKey.name} ••••{proxy.savedKey.keyLast4}

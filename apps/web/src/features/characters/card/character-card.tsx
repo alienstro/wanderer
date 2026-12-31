@@ -33,14 +33,14 @@ export function CharacterCard({ card, statusBadge, linked = true }: { card: Card
         {card.avatarUrl ? (
           <img src={fileSrc(card.avatarUrl)} alt={card.title} loading="lazy" />
         ) : (
-          <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-[64px] font-bold text-[#5a5a64]">
+          <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-[64px] font-bold text-subtle">
             {card.title.charAt(0).toUpperCase()}
           </span>
         )}
       </span>
       <span className="pointer-events-none absolute inset-0 rounded-[14px] bg-[linear-gradient(0deg,rgba(0,0,0,0.92)_0%,rgba(0,0,0,0.6)_30%,rgba(0,0,0,0)_58%)]" aria-hidden="true" />
       <span className="absolute inset-x-3 bottom-3 flex flex-col gap-[3px]">
-        <span className="flex gap-3 text-xs text-[#e4e4e7]">
+        <span className="flex gap-3 text-xs text-text">
           <Count
             label={chatsLabel(card.chatCount)}
             icon={
@@ -54,15 +54,15 @@ export function CharacterCard({ card, statusBadge, linked = true }: { card: Card
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="text-base leading-[1.25] font-bold">{card.title}</span>
           {statusBadge && (
-            <span className="rounded-full bg-[rgba(10,10,12,0.72)] px-2 py-px text-[11px] font-semibold whitespace-nowrap text-muted">{statusBadge}</span>
+            <span className="rounded-full bg-[rgba(18,25,26,0.72)] px-2 py-px text-[11px] font-semibold whitespace-nowrap text-muted">{statusBadge}</span>
           )}
         </span>
-        {card.bioPreview && <span className="line-clamp-2 text-[12.5px] leading-[1.45] text-[#d4d4d8]">{card.bioPreview}</span>}
-        <span className="truncate text-[11.5px] text-[#a1a1aa]">@{card.creatorHandle}</span>
+        {card.bioPreview && <span className="line-clamp-2 text-[12.5px] leading-[1.45] text-soft">{card.bioPreview}</span>}
+        <span className="truncate text-[11.5px] text-muted">@{card.creatorHandle}</span>
         {card.tags.length > 0 && (
           <span className="mt-[5px] flex flex-wrap gap-[5px]">
             {card.tags.slice(0, 3).map((tag) => (
-              <span key={tag.slug} className="inline-flex h-5 items-center rounded-full bg-white/15 px-2 text-[11px] tracking-[0.02em] text-[#e4e4e7]">
+              <span key={tag.slug} className="inline-flex h-5 items-center rounded-full bg-white/15 px-2 text-[11px] tracking-[0.02em] text-text">
                 {tag.label}
               </span>
             ))}

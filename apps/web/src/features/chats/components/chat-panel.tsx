@@ -57,13 +57,13 @@ export function ChatPanel({ chatId, characterId, personaName, memory, scenes, on
   const image = character?.avatarUrl ? fileSrc(character.avatarUrl) : null;
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-[#141016]">
-      <div className="relative flex min-h-[260px] flex-[0_0_52%] flex-col justify-end overflow-hidden bg-[#241a14]">
+    <div className="flex h-full min-h-0 flex-col bg-bg">
+      <div className="relative flex min-h-[260px] flex-[0_0_52%] flex-col justify-end overflow-hidden bg-surface">
         {image && <img src={image} alt={character?.title ?? ""} className="absolute inset-0 size-full object-cover object-top" />}
-        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(0deg,#141016_0%,rgba(20,16,22,0.92)_32%,rgba(20,16,22,0)_62%)]" />
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(0deg,#12191a_0%,rgba(18,25,26,0.92)_32%,rgba(18,25,26,0)_62%)]" />
         {character && (
           <div className="relative flex flex-col gap-3 px-5 pb-3.5">
-            <Link href={`/characters/${character.id}`} className="inline-flex items-center gap-1 self-start text-lg font-extrabold text-white no-underline">
+            <Link href={`/characters/${character.id}`} className="inline-flex items-center gap-1 self-start text-lg font-extrabold text-text no-underline">
               {character.title}
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
                 <path d="m9 6 6 6-6 6" />
@@ -72,7 +72,7 @@ export function ChatPanel({ chatId, characterId, personaName, memory, scenes, on
             {character.tags.length > 0 && (
               <div className="flex flex-wrap gap-[5px]">
                 {character.tags.map((tag) => (
-                  <span key={tag.slug} className="inline-flex h-[22px] items-center rounded-md border border-white/20 px-2 text-[11px] text-[#e4e4e7]">
+                  <span key={tag.slug} className="inline-flex h-[22px] items-center rounded-md border border-white/20 px-2 text-[11px] text-text">
                     {tag.label}
                   </span>
                 ))}
@@ -101,7 +101,7 @@ export function ChatPanel({ chatId, characterId, personaName, memory, scenes, on
               aria-selected={on}
               aria-controls={`${id}-${item.id}`}
               onClick={() => setTab(item.id)}
-              className={`h-10 cursor-pointer border-0 border-b-2 bg-transparent text-xs font-semibold ${on ? "border-white text-white" : "border-transparent text-subtle"}`}
+              className={`h-10 cursor-pointer border-0 border-b-2 bg-transparent text-xs font-semibold ${on ? "border-white text-text" : "border-transparent text-subtle"}`}
             >
               {item.label}
             </button>
@@ -112,7 +112,7 @@ export function ChatPanel({ chatId, characterId, personaName, memory, scenes, on
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
         <div role="tabpanel" id={`${id}-profile`} aria-labelledby={`${id}-profile-tab`} hidden={tab !== "profile"} className="flex flex-col gap-3">
           {character && (
-            <div className="text-[13.5px] leading-[1.6] text-[#c4c4cc] [&_strong]:text-white">
+            <div className="text-[13.5px] leading-[1.6] text-soft [&_strong]:text-text">
               <Markdown text={character.bio} />
             </div>
           )}
@@ -123,7 +123,7 @@ export function ChatPanel({ chatId, characterId, personaName, memory, scenes, on
           )}
         </div>
         <div role="tabpanel" id={`${id}-memory`} aria-labelledby={`${id}-memory-tab`} hidden={tab !== "memory"} className="flex flex-col gap-3">
-          <p className="m-0 text-[13.5px] leading-[1.6] whitespace-pre-wrap text-[#c4c4cc]">
+          <p className="m-0 text-[13.5px] leading-[1.6] whitespace-pre-wrap text-soft">
             {memory.text || "No memory yet. The memory keeps the facts of a long chat."}
           </p>
           <div>

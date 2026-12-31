@@ -65,7 +65,7 @@ function CallToAction() {
     <div className="flex flex-wrap items-center justify-center gap-4">
       <Link
         href="/login"
-        className="inline-flex min-h-14 items-center gap-3 rounded-full bg-accent py-1.5 pr-7 pl-1.5 text-[16px] font-semibold text-white no-underline shadow-[0_0_0_7px_rgb(99_46_255/0.14),0_0_0_15px_rgb(99_46_255/0.06)] transition hover:bg-accent-hover motion-safe:active:scale-[0.97]"
+        className="inline-flex min-h-14 items-center gap-3 rounded-full bg-accent py-1.5 pr-7 pl-1.5 text-[16px] font-semibold text-on-accent no-underline shadow-[0_0_0_7px_rgb(242_182_97/0.1),0_0_0_15px_rgb(242_182_97/0.1)] transition hover:bg-accent-hover motion-safe:active:scale-[0.97]"
       >
         <span className="flex size-11 items-center justify-center rounded-full bg-white text-accent">
           <Arrow />
@@ -88,7 +88,7 @@ function FeatureText({ id, feature }: { id: string; feature: (typeof FEATURES)[k
       <p className="m-0 max-w-[64ch] text-[16px] leading-relaxed text-muted">{feature.body}</p>
       <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
         {feature.points.map((point) => (
-          <li key={point} className="flex max-w-[64ch] gap-2.5 text-[15px] leading-relaxed text-[#d4d4d8]">
+          <li key={point} className="flex max-w-[64ch] gap-2.5 text-[15px] leading-relaxed text-soft">
             <Check />
             {point}
           </li>
@@ -129,7 +129,7 @@ export function LandingView({ characters }: { characters: Card[] }) {
         <section aria-labelledby="hero-title" className="relative">
           {/* Thin lines and empty frames around the title, as on a drawing board. Only pictures. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 max-md:hidden">
-            <div className="absolute inset-x-0 -top-24 h-[620px] bg-[radial-gradient(50%_60%_at_50%_0%,rgb(99_46_255/0.26),transparent_70%)]" />
+            <div className="absolute inset-x-0 -top-24 h-[620px] bg-[radial-gradient(50%_60%_at_50%_0%,rgb(242_182_97/0.1),transparent_70%)]" />
             <span className="absolute inset-x-0 top-[318px] h-px bg-line" />
             <span className="absolute top-12 left-0 h-[360px] w-[9vw] border border-l-0 border-line" />
             <span className="absolute -top-20 left-[22%] h-[130px] w-[11vw] border border-t-0 border-line" />
@@ -171,7 +171,7 @@ export function LandingView({ characters }: { characters: Card[] }) {
             </SectionTitle>
             <p className="m-0 max-w-[56ch] text-[17px] text-muted">Three steps, from a blank page to your first reply.</p>
           </div>
-          <div className="dot-grid rounded-[28px] border border-line bg-[#111114] px-5 py-8 sm:px-10 sm:py-12">
+          <div className="dot-grid rounded-[28px] border border-line bg-surface px-5 py-8 sm:px-10 sm:py-12">
             <ol className="m-0 grid list-none gap-10 p-0 md:grid-cols-3 md:gap-16">
               {STEPS.map((step, index) => (
                 <li
@@ -180,7 +180,7 @@ export function LandingView({ characters }: { characters: Card[] }) {
                 >
                   <span className="flex items-center justify-between gap-3">
                     <span className="text-[12px] font-semibold text-subtle">Step {index + 1}</span>
-                    <span className="rounded-[5px] bg-accent px-2 py-0.5 text-[12px] font-medium text-white">{step.tag}</span>
+                    <span className="rounded-[5px] bg-accent px-2 py-0.5 text-[12px] font-medium text-on-accent">{step.tag}</span>
                   </span>
                   <h3 className="m-0 text-[18px] font-semibold">{step.title}</h3>
                   <p className="m-0 max-w-[64ch] text-[15px] leading-relaxed text-muted">{step.body}</p>
@@ -224,7 +224,7 @@ export function LandingView({ characters }: { characters: Card[] }) {
             </article>
             <article
               aria-labelledby="choices-title"
-              className="flex flex-col justify-between gap-8 rounded-[28px] border border-accent/45 bg-surface p-6 shadow-[inset_0_0_60px_rgb(99_46_255/0.22)] sm:p-9"
+              className="flex flex-col justify-between gap-8 rounded-[28px] border border-accent/45 bg-surface p-6 shadow-[inset_0_0_60px_rgb(242_182_97/0.1)] sm:p-9"
             >
               <FeatureText id="choices-title" feature={FEATURES.choices} />
               <ReplyChoicesPreview />
@@ -284,9 +284,9 @@ export function LandingView({ characters }: { characters: Card[] }) {
           <div className="dot-grid relative flex flex-col items-center gap-6 overflow-hidden rounded-[32px] border border-line bg-sidebar px-6 pt-16 text-center sm:pt-24">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_100%,rgb(99_46_255/0.32),transparent_70%)]"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_100%,rgb(242_182_97/0.1),transparent_70%)]"
             />
-            <h2 id="start-title" className="gradient-title relative m-0 text-[clamp(40px,7vw,96px)] leading-[1] font-medium tracking-[-0.04em]">
+            <h2 id="start-title" className="font-display relative m-0 text-[clamp(40px,7vw,96px)] leading-[1] font-medium tracking-[-0.04em]">
               Start your first story
             </h2>
             <p className="relative m-0 max-w-[52ch] text-balance text-[17px] leading-relaxed text-muted">
@@ -313,7 +313,7 @@ export function LandingView({ characters }: { characters: Card[] }) {
       <footer className="relative overflow-hidden pt-6">
         <p
           aria-hidden="true"
-          className="m-0 text-center font-display text-[13.5vw] leading-[0.8] font-bold tracking-[0.06em] whitespace-nowrap text-white/[0.04] select-none"
+          className="m-0 text-center font-display text-[13.5vw] leading-[0.8] font-bold tracking-[0.06em] whitespace-nowrap text-text/[0.04] select-none"
         >
           WANDERER
         </p>
