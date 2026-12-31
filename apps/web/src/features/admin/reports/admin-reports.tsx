@@ -40,10 +40,15 @@ export function AdminReports() {
     return <p className="m-0 text-muted">{forbidden ? "This page is for the admin." : "The reports did not load. Try again."}</p>;
   }
   if (list.data.reports.length === 0) {
-    return <p className="m-0 text-muted">No open reports.</p>;
+    return (
+      <div className="flex flex-col items-center gap-2.5 py-16 text-center">
+        <h2 className="page-title text-[52px]">No open reports</h2>
+        <p className="m-0 text-lg text-soft">New reports show here.</p>
+      </div>
+    );
   }
   return (
-    <div className="flex max-w-[860px] flex-col gap-3">
+    <div className="flex flex-col gap-3.5">
       {list.data.reports.map((report) => (
         <ReportRow key={report.id} report={report} />
       ))}
@@ -74,37 +79,39 @@ function ReportRow({ report }: { report: AdminReport }) {
   const aboutComment = report.target === "comment";
   const label = aboutComment ? `Report about a comment on ${report.characterTitle}` : `Report about ${report.characterTitle}`;
   return (
-    <article aria-label={label} className="flex flex-col gap-2.5 panel p-5">
-      <div className="flex flex-wrap items-center gap-2">
-        {report.reason === "minors" && <span className="tag bg-[rgba(194,65,75,0.9)] text-text">Minors</span>}
-        <span className="font-semibold">{REPORT_REASON_LABELS[report.reason]}</span>
-        <span className="text-[13px] text-subtle">{dateFormat.format(new Date(report.createdAt))}</span>
+    <article aria-label={label} className="flex flex-col gap-2.5 panel px-6 py-5.5 max-[760px]:px-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <strong className={report.reason === "minors" ? "text-error" : "text-accent"}>
+          {REPORT_REASON_LABELS[report.reason]}
+          {report.reason === "minors" && ", look at this first"}
+        </strong>
+        <span className="text-[15px] text-muted">{dateFormat.format(new Date(report.createdAt))}</span>
       </div>
-      <h2 className="m-0 text-base">
+      <h2 className="m-0 font-display text-[28px] leading-none font-extrabold">
         {character ? (
-          <Link href={`/characters/${character.id}`} className="text-link">
+          <Link href={`/characters/${character.id}`} className="text-text">
             {report.characterTitle}
           </Link>
         ) : (
           report.characterTitle
         )}
       </h2>
-      <p className="m-0 flex flex-wrap gap-x-2 text-[13px] text-muted">
+      <p className="m-0 flex flex-wrap gap-x-2 text-[15px] text-muted">
         <span>{character ? `By @${character.creatorHandle ?? "unknown"} · ${character.status}` : "Character deleted"}</span>
         <span>Reported by {report.reporterHandle ? `@${report.reporterHandle}` : "Deleted account"}</span>
       </p>
-      {aboutComment && !comment && <p className="m-0 text-[13px] text-muted">Comment deleted with the account of its author</p>}
+      {aboutComment && !comment && <p className="m-0 text-[15px] text-muted">Comment deleted with the account of its author</p>}
       {comment && (
-        <div className="flex flex-col gap-1 rounded-[12px] border border-line px-3.5 py-2.5">
-          <span className="text-[13px] text-muted">
+        <div className="flex flex-col gap-1 rounded-lg bg-well px-4.5 py-3.5">
+          <span className="text-[15px] text-muted">
             Comment by @{comment.authorHandle ?? "unknown"}
             {comment.deleted && " · deleted"}
           </span>
           <p className="m-0 whitespace-pre-wrap [overflow-wrap:anywhere]">{comment.body}</p>
         </div>
       )}
-      {report.note && <p className="m-0 whitespace-pre-wrap [overflow-wrap:anywhere]">{report.note}</p>}
-      <div className="flex flex-wrap items-center gap-2">
+      {report.note && <p className="m-0 max-w-[72ch] text-[17px] whitespace-pre-wrap [overflow-wrap:anywhere]">{report.note}</p>}
+      <div className="mt-1 flex flex-wrap items-center gap-2.5">
         <button type="button" className="pill pill-soft" disabled={resolve.isPending} onClick={() => act("none")}>
           Close
         </button>
@@ -146,7 +153,7 @@ function ReportRow({ report }: { report: AdminReport }) {
         </div>
       )}
       {resolve.isError && (
-        <p role="alert" className="m-0 text-[13px] text-error">
+        <p role="alert" className="m-0 text-[15px] text-error">
           The action failed. The list loads again.
         </p>
       )}

@@ -14,9 +14,9 @@ const ADMIN_PAGES = [
 export function AdminNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Admin pages" className="flex flex-wrap gap-2">
+    <nav aria-label="Admin pages" className="flex flex-wrap gap-x-7 gap-y-1">
       {ADMIN_PAGES.map(({ href, label }) => (
-        <Link key={href} href={href} className="chip" aria-current={pathname === href ? "page" : undefined}>
+        <Link key={href} href={href} className="flex min-h-11 items-center font-semibold text-muted no-underline hover:text-text aria-[current=page]:text-text aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-accent)]" aria-current={pathname === href ? "page" : undefined}>
           {label}
         </Link>
       ))}

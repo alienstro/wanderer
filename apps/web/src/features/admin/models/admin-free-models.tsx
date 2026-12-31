@@ -36,29 +36,25 @@ function FreeModelRow({
   return (
     <tr className={`${PRICE_ROW} ${model.enabled ? "" : "text-muted"}`}>
       <td className={PRICE_CELL.on}>
-        <button
-          type="button"
+        <input
+          type="checkbox"
           role="switch"
-          aria-checked={model.enabled}
+          checked={model.enabled}
           aria-label={`On: ${model.displayName}`}
-          className="switch"
-          onClick={() => patch({ enabled: !model.enabled }, "The model did not change.")}
-        >
-          <span className="track">
-            <span className="knob" />
-          </span>
-        </button>
+          className="size-[22px] accent-accent"
+          onChange={() => patch({ enabled: !model.enabled }, "The model did not change.")}
+        />
       </td>
       <td className={PRICE_CELL.name}>
         <span className={`block font-semibold ${model.enabled ? "text-text" : ""}`}>{model.displayName}</span>
-        <span className="block truncate text-[13px] text-subtle">{model.openrouterId}</span>
-        {error && <span className="mt-1 block text-[13px] text-error">{error}</span>}
+        <span className="block truncate text-[15px] text-muted">{model.openrouterId}</span>
+        {error && <span className="mt-1 block text-[15px] text-error">{error}</span>}
       </td>
       <td className={PRICE_CELL.pick}>
         <PhoneLabel>Default</PhoneLabel>
         <input
           type="radio"
-          className="accent-accent"
+          className="size-5 accent-accent"
           name="default-free-model"
           aria-label={`Default: ${model.displayName}`}
           checked={model.isDefault}
@@ -68,7 +64,7 @@ function FreeModelRow({
       <td className={PRICE_CELL.cost}>
         <PhoneLabel>Cost</PhoneLabel>
         {model.costUsd === null ? <span className="block">—</span> : <span className="block">{formatUsd(model.costUsd)}</span>}
-        <span className="block text-[12px] text-subtle">
+        <span className="block text-[14px] text-muted">
           {model.costUsd === null
             ? "No paid version"
             : model.pricesFetchedAt
@@ -81,12 +77,12 @@ function FreeModelRow({
         {model.manualEnergyPrice !== null ? (
           <>
             <span className="block">—</span>
-            <span className="block text-[12px] text-subtle">manual price</span>
+            <span className="block text-[14px] text-muted">manual price</span>
           </>
         ) : (
           <>
             <span className="block">{model.markupPercent}%</span>
-            <span className={`block text-[12px] ${model.markupSource === "model" ? "text-link" : "text-subtle"}`}>
+            <span className={`block text-[14px] ${model.markupSource === "model" ? "text-link" : "text-subtle"}`}>
               {MARKUP_SOURCE_TEXT[model.markupSource]}
             </span>
           </>
@@ -99,12 +95,12 @@ function FreeModelRow({
         ) : (
           <>
             <span className={`block font-semibold ${model.enabled ? "text-text" : ""}`}>{model.energyPrice} energy</span>
-            <span className="block text-[12px] text-subtle">{formatUsd(model.usdValue)}</span>
+            <span className="block text-[14px] text-muted">{formatUsd(model.usdValue)}</span>
           </>
         )}
       </td>
       <td className={PRICE_CELL.edit}>
-        <button type="button" className="pill pill-soft pill-sm" aria-expanded={editing} onClick={onEdit}>
+        <button type="button" className="text-btn" aria-expanded={editing} onClick={onEdit}>
           Edit
         </button>
       </td>
@@ -164,26 +160,26 @@ export function FreeModelsSection({ models, onChanged }: { models: AdminFreeMode
       <div className="panel overflow-x-auto">
         <table className={PRICE_TABLE}>
           <thead className={PRICE_HEAD}>
-            <tr className="text-[12px] text-subtle">
-              <th scope="col" className="py-2.5 pr-2 pl-4 font-medium">
+            <tr className="text-[14px] text-muted">
+              <th scope="col" className="py-3 pr-2 pl-4 font-medium">
                 On
               </th>
-              <th scope="col" className="py-2.5 pr-4 font-medium">
+              <th scope="col" className="py-3 pr-4 font-medium">
                 Model
               </th>
-              <th scope="col" className="py-2.5 pr-4 text-center font-medium">
+              <th scope="col" className="py-3 pr-4 text-center font-medium">
                 Default
               </th>
-              <th scope="col" className="py-2.5 pr-4 font-medium">
+              <th scope="col" className="py-3 pr-4 font-medium">
                 Cost of a reply
               </th>
-              <th scope="col" className="py-2.5 pr-4 font-medium">
+              <th scope="col" className="py-3 pr-4 font-medium">
                 Markup
               </th>
-              <th scope="col" className="py-2.5 pr-4 font-medium">
+              <th scope="col" className="py-3 pr-4 font-medium">
                 Price of a reply
               </th>
-              <th scope="col" className="py-2.5 pr-4">
+              <th scope="col" className="py-3 pr-4">
                 <span className="sr-only">Edit</span>
               </th>
             </tr>
