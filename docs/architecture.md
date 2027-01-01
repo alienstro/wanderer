@@ -41,6 +41,7 @@ A feature has the **same folder name in each place**. For example, energy is in
 | `admin` | `admin/` | `admin/` | `features/admin/` | Admin screens: overview, models, energy, reports, users |
 | `api-keys` | `api-keys/` | `api-keys/` | in `features/settings/` | Saved AI provider keys |
 | `auth` | `auth/` | `auth/` | `features/auth/` | Google sign-in, sessions, terms, handle |
+| `billing` | `billing/` | `billing/` | `features/billing/` | The shop, the plan and the Dodo Payments webhook |
 | `characters` | `characters/` | `characters/`, `tags/` | `features/characters/` | Characters, the character form, likes |
 | `chats` | `chats/` | `chats/` | `features/chats/` | Chats, replies, choices, memory |
 | `comments` | `comments/` | `comments/` | `features/comments/` | Comments on a character |
@@ -143,6 +144,7 @@ The check does not see raw SQL (`$executeRaw`).
 | `energy_entries` | `energy` | |
 | `energy_settings`, `free_models`, `scene_models` | `admin` | The admin screens edit these settings. |
 | `app_events` | `events` | Other modules send events. See below. |
+| `billing_customers`, `billing_subscriptions`, `billing_payments` | `billing` | Copies of the Dodo Payments state. [ADR 0008](decisions/0008-dodo-payments-billing.md). |
 
 **Written exceptions:**
 
@@ -167,6 +169,7 @@ The API uses `@nestjs/event-emitter`. The event names are in `apps/api/src/event
 | `energy.too_low` | `energy` | `events` | Saves an `energy_too_low` app event |
 | `free_model.busy` | `energy` | `events` | Saves a `free_model_busy` app event |
 | `admin.changed` | `admin` | `events` | Saves an `admin_change` app event |
+| `user.banned` | `admin` | `billing` | Stops the renewals of the plan |
 
 The sender uses `await emitter.emitAsync(...)`, so the listener finishes before the response.
 A failed listener writes a warning to the log. It never stops the request of the user.

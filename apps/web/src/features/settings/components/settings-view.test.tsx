@@ -24,11 +24,17 @@ const me: MeResponse = {
 /** The lists that the Model and Personas boxes load for themselves. They answer an empty list. */
 const LIST_URLS = ["/personas", "/proxies", "/free-models"];
 
+/** The calls of the Billing part. The shop is off. */
+const BILLING: Record<string, unknown> = { "/billing/catalog": { products: [] }, "/billing/me": { plan: null, hasPortal: false } };
+
 /** Answers each call with the status and body, and keeps the calls. The box lists answer an empty list. */
 function stubFetch(status = 200, body: unknown = me) {
   const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
     if (LIST_URLS.includes(url)) {
       return Response.json([]);
+    }
+    if (BILLING[url]) {
+      return Response.json(BILLING[url]);
     }
     return status === 204 ? new Response(null, { status }) : Response.json(body, { status });
   });
@@ -38,7 +44,7 @@ function stubFetch(status = 200, body: unknown = me) {
 
 /** The calls of the profile forms. The Model and Personas boxes load their own lists, so those calls are left out. */
 function meCalls(fetchMock: ReturnType<typeof stubFetch>) {
-  return fetchMock.mock.calls.filter(([url]) => !LIST_URLS.includes(url));
+  return fetchMock.mock.calls.filter(([url]) => !LIST_URLS.includes(url) && !BILLING[url]);
 }
 
 function lastCall(fetchMock: ReturnType<typeof stubFetch>) {

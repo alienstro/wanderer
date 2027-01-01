@@ -25,6 +25,9 @@ export const TABLE_OWNERS = {
   freeModel: ["admin"],
   sceneModel: ["admin"],
   appEvent: ["events"],
+  billingCustomer: ["billing"],
+  billingSubscription: ["billing"],
+  billingPayment: ["billing"],
 };
 
 const WRITES = "create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany";

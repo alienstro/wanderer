@@ -197,6 +197,10 @@ export const ENERGY_REASON_LABELS = {
   refund: "Refund",
   refill: "Daily refill",
   admin: "Admin change",
+  purchase: "Energy pack",
+  plan_grant: "Plan energy",
+  plan_reset: "Plan energy ended",
+  reversal: "Refunded pack",
 } as const;
 
 export type EnergyReasonName = keyof typeof ENERGY_REASON_LABELS;

@@ -62,6 +62,9 @@ this value. Keep a copy in a password manager.
 | `KEY_ENCRYPTION_KEY` | The base64 text of 32 random bytes, from `openssl rand -base64 32` |
 | `RUNPOD_API_KEY` | The RunPod API key for the scene images. The API does not start without it. |
 | `OPENROUTER_API_KEY` | The OpenRouter API key for the free models. Optional. With no key, the free models are off, and each user must add an own model. Buy 10 credits one time on this account to raise the free limit from 50 to 1000 requests each day. |
+| `DODO_PAYMENTS_API_KEY` | The Dodo Payments API key. Optional. With no key, the shop is off. See section 9. |
+| `DODO_PAYMENTS_WEBHOOK_KEY` | The signing secret of the Dodo Payments webhook. The shop needs both keys. |
+| `DODO_PAYMENTS_ENVIRONMENT` | `test_mode` (the default) or `live_mode`. The two modes have different keys, products and customers. |
 
 - Volume: in **Advanced → Volumes**, add a volume mount. Type: Volume. Name: `wanderer-uploads`.
   Mount path: `/data/uploads`. The avatar images live there.
@@ -111,7 +114,7 @@ itself and avoid the limit. Do step 4 of this section.
 ## 6. No Cloudflare Access on the app hostnames
 
 Do not put a Cloudflare Access login in front of `wanderer.alienstro.xyz` or
-`wanderer-api.alienstro.xyz`. Public users must reach them, and Google must reach the callback.
+`wanderer-api.alienstro.xyz`. Public users must reach them, Google must reach the callback, and Dodo Payments must reach the webhook.
 Use Access only for the admin tools, such as the Dokploy dashboard and SSH.
 
 ## 7. Backups to Cloudflare R2
@@ -147,6 +150,27 @@ Check these two URLs each 5 minutes:
 
 - `https://wanderer-api.alienstro.xyz/health/ready`. It fails when the API or Postgres fails.
 - `https://wanderer.alienstro.xyz/health`. It fails when the web app fails.
+
+## 9. Dodo Payments
+
+With no keys, the shop is off and each other part works. Do the steps in the test mode on a computer
+first. The [spec](../product/billing.md) has the prices and the open items.
+
+**Caution:** do not use the live mode before Dodo Payments approves Wanderer in writing. Its policy lets it
+keep the money of a seller that breaks the rules.
+
+1. In the Dodo dashboard, open **Developer → API Keys** and make a key. Put it in `DODO_PAYMENTS_API_KEY`.
+2. Run `node dist/scripts/create-dodo-products.js --dry-run`, then without `--dry-run`. Expected: 4 products.
+3. Open **Developer → Webhooks** and add `https://wanderer-api.alienstro.xyz/billing/webhooks/dodo`. Pick
+   `payment.succeeded`, `refund.succeeded`, all `subscription.*` and all `dispute.*` types.
+4. Put the signing secret in `DODO_PAYMENTS_WEBHOOK_KEY`, set `DODO_PAYMENTS_ENVIRONMENT`, and deploy the API.
+5. Buy the small pack. Expected: 350 pack energy in less than one minute. Then refund it in the dashboard.
+   Expected: the pack energy goes away.
+
+Before a change from `test_mode` to `live_mode`, delete the rows of the three `billing_*` tables. The ids of
+the test mode do not exist in the live mode.
+
+On a computer, `dodo wh listen http://localhost:3001/billing/webhooks/dodo` sends the webhooks to the local API.
 
 ## First launch checklist
 

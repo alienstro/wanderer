@@ -27,7 +27,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<NestE
     builder = builder.overrideProvider(override.token).useValue(override.useValue);
   }
   const moduleRef = await builder.compile();
-  const app = moduleRef.createNestApplication<NestExpressApplication>({ bufferLogs: true });
+  const app = moduleRef.createNestApplication<NestExpressApplication>({ bufferLogs: true, rawBody: true });
   configureApp(app, env);
   await app.init();
   return app;

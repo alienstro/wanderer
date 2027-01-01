@@ -4,6 +4,9 @@
 - Status: Accepted
 - Issue: #86
 
+**Note (2027-01-01):** Dodo Payments takes the place of Paddle ([ADR 0008](0008-dodo-payments-billing.md)).
+Its policy also prohibits adult content, so this decision stays.
+
 ## Context
 
 Wanderer had an 18+ category. A creator marked a character 18+, and a user saw it only after an age

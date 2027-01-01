@@ -65,6 +65,9 @@ model User {
   energyEntries    EnergyEntry[]
   energySettings   EnergySettings[]
   personas         Persona[]
+  billingCustomer  BillingCustomer?
+  billingPlans     BillingSubscription[]
+  billingPayments  BillingPayment[]
 
   @@map("users")
 }
@@ -468,6 +471,14 @@ enum EnergyReason {
   refill
   /// An admin added, took away or set energy on the balance of a user.
   admin
+  /// A paid energy pack, or the return of its energy after a won dispute.
+  purchase
+  /// The energy of a paid plan period.
+  plan_grant
+  /// The plan energy that was left when a new period started or the plan ended.
+  plan_reset
+  /// Pack energy that a refund or a dispute took back.
+  reversal
 }
 
 /// One change of the energy balance of a user: a spend (minus), a refund or a refill (plus). The sum of the rows
@@ -563,4 +574,54 @@ model EnergySettings {
   updatedBy  User?      @relation(fields: [updatedById], references: [id], onDelete: SetNull)
 
   @@map("energy_settings")
+}
+
+/// The Dodo Payments customer of a user. The API makes it at the first checkout with the Google email of the user.
+/// The customer portal opens only for this customer, because a buyer can type any email in a checkout.
+model BillingCustomer {
+  userId         String @id @map("user_id") @db.Uuid
+  dodoCustomerId String @unique @map("dodo_customer_id")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("billing_customers")
+}
+
+/// A copy of one Dodo subscription. Each subscription webhook reads the subscription from Dodo and replaces the copy.
+model BillingSubscription {
+  dodoSubscriptionId String   @id @map("dodo_subscription_id")
+  userId             String   @map("user_id") @db.Uuid
+  /// The Dodo status, such as active, on_hold or expired.
+  status             String
+  /// The next renewal, or the end of the plan when cancelAtPeriodEnd is true.
+  nextBillingAt      DateTime @map("next_billing_at")
+  cancelAtPeriodEnd  Boolean  @map("cancel_at_period_end")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("billing_subscriptions")
+}
+
+enum BillingKind {
+  pack
+  plan
+}
+
+/// One paid Dodo payment and the energy that it gave. The energy changes only by the difference between what the
+/// payment is worth now and `creditedEnergy`, so the same webhook two times gives no energy two times.
+model BillingPayment {
+  dodoPaymentId  String      @id @map("dodo_payment_id")
+  userId         String      @map("user_id") @db.Uuid
+  kind           BillingKind
+  /// The energy that the payment bought, in hundredths.
+  energy         Int
+  /// The energy that the user has from this payment now, in hundredths. A refund or a dispute makes it lower.
+  creditedEnergy Int         @map("credited_energy")
+  paidAt         DateTime    @map("paid_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, paidAt])
+  @@map("billing_payments")
 }

@@ -60,6 +60,37 @@ function nextRefill(now: Date): Date {
 }
 
 /**
+ * Adds pack energy, or takes it away after a refund, in the transaction of the caller. The balance can go below 0.
+ * The increment is atomic, so it needs no lock. The user must exist.
+ */
+export async function changePackEnergy(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  amount: number,
+  reason: "purchase" | "reversal",
+): Promise<void> {
+  await tx.user.update({ where: { id: userId }, data: { packEnergy: { increment: amount } } });
+  await tx.energyEntry.create({ data: { userId, amount, reason, bucket: "pack" } });
+}
+
+/**
+ * Starts a plan period with `amount` of plan energy, or ends the plan with 0, in the transaction of the caller. The
+ * plan energy that is left goes away first. The user must exist.
+ */
+export async function setPlanEnergy(tx: Prisma.TransactionClient, userId: string, amount: number): Promise<void> {
+  const [row] = await tx.$queryRaw<Array<{ plan_energy: number }>>`
+    SELECT plan_energy FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
+  const left = row?.plan_energy ?? 0;
+  await tx.user.update({ where: { id: userId }, data: { planEnergy: amount } });
+  if (left > 0) {
+    await tx.energyEntry.create({ data: { userId, amount: -left, reason: "plan_reset", bucket: "plan" } });
+  }
+  if (amount > 0) {
+    await tx.energyEntry.create({ data: { userId, amount, reason: "plan_grant", bucket: "plan" } });
+  }
+}
+
+/**
  * Keeps the energy balance of each user and its ledger. Each change of `users.energy` and its `energy_entries` row
  * go in one transaction. The transaction locks the user row first, so two actions at the same time cannot both
  * spend the last energy.

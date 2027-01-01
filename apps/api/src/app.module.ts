@@ -5,6 +5,7 @@ import { ThrottlerModule } from "@nestjs/throttler";
 import { LoggerModule } from "nestjs-pino";
 import { AdminModule } from "./admin/admin.module.js";
 import { AuthModule } from "./auth/auth.module.js";
+import { BillingModule } from "./billing/billing.module.js";
 import { CharactersModule } from "./characters/characters.module.js";
 import { ChatsModule } from "./chats/chats.module.js";
 import { CommentsModule } from "./comments/comments.module.js";
@@ -51,6 +52,7 @@ export class AppModule {
         EventsModule,
         EnergyModule,
         AuthModule,
+        BillingModule,
         FilesModule,
         CharactersModule,
         AdminModule,
