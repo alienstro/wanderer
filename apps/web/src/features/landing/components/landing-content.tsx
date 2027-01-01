@@ -6,7 +6,7 @@ export const LANDING_DEFINITION =
 
 export const STEPS = [
   { title: "Pick or make a character", body: "Find a character on Discover, or write your own in a few minutes." },
-  { title: "Connect a model", body: "Use a free model, or add your own model with its address and your key." },
+  { title: "Read the first message", body: "The character speaks first. An AI model is ready, so you need no key and no setup." },
   { title: "Chat, and pick a reply", body: "Write each message yourself, or click one of the three reply choices." },
 ];
 
@@ -18,16 +18,11 @@ export const FAQ = [
   },
   {
     question: "How much does it cost?",
-    answer: "Wanderer is free. If you add your own model, its service can charge you for the replies.",
+    answer: "Wanderer is free. You get energy each day, and each reply uses some of it.",
   },
   {
-    question: "Which models work?",
-    answer:
-      "Each model behind an OpenAI-compatible chat API works, for example from OpenRouter or DeepSeek. The address must start with https://.",
-  },
-  {
-    question: "Where does my API key stay?",
-    answer: "On the Wanderer server, encrypted. The server uses it only to send your chats to your model. The browser never gets the full key back.",
+    question: "Which AI model writes the replies?",
+    answer: "Wanderer runs the models for you. You can pick one in Settings.",
   },
   {
     question: "Can a story have sexual content?",

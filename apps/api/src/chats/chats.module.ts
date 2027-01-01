@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 import { AuthModule } from "../auth/auth.module.js";
 import { FilesModule } from "../files/files.module.js";
-import { ProxiesModule } from "../proxies/proxies.module.js";
+import { FreeModelsModule } from "../free-models/free-models.module.js";
 import { ChatLocks } from "./chat-locks.js";
 import { ChatsController, MessagesController } from "./chats.controller.js";
 import { ChatsService } from "./chats.service.js";
@@ -10,7 +10,7 @@ import { MemoryService } from "./memory.service.js";
 import { DEFAULT_REPLY_TIMING, REPLY_TIMING, ReplyService } from "./reply.service.js";
 
 @Module({
-  imports: [AuthModule, FilesModule, ProxiesModule],
+  imports: [AuthModule, FilesModule, FreeModelsModule],
   controllers: [ChatsController, MessagesController],
   providers: [ChatLocks, ChatsService, ReplyService, ChoicesService, MemoryService, { provide: REPLY_TIMING, useValue: DEFAULT_REPLY_TIMING }],
   exports: [ChatsService],

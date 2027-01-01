@@ -35,8 +35,6 @@ export const meResponseSchema = z.object({
   replyChoicesOn: z.boolean(),
   /** The user instructions for the style and the content of the reply choices. It is empty when the user has none. */
   replyChoicesPrompt: z.string(),
-  /** The proxy that the chat uses, for the model card. It is null when the user has no active proxy. */
-  activeProxy: z.object({ id: z.string(), name: z.string(), model: z.string() }).nullable(),
   /** A handle suggestion for the handle step. It is null when the user has a handle. */
   suggestedHandle: z.string().nullable(),
 });

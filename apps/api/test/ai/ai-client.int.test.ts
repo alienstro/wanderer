@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { GuardedAiClientFactory, proxyEndpoint } from "../../src/ai/ai-client.js";
+import { GuardedAiClientFactory } from "../../src/ai/ai-client.js";
 import { aiErrorLogFields, toAiError } from "../../src/ai/ai-errors.js";
 import { type FakeAiServer, startFakeAiServer, UnguardedAiClientFactory } from "../support/fake-ai-server.js";
 
@@ -101,10 +101,5 @@ describe("the AI client", () => {
       .chat.completions.create({ model: "fake-model", messages: [{ role: "user", content: "Hi" }] });
     expect(toAiError(await errorOf(call))).toBe("blocked_url");
     expect(fake.requests.length).toBe(count);
-  });
-
-  it("proxyEndpoint adds /chat/completions only when appendPath is true", () => {
-    expect(proxyEndpoint("https://api.example.com/v1", true)).toBe("https://api.example.com/v1/chat/completions");
-    expect(proxyEndpoint("https://api.example.com/v1/chat", false)).toBe("https://api.example.com/v1/chat");
   });
 });

@@ -53,7 +53,7 @@ const chats = {
 function stubUser(options: { chats?: typeof chats; forYou?: CharacterCard[]; list?: CharacterCard[] } = {}) {
   const fetchMock = vi.fn(async (url: string) => {
     if (url.endsWith("/me")) {
-      return Response.json({ id: "u1", name: "Robin", handle: "robin", replyChoicesOn: true, activeProxy: null });
+      return Response.json({ id: "u1", name: "Robin", handle: "robin", replyChoicesOn: true });
     }
     if (url.endsWith("/chats?latestPerCharacter=true")) {
       return Response.json(options.chats ?? { items: [] });

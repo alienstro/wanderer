@@ -30,7 +30,7 @@ function stubApi({ signedIn = true, catalog = products, billing = noPlan, post =
     if (init?.method === "POST") return post();
     if (url.endsWith("/billing/catalog")) return Response.json({ products: catalog });
     if (url.endsWith("/billing/me")) return Response.json(billing);
-    if (url.endsWith("/me") && signedIn) return Response.json({ id: "u1", activeProxy: null });
+    if (url.endsWith("/me") && signedIn) return Response.json({ id: "u1" });
     return Response.json({ error: "unauthorized" }, { status: 401 });
   });
   vi.stubGlobal("fetch", fetchMock);

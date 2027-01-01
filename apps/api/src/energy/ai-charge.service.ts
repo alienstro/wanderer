@@ -24,7 +24,7 @@ function textPrice(action: Exclude<SpendReason, "scene">, free: FreeModel, setti
   }
 }
 
-/** The energy rules of the AI actions that use a server key. An own model of the user costs no energy. */
+/** The energy rules of the AI actions. Each one uses a server key. */
 @Injectable()
 export class AiChargeService {
   constructor(
@@ -32,16 +32,13 @@ export class AiChargeService {
     private readonly emitter: EventEmitter2,
   ) {}
 
-  /** Takes the price of a text action on a free model before the call. Null for an own model. */
+  /** Takes the price of a text action on a free model before the call. */
   async chargeText(
     user: User,
-    free: FreeModel | null,
+    free: FreeModel,
     action: Exclude<SpendReason, "scene">,
     chatId: string,
-  ): Promise<EnergySpend | null> {
-    if (!free) {
-      return null;
-    }
+  ): Promise<EnergySpend> {
     const settings = await this.energy.settings();
     const dailyAllowed = await this.dailyAllowed(user, settings);
     const price = textPrice(action, free, settings);
@@ -67,15 +64,13 @@ export class AiChargeService {
   }
 
   /** The target of a free model call: the paid version of the model when plan or pack energy paid. */
-  targetFor(target: AiTarget, free: FreeModel | null, spend: EnergySpend | null): AiTarget {
-    return free && spend?.paid ? { ...target, model: paidId(free.openrouterId) } : target;
+  targetFor(target: AiTarget, free: FreeModel, spend: EnergySpend): AiTarget {
+    return spend.paid ? { ...target, model: paidId(free.openrouterId) } : target;
   }
 
-  /** Gives a spend back. It does nothing for an own model. */
-  async refund(spend: EnergySpend | null): Promise<void> {
-    if (spend) {
-      await this.energy.refund(spend);
-    }
+  /** Gives a spend back. */
+  async refund(spend: EnergySpend): Promise<void> {
+    await this.energy.refund(spend);
   }
 
   /**
@@ -83,8 +78,8 @@ export class AiChargeService {
    * OpenRouter limit, so the user sees "free model is busy", and the admin overview counts an event. A call on the
    * paid model that plan or pack energy paid does not use the shared limit, so it keeps its own code.
    */
-  async callError(code: AiErrorCode, user: User, free: FreeModel | null, spend: EnergySpend | null): Promise<AiErrorCode> {
-    if (!free || spend?.paid || !SHARED_LIMIT_ERRORS.has(code)) {
+  async callError(code: AiErrorCode, user: User, free: FreeModel, spend: EnergySpend): Promise<AiErrorCode> {
+    if (spend.paid || !SHARED_LIMIT_ERRORS.has(code)) {
       return code;
     }
     await sendAppEvent(this.emitter, "free_model_busy", { userId: user.id, reason: code });

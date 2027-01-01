@@ -5,7 +5,7 @@ import { CurrentUser } from "../auth/current-user.decorator.js";
 import { clearSessionCookieOptions, SESSION_COOKIE } from "../auth/session-cookie.js";
 import { SessionGuard } from "../auth/session.guard.js";
 import type { User } from "../generated/prisma/client.js";
-import { MeService } from "./me.service.js";
+import { MeService, toMeResponse } from "./me.service.js";
 
 @Controller("me")
 @UseGuards(SessionGuard)
@@ -13,8 +13,8 @@ export class MeController {
   constructor(private readonly me: MeService) {}
 
   @Get()
-  get(@CurrentUser() user: User): Promise<MeResponse> {
-    return this.me.toResponse(user);
+  get(@CurrentUser() user: User): MeResponse {
+    return toMeResponse(user);
   }
 
   @Patch()

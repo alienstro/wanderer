@@ -26,7 +26,6 @@ const sections: LegalSection[] = [
           "From your Google account: your name, your email address, the link to your profile picture, and the ID that Google gives your account.",
           "Your handle and your settings, such as Reply choices on or off.",
           "Your characters, the avatar images that you upload, your chats, and your reports.",
-          "Your proxies: the URL, the model, and your custom prompt. Your API keys stay encrypted (AES-256-GCM), and Wanderer shows only the last 4 characters.",
           "Your purchases: the plan, the energy of each payment, and the IDs that Dodo Payments gives to you and your payments. Wanderer does not store your card.",
           "The version of these terms that you accepted, and the time.",
           "Your sessions: a hash of each login token, and the time of your last visit.",
@@ -40,8 +39,8 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Wanderer uses your data to log you in, to show your characters and chats, and to send your messages to your
-          proxy. It also uses your data to keep the service safe, with rate limits, reports, and bans.
+          Wanderer uses your data to log you in, to show your characters and chats, and to send your messages to the
+          AI model. It also uses your data to keep the service safe, with rate limits, reports, and bans.
         </p>
         <p>Wanderer does not sell your data, and does not use it for ads.</p>
       </>
@@ -68,8 +67,8 @@ const sections: LegalSection[] = [
     title: "What other people see",
     body: (
       <p>
-        Other users see your handle and your public characters. They do not see your name, your email address, your
-        chats, or your proxies. The admin can see account data and reports, to moderate Wanderer.
+        Other users see your handle and your public characters. They do not see your name, your email address, or your
+        chats. The admin can see account data and reports, to moderate Wanderer.
       </p>
     ),
   },
@@ -80,8 +79,7 @@ const sections: LegalSection[] = [
       <>
         <LegalList
           items={[
-            "Your AI provider: when you use your own proxy, Wanderer sends the character, the chat history, your custom prompt, and your Google name to that proxy for each reply. The privacy policy of that provider then applies.",
-            "OpenRouter: when you use a free model, Wanderer sends the same data to OpenRouter, and OpenRouter sends it to the company of that model. The privacy policies of OpenRouter and of that company then apply.",
+            "OpenRouter: for each reply, Wanderer sends the character, the chat history, and your Google name to OpenRouter, and OpenRouter sends them to the company of the AI model. The privacy policies of OpenRouter and of that company then apply.",
             "OpenRouter, for safety: when you publish a public character, Wanderer sends its text and its picture to OpenRouter, where a safety model checks them for sexual content.",
             "RunPod: when you make a scene image, Wanderer sends the text prompt of the scene to RunPod.",
             "Dodo Payments: when you buy energy, Wanderer sends your name and your email address to Dodo Payments, which takes the payment and keeps the tax records. The privacy policy of Dodo Payments then applies.",
@@ -122,8 +120,8 @@ const sections: LegalSection[] = [
     title: "Deletion",
     body: (
       <p>
-        You can delete your account in Settings. Wanderer then removes your account, your characters, your chats, your
-        proxies, and your uploads at once, and from the backups within 14 days. Your reports stay for the admin, without
+        You can delete your account in Settings. Wanderer then removes your account, your characters, your chats,
+        and your uploads at once, and from the backups within 14 days. Your reports stay for the admin, without
         your name or your account.
       </p>
     ),
@@ -143,7 +141,7 @@ const sections: LegalSection[] = [
     title: "Security",
     body: (
       <p>
-        Wanderer uses HTTPS, keeps your API keys encrypted, and stores only a hash of each login token. No system is
+        Wanderer uses HTTPS, and stores only a hash of each login token. No system is
         fully safe, so do not put secrets in your characters or chats.
       </p>
     ),

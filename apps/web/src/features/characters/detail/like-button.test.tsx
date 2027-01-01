@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LikeButton } from "./like-button";
 
-const me = { id: "u1", name: "Tian", handle: "tian", activeProxy: null, replyChoicesOn: true };
+const me = { id: "u1", name: "Tian", handle: "tian", replyChoicesOn: true };
 
 /** The like request waits until the test calls `finish`, so the test can see the state before the answer. */
 function stubApi({ user = me, fail = false }: { user?: typeof me | null; fail?: boolean } = {}) {

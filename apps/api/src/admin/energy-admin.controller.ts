@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, UseGuards } from "@nestjs/common";
-import type { AdminEnergyView, AdminFreeModel, AdminSceneModel, ProxyTestResult } from "@wanderer/shared";
+import type { AdminEnergyView, AdminFreeModel, AdminSceneModel, ModelTestResult } from "@wanderer/shared";
 import { AdminGuard } from "../auth/admin.guard.js";
 import { CurrentUser } from "../auth/current-user.decorator.js";
 import { SessionGuard } from "../auth/session.guard.js";
@@ -29,7 +29,7 @@ export class EnergyAdminController {
 
   @Post("free-models/test")
   @HttpCode(200)
-  testFreeModel(@Body() body: unknown): Promise<ProxyTestResult> {
+  testFreeModel(@Body() body: unknown): Promise<ModelTestResult> {
     return this.energy.testFreeModel(body);
   }
 

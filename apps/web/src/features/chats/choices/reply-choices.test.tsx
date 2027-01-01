@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ChatDetail, ChatStreamEvent, MessageView } from "@wanderer/shared";
+import type { ChatDetail, ChatStreamEvent, EnergyView, MessageView } from "@wanderer/shared";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -43,13 +43,22 @@ const SETS = [
   ["Tell me more.", "Why?", "Sure."],
 ];
 
+const energy: EnergyView = {
+  balance: 12,
+  dailyEnergy: 50,
+  planEnergy: 0,
+  packEnergy: 0,
+  nextRefillAt: "2026-10-26T00:00:00.000Z",
+  freeModelName: "Gemma",
+  prices: { reply: 2, choices: 0.5, memory: 1, scene: 5 },
+};
+
 function stubApi(options: { replyChoicesOn?: boolean; choicesStatus?: number; choicesGate?: Promise<void> } = {}) {
   let me = {
     id: "u1",
     name: "Robin",
     pictureUrl: null,
     replyChoicesOn: options.replyChoicesOn ?? true,
-    activeProxy: { id: "p1", name: "OpenRouter", model: "m" },
   };
   let round = 0;
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
@@ -59,6 +68,9 @@ function stubApi(options: { replyChoicesOn?: boolean; choicesStatus?: number; ch
     }
     if (url.endsWith("/me")) {
       return Response.json(me);
+    }
+    if (url.endsWith("/energy")) {
+      return Response.json(energy);
     }
     if (url.endsWith("/choices")) {
       await options.choicesGate;
@@ -242,13 +254,13 @@ describe("reply choices", () => {
     withClient(<ChatView chatId="chat1" />);
     await send("Hi");
     await userEvent.click(await screen.findByRole("button", { name: "Who are you?" }));
-    // The second send keeps the user message, but the proxy gives an error.
+    // The second send keeps the user message, but the model gives an error.
     streamMock.mockImplementation(async (_path, body, { onEvent }) => {
       onEvent({ type: "start", userMessage: message("u20", "user", (body as { content: string }).content, 20) });
       onEvent({ type: "error", error: "rate_limited", message: null });
     });
     await send("Still there?");
-    expect(await screen.findByText("The proxy has too many requests. Try again soon.")).toBeInTheDocument();
+    expect(await screen.findByText("The AI service has too many requests.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Hello!" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "New choices" })).not.toBeInTheDocument();
   });

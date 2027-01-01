@@ -1,5 +1,6 @@
+import type { NestExpressApplication } from "@nestjs/platform-express";
 import type { FreeModel, Prisma } from "../../src/generated/prisma/client.js";
-import type { PrismaService } from "../../src/prisma/prisma.service.js";
+import { PrismaService } from "../../src/prisma/prisma.service.js";
 
 /** The server key in the tests. The tests check that no response holds it. */
 export const SERVER_KEY = "sk-or-server-test-key";
@@ -20,6 +21,13 @@ export function addFreeModel(prisma: PrismaService, data: Partial<Prisma.FreeMod
       ...data,
     },
   });
+}
+
+/** Makes one free model the default, so each user can chat. The app needs SERVER_KEY in its env. */
+export async function useFreeModel(app: NestExpressApplication): Promise<void> {
+  const prisma = app.get(PrismaService);
+  await prisma.freeModel.deleteMany();
+  await addFreeModel(prisma, { isDefault: true });
 }
 
 /** Puts the energy settings back to the start values, because the row stays between test files. */

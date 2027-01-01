@@ -1,7 +1,7 @@
 # 0002: The saved API keys are encrypted at rest
 
 - Date: 2026-10-25 (records a decision from the first release)
-- Status: Accepted
+- Status: Replaced by [0010](0010-only-the-admin-sets-the-models.md)
 
 ## Context
 

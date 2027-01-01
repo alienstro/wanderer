@@ -16,9 +16,9 @@ function Notice({ title, text, children }: { title: string; text: string; childr
 
 export function NoModelNotice() {
   return (
-    <Notice title="You have no model yet." text="A model writes the replies. It takes one minute to add one.">
-      <Link href="/settings/models" className="pill pill-accent">
-        Add a model
+    <Notice title="No model is available now." text="You can read this chat. Try again later to send a message.">
+      <Link href="/discover" className="pill pill-soft">
+        Go to Discover
       </Link>
     </Notice>
   );

@@ -5,9 +5,10 @@ import { AI_CLIENT_FACTORY } from "../../src/ai/ai-client.js";
 import { PrismaService } from "../../src/prisma/prisma.service.js";
 import { createTestApp } from "../support/app.js";
 import { createCharacter } from "../support/characters.js";
-import { addProxy, parseEvents, postStream, startChat } from "../support/chat-stream.js";
-import { WEB_ORIGIN } from "../support/env.js";
+import { parseEvents, postStream, startChat } from "../support/chat-stream.js";
+import { testEnv, WEB_ORIGIN } from "../support/env.js";
 import { type FakeAiServer, startFakeAiServer, UnguardedAiClientFactory } from "../support/fake-ai-server.js";
+import { SERVER_KEY, useFreeModel } from "../support/free-models.js";
 import { type TestUser, userWithSession } from "../support/users.js";
 
 const THREE = '["Yes", "No", "Maybe"]';
@@ -24,7 +25,7 @@ describe("reply choices", () => {
 
   beforeAll(async () => {
     fake = await startFakeAiServer();
-    app = await createTestApp({ overrides: [{ token: AI_CLIENT_FACTORY, useValue: new UnguardedAiClientFactory(fake.url) }] });
+    app = await createTestApp({ env: testEnv({ OPENROUTER_API_KEY: SERVER_KEY }), overrides: [{ token: AI_CLIENT_FACTORY, useValue: new UnguardedAiClientFactory(fake.url) }] });
     prisma = app.get(PrismaService);
   });
 
@@ -32,7 +33,7 @@ describe("reply choices", () => {
     await prisma.user.deleteMany();
     user = await userWithSession(app, 1);
     chatId = await startChat(app, user, await createCharacter(app, user.cookie));
-    await addProxy(app, user);
+    await useFreeModel(app);
   });
 
   afterAll(async () => {
@@ -50,23 +51,23 @@ describe("reply choices", () => {
     expect(sent.messages?.at(-1)?.content).toContain("Write three short replies that User 1 could say next");
   });
 
-  it("the prompt keeps only the newest history that fits in the context size of the proxy", async () => {
-    await prisma.proxy.updateMany({ where: { userId: user.user.id }, data: { contextTokens: 2_000 } });
-    // Three messages of about 1,000 tokens each, after the opening.
+  it("the prompt keeps only the newest history that fits in the limit", async () => {
+    // Twenty messages of about 1,000 tokens each, and the limit is 16,000 tokens.
     await prisma.message.createMany({
-      data: [1, 2, 3].map((position) => ({
+      data: Array.from({ length: 20 }, (_, index) => ({
         chatId,
-        role: position % 2 === 0 ? ("assistant" as const) : ("user" as const),
-        content: `${position} ${"x".repeat(4_000)}`,
-        position,
+        role: index % 2 === 0 ? ("user" as const) : ("assistant" as const),
+        content: `m${index + 1} ${"x".repeat(3_990)}`,
+        position: index + 1,
       })),
     });
     fake.next({ pieces: [THREE] });
     await choices().expect(200);
     const sent = fake.requests.at(-1)!.body.messages!;
-    // The system message, the newest message, and the choices instruction.
-    expect(sent.length).toBe(3);
-    expect(sent[1]?.content.startsWith("3 ")).toBe(true);
+    const contents = sent.map((message) => message.content);
+    expect(contents.some((content) => content.startsWith("m1 "))).toBe(false);
+    // The last message is the choices instruction.
+    expect(contents.at(-2)?.startsWith("m20 ")).toBe(true);
   });
 
   it("prose, then a fenced array, gives the choices after one more try", async () => {
@@ -90,11 +91,10 @@ describe("reply choices", () => {
     expect(parseEvents(res.body as string).at(-1)).toMatchObject({ type: "done", message: { content: "Hello!" } });
   });
 
-  it("a proxy error gives 502 with the error code, and another user gets 404", async () => {
+  it("an AI error gives 502 with the error code, and another user gets 404", async () => {
     fake.next({ status: 401 });
     expect((await choices().expect(502)).body).toEqual({ error: "invalid_key" });
     const other = await userWithSession(app, 2);
-    await addProxy(app, other);
     await choices(other).expect(404);
   });
 

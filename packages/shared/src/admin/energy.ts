@@ -1,7 +1,6 @@
 import { z } from "zod";
-import { SCENE_MODEL_KEYS, type SceneModelKey } from "../chats/index.js";
+import { type AiErrorCode, SCENE_MODEL_KEYS, type SceneModelKey } from "../chats/index.js";
 import { energySchema, signedEnergySchema } from "../energy/index.js";
-import { PROXY_MODEL_MAX } from "../proxies/index.js";
 
 /** The largest markup in percent. */
 export const MARKUP_MAX = 1000;
@@ -41,7 +40,7 @@ const freeModelFields = {
 };
 
 /** An OpenRouter model id, such as google/gemma-4-31b-it:free. */
-export const openrouterIdSchema = z.string().trim().min(1).max(PROXY_MODEL_MAX);
+export const openrouterIdSchema = z.string().trim().min(1).max(200);
 
 /** POST /admin/energy/free-models */
 export const freeModelCreateSchema = z.object({
@@ -212,3 +211,8 @@ export interface AdminEnergyEntry {
   reason: EnergyReasonName;
   createdAt: string;
 }
+
+/** POST /admin/energy/free-models/test: one short call to a model. */
+export type ModelTestResult =
+  | { ok: true; reply: string; latencyMs: number }
+  | { ok: false; error: AiErrorCode; message: string };

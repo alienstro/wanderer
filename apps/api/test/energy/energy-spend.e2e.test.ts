@@ -5,7 +5,7 @@ import { AI_CLIENT_FACTORY } from "../../src/ai/ai-client.js";
 import { PrismaService } from "../../src/prisma/prisma.service.js";
 import { createTestApp } from "../support/app.js";
 import { createCharacter } from "../support/characters.js";
-import { addProxy, listen, parseEvents, postStream, startChat } from "../support/chat-stream.js";
+import { listen, parseEvents, postStream, startChat } from "../support/chat-stream.js";
 import { testEnv, WEB_ORIGIN } from "../support/env.js";
 import { type FakeAiServer, startFakeAiServer, UnguardedAiClientFactory } from "../support/fake-ai-server.js";
 import { addFreeModel, resetEnergySettings, SERVER_KEY } from "../support/free-models.js";
@@ -67,14 +67,6 @@ describe("energy spend on text actions", () => {
     ]);
   });
 
-  it("a reply on the user's own model takes nothing", async () => {
-    await addProxy(app, user);
-
-    await send().expect(200);
-
-    expect(await entries()).toEqual([]);
-  });
-
   it("a free reply that fails with no text gives the energy back", async () => {
     fake.next({ status: 500 });
 
@@ -129,15 +121,13 @@ describe("energy spend on text actions", () => {
     expect(await prisma.message.count({ where: { chatId } })).toBe(1);
   });
 
-  it("the daily cap stops free replies, but a user with an own model can still chat", async () => {
+  it("the daily cap stops free replies", async () => {
     await prisma.energySettings.update({ where: { id: 1 }, data: { freeDailyCap: 0 } });
 
     const res = await send().expect(503);
 
     expect(JSON.parse(res.body as string)).toEqual({ error: "free_model_busy" });
     expect(await prisma.appEvent.findMany({ where: { type: "free_model_busy" } })).toMatchObject([{ reason: "cap" }]);
-    await addProxy(app, user);
-    await send().expect(200);
   });
 
   describe("paid energy", () => {

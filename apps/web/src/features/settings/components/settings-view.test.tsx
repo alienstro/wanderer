@@ -17,12 +17,11 @@ const me: MeResponse = {
   role: "user",
   replyChoicesOn: true,
   replyChoicesPrompt: "",
-  activeProxy: null,
   suggestedHandle: null,
 };
 
 /** The lists that the Model and Personas boxes load for themselves. They answer an empty list. */
-const LIST_URLS = ["/personas", "/proxies", "/free-models"];
+const LIST_URLS = ["/personas", "/free-models"];
 
 /** The calls of the Billing part. The shop is off. */
 const BILLING: Record<string, unknown> = { "/billing/catalog": { products: [] }, "/billing/me": { plan: null, hasPortal: false } };
@@ -102,12 +101,6 @@ describe("SettingsView", () => {
     await userEvent.click(screen.getByRole("button", { name: "Save instructions" }));
     expect(lastCall(fetchMock)).toMatchObject({ url: "/me", method: "PATCH", body: { replyChoicesPrompt: "Use *asterisks*." } });
     expect(await screen.findByText("Saved.")).toBeTruthy();
-  });
-
-  it("links to the Models page", () => {
-    stubFetch();
-    renderView();
-    expect(screen.getByRole("link", { name: "Add your own model" }).getAttribute("href")).toBe("/settings/models");
   });
 
   it("deletes the account only after the user types DELETE, then goes to /login", async () => {

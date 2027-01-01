@@ -9,7 +9,7 @@ import { YourChats } from "./your-chats";
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: vi.fn() }), usePathname: () => "/characters/c1" }));
 
-const me = { id: "u1", name: "Tian", handle: "tian", activeProxy: null, replyChoicesOn: true };
+const me = { id: "u1", name: "Tian", handle: "tian", replyChoicesOn: true };
 const chatList = {
   items: [
     {

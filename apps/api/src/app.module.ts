@@ -11,14 +11,13 @@ import { ChatsModule } from "./chats/chats.module.js";
 import { CommentsModule } from "./comments/comments.module.js";
 import { EnergyModule } from "./energy/energy.module.js";
 import { EventsModule } from "./events/events.module.js";
-import { ApiKeysModule } from "./api-keys/api-keys.module.js";
 import { ENV, type Env } from "./config/env.js";
 import { serializeRequest } from "./config/logging.js";
 import { FilesModule } from "./files/files.module.js";
 import { HealthController } from "./health/health.controller.js";
 import { MeModule } from "./me/me.module.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
-import { ProxiesModule } from "./proxies/proxies.module.js";
+import { FreeModelsModule } from "./free-models/free-models.module.js";
 import { ReportsModule } from "./reports/reports.module.js";
 import { ScenesModule } from "./scenes/scenes.module.js";
 import { PersonasModule } from "./personas/personas.module.js";
@@ -57,8 +56,7 @@ export class AppModule {
         CharactersModule,
         AdminModule,
         MeModule,
-        ApiKeysModule,
-        ProxiesModule,
+        FreeModelsModule,
         ReportsModule,
         ChatsModule,
         ScenesModule,

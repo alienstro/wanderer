@@ -35,7 +35,7 @@ function stubApi() {
     "fetch",
     vi.fn(async (url: string) => {
       if (url.endsWith("/me")) {
-        return Response.json({ id: "u1", name: "Robin", handle: "robin", replyChoicesOn: true, activeProxy: null });
+        return Response.json({ id: "u1", name: "Robin", handle: "robin", replyChoicesOn: true });
       }
       if (url.endsWith("/characters/c1")) {
         return Response.json(character);

@@ -70,11 +70,9 @@ export interface EnergyView {
   packEnergy: number;
   /** The next refill time, 00:00 UTC. */
   nextRefillAt: string;
-  /** The text model of the user: an own model, a free model, or none. */
-  model: "own" | "free" | null;
-  /** The display name of the free model. It is null when the model is not "free". */
+  /** The display name of the model of the user. It is null when no model is available. */
   freeModelName: string | null;
-  /** The text prices are 0 on an own model. The scene price is the same for each user. */
+  /** The text prices are 0 when no model is available. */
   prices: { reply: number; choices: number; memory: number; scene: number };
 }
 

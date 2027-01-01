@@ -188,7 +188,7 @@ export function FreeModelsSection({ models, onChanged }: { models: AdminFreeMode
             {models.length === 0 && (
               <tr className="border-t border-line">
                 <td colSpan={COLUMNS} className="px-4 py-6 text-muted">
-                  No free models yet. Add a model, so users can chat with no API key.
+                  No free models yet. Add a model, so users can chat.
                 </td>
               </tr>
             )}

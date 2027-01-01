@@ -45,10 +45,6 @@ from the repository root with their own Dockerfile.
 - At each start, the image runs `prisma migrate deploy` before the server starts.
 - Environment variables:
 
-**Caution:** `KEY_ENCRYPTION_KEY` encrypts the API keys of all users. If you lose or change it, no
-saved API key decrypts, and each user must enter their keys again. The Postgres backup does not hold
-this value. Keep a copy in a password manager.
-
 | Variable | Value |
 |---|---|
 | `DATABASE_URL` | The internal Postgres URL from step 2 |
@@ -59,9 +55,8 @@ this value. Keep a copy in a password manager.
 | `WEB_ORIGIN` | `https://wanderer.alienstro.xyz` |
 | `ADMIN_EMAILS` | The owner's Google email. Use commas between more than one address. |
 | `UPLOAD_DIR` | `/data/uploads` (the image sets this value too) |
-| `KEY_ENCRYPTION_KEY` | The base64 text of 32 random bytes, from `openssl rand -base64 32` |
 | `RUNPOD_API_KEY` | The RunPod API key for the scene images. The API does not start without it. |
-| `OPENROUTER_API_KEY` | The OpenRouter API key for the free models. Optional. With no key, the free models are off, and each user must add an own model. Buy 10 credits one time on this account to raise the free limit from 50 to 1000 requests each day. |
+| `OPENROUTER_API_KEY` | The OpenRouter API key for the AI models. With no key, the API starts, but nobody can chat. Buy 10 credits one time on this account to raise the free limit from 50 to 1000 requests each day. |
 | `DODO_PAYMENTS_API_KEY` | The Dodo Payments API key. Optional. With no key, the shop is off. See section 9. |
 | `DODO_PAYMENTS_WEBHOOK_KEY` | The signing secret of the Dodo Payments webhook. The shop needs both keys. |
 | `DODO_PAYMENTS_ENVIRONMENT` | `test_mode` (the default) or `live_mode`. The two modes have different keys, products and customers. |
@@ -176,8 +171,7 @@ On a computer, `dodo wh listen http://localhost:3001/billing/webhooks/dodo` send
 
 Do the steps in this order. Each step needs the step before it.
 
-1. Make the secrets: the Google client (section 1), `COOKIE_SECRET`, and `KEY_ENCRYPTION_KEY`. Keep a
-   copy of `KEY_ENCRYPTION_KEY` in a password manager.
+1. Make the secrets: the Google client (section 1), `COOKIE_SECRET`, and the OpenRouter API key.
 2. Make the Postgres service (section 2).
 3. Deploy the API (section 3). Expected: the Dokploy container status is `healthy`.
 4. Deploy the web app (section 3). Expected: the Dokploy container status is `healthy`.
@@ -213,9 +207,8 @@ Run `pnpm smoke` first. It checks the health routes, the login page, and the hom
 3. Expected: the handle step opens. Pick a handle. Expected: the home page opens.
 4. In the browser developer tools, find the cookie `__Host-wanderer_session` on
    `wanderer-api.alienstro.xyz`. Expected: `HttpOnly`, `Secure`, `SameSite=Lax`, and no `Domain`.
-5. Click **Add a model** in the top bar. Add a proxy with a real API
-   key, then click **Test**.
-   Expected: "The proxy answered" with the time.
+5. As the admin, open **Admin → Energy and models**. Add a model, click **Test**, and make it the default.
+   Expected: the test shows the answer of the model and the time.
 6. Open a character, pick an opening, and click **Start a new chat**. Send a message.
    Expected: the reply streams in word by word, and three reply choices show above the text box.
 

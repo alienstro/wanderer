@@ -83,7 +83,7 @@ describe("free models", () => {
 
     const res = await send().expect(409);
 
-    expect(JSON.parse(res.body as string)).toEqual({ error: "no_active_proxy" });
+    expect(JSON.parse(res.body as string)).toEqual({ error: "no_model" });
   });
 });
 
@@ -101,7 +101,7 @@ describe("free models with no server key", () => {
     await app.close();
   });
 
-  it("a new user gets 409 no_active_proxy, as before", async () => {
+  it("a new user gets 409 no_model", async () => {
     await prisma.user.deleteMany();
     await prisma.freeModel.deleteMany();
     await addFreeModel(prisma, { isDefault: true });
@@ -110,6 +110,6 @@ describe("free models with no server key", () => {
 
     const res = await postStream(app, user, `/chats/${chatId}/messages`, { content: "Hi" }).expect(409);
 
-    expect(JSON.parse(res.body as string)).toEqual({ error: "no_active_proxy" });
+    expect(JSON.parse(res.body as string)).toEqual({ error: "no_model" });
   });
 });
