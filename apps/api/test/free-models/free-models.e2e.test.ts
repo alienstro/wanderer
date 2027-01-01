@@ -37,7 +37,7 @@ describe("free models", () => {
     await resetEnergySettings(prisma);
     clients.factory.targets.length = 0;
     user = await userWithSession(app, 1);
-    chatId = await startChat(app, user, await createCharacter(app, user.cookie));
+    chatId = await startChat(app, user, await createCharacter(app, user.cookie, { isPublic: false }));
   });
 
   afterAll(async () => {
@@ -106,7 +106,7 @@ describe("free models with no server key", () => {
     await prisma.freeModel.deleteMany();
     await addFreeModel(prisma, { isDefault: true });
     const user = await userWithSession(app, 1);
-    const chatId = await startChat(app, user, await createCharacter(app, user.cookie));
+    const chatId = await startChat(app, user, await createCharacter(app, user.cookie, { isPublic: false }));
 
     const res = await postStream(app, user, `/chats/${chatId}/messages`, { content: "Hi" }).expect(409);
 

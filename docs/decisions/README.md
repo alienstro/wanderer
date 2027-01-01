@@ -13,6 +13,7 @@ A decision stays true until a new ADR replaces it.
 | [0006](0006-starter-characters-system-account.md) | The starter characters belong to a system account | Accepted |
 | [0007](0007-the-stage-look.md) | Wanderer has the look named "The stage" | Accepted |
 | [0008](0008-dodo-payments-billing.md) | Dodo Payments sells energy, and the API reads its state at each webhook | Accepted |
+| [0009](0009-content-check-on-publish.md) | A safety model checks each character before it goes public | Accepted |
 
 ## Add an ADR
 
