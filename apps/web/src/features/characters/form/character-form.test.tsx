@@ -160,6 +160,19 @@ describe("CharacterForm", () => {
     expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ method: "PATCH" });
   });
 
+  it.each([
+    [400, "not_safe_for_work", /has sexual content/],
+    [503, "content_check_failed", /Save a draft, and publish it again later/],
+  ])("a %i %s tells the user what to do", async (status, error, text) => {
+    stubFetch(status, { error });
+    const onSaved = vi.fn();
+    render(<CharacterForm heading="Create a character" onSaved={onSaved} />);
+    await fillRequired();
+    await userEvent.click(screen.getByRole("button", { name: "Publish" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(text);
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+
   it('a 409 title_taken shows "You already have a character with this title."', async () => {
     stubFetch(409, { error: "title_taken" });
     const onSaved = vi.fn();

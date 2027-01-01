@@ -81,6 +81,7 @@ const sections: LegalSection[] = [
           items={[
             "Your AI provider: when you use your own proxy, Wanderer sends the character, the chat history, your custom prompt, and your Google name to that proxy for each reply. The privacy policy of that provider then applies.",
             "OpenRouter: when you use a free model, Wanderer sends the same data to OpenRouter, and OpenRouter sends it to the company of that model. The privacy policies of OpenRouter and of that company then apply.",
+            "OpenRouter, for safety: when you publish a public character, Wanderer sends its text and its picture to OpenRouter, where a safety model checks them for sexual content.",
             "RunPod: when you make a scene image, Wanderer sends the text prompt of the scene to RunPod.",
             "Google: Google handles your login.",
             "Cloudflare: all traffic to Wanderer goes through Cloudflare, and Cloudflare R2 keeps the daily backups.",

@@ -3,6 +3,7 @@ import type { AddressInfo } from "node:net";
 import { fetch as undiciFetch } from "undici";
 import { type AiClientFactory, type AiTarget, createOpenAiClient } from "../../src/ai/ai-client.js";
 import { fetchModelIds, type ModelListClient } from "../../src/ai/model-list.js";
+import { CHECK_MODEL } from "../../src/characters/content-check.service.js";
 
 /** What the fake server does for one request. */
 export type FakeBehavior =
@@ -19,6 +20,8 @@ export interface FakeAiServer {
   /** The base URL, such as http://127.0.0.1:1234/v1. */
   url: string;
   requests: FakeRequest[];
+  /** The requests and the queue of the content check. They stay apart from the chat calls. An empty queue answers "safe". */
+  checks: { requests: FakeRequest[]; next(...behaviors: FakeBehavior[]): void };
   /** Puts behaviors in a queue, one for each next request. An empty queue answers "OK". */
   next(...behaviors: FakeBehavior[]): void;
   /** Empties the queue and the request log, so that a behavior a test did not use does not answer the next test. */
@@ -86,11 +89,15 @@ async function answer(behavior: FakeBehavior, body: FakeRequest["body"], res: Se
 export async function startFakeAiServer(): Promise<FakeAiServer> {
   const queue: FakeBehavior[] = [];
   const requests: FakeRequest[] = [];
+  const checkQueue: FakeBehavior[] = [];
+  const checkRequests: FakeRequest[] = [];
   const server = createServer((req, res) => {
     void (async () => {
       const body = await readJson(req);
-      requests.push({ path: req.url ?? "", authorization: req.headers.authorization, body });
-      await answer(queue.shift() ?? { pieces: ["OK"] }, body, res);
+      const isCheck = body.model === CHECK_MODEL;
+      (isCheck ? checkRequests : requests).push({ path: req.url ?? "", authorization: req.headers.authorization, body });
+      const behavior = isCheck ? (checkQueue.shift() ?? { pieces: ["safe"] }) : (queue.shift() ?? { pieces: ["OK"] });
+      await answer(behavior, body, res);
     })();
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -98,10 +105,13 @@ export async function startFakeAiServer(): Promise<FakeAiServer> {
   return {
     url: `http://127.0.0.1:${port}/v1`,
     requests,
+    checks: { requests: checkRequests, next: (...behaviors) => checkQueue.push(...behaviors) },
     next: (...behaviors) => queue.push(...behaviors),
     reset: () => {
       queue.length = 0;
       requests.length = 0;
+      checkQueue.length = 0;
+      checkRequests.length = 0;
     },
     close: () =>
       new Promise((resolve) => {
