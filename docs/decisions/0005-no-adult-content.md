@@ -47,3 +47,4 @@ account.
   prompt. The Report button and the admin stay the controls. A moderation check on each reply is a
   possible later step.
 - The delete cannot be undone. Take a database backup before the command runs on production.
+- Since 2027-01-01, a safety model checks each public character ([ADR 0009](0009-content-check-on-publish.md)).

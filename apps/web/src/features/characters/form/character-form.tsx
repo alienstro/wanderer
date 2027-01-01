@@ -142,6 +142,10 @@ export function CharacterForm({ initial, onSaved, heading }: CharacterFormProps)
         setErrors({ title: "You already have a character with this title." });
       } else if (error instanceof ApiError && error.code === "invalid_avatar") {
         setFormError("The picture is not valid. Upload it again.");
+      } else if (error instanceof ApiError && error.code === "not_safe_for_work") {
+        setFormError("The text or the picture has sexual content. Wanderer is safe for work, so remove it to publish.");
+      } else if (error instanceof ApiError && error.code === "content_check_failed") {
+        setFormError("The content check did not answer. Save a draft, and publish it again later.");
       } else {
         setFormError("The character was not saved. Check the fields and try again.");
       }

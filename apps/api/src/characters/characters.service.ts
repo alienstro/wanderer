@@ -12,6 +12,7 @@ import { FilesService } from "../files/files.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { mergeCharacterInput } from "./character-input.js";
 import { type CharacterDetailRow, characterDetailInclude, toCharacterDetail } from "./character-mapper.js";
+import { ContentCheckService } from "./content-check.service.js";
 import { assertCharacterAccess } from "./visibility.js";
 
 const NOT_FOUND = { error: "not_found" };
@@ -76,10 +77,12 @@ export class CharactersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly files: FilesService,
+    private readonly contentCheck: ContentCheckService,
   ) {}
 
   async create(user: User, input: CharacterInput): Promise<CharacterDetail> {
     await this.assertFreeAvatar(user, input.avatarFileId, null);
+    await this.contentCheck.assertSafe(input, user.id);
     const row = await this.prisma.character
       .create({
         data: {
@@ -113,6 +116,7 @@ export class CharactersService {
     const current = await this.findOwnRow(id, user);
     const input = mergeCharacterInput(current, body);
     await this.assertFreeAvatar(user, input.avatarFileId, id);
+    await this.contentCheck.assertSafe(input, user.id);
     // A hidden character stays hidden. Only an admin can show it again.
     const status: CharacterStatus = current.status === "hidden" ? "hidden" : input.publish ? "published" : "draft";
     // A nested write runs in one transaction, so the openings and the tags change with the character.
