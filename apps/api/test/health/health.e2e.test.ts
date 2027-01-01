@@ -79,7 +79,6 @@ describe("health, CORS, and env", () => {
         ...valid,
         ADMIN_EMAILS: "",
         PORT: "3001",
-        KEY_ENCRYPTION_KEY: valid.KEY_ENCRYPTION_KEY.toString("base64"),
         COOKIE_SECRET: "too-short",
       }),
     ).toThrow(/COOKIE_SECRET/);
@@ -88,7 +87,7 @@ describe("health, CORS, and env", () => {
   it("loadEnv throws with the name RUNPOD_API_KEY when the key is missing", () => {
     const { RUNPOD_API_KEY: _missing, ...valid } = testEnv();
     expect(() =>
-      loadEnv({ ...valid, ADMIN_EMAILS: "", PORT: "3001", KEY_ENCRYPTION_KEY: valid.KEY_ENCRYPTION_KEY.toString("base64") }),
+      loadEnv({ ...valid, ADMIN_EMAILS: "", PORT: "3001" }),
     ).toThrow(/RUNPOD_API_KEY/);
   });
 

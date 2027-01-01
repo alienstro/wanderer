@@ -58,7 +58,7 @@ describe("admin overview", () => {
         ],
       });
       await prisma.appEvent.createMany({
-        data: [{ type: "ai_reply_failed" }, { type: "ai_reply_failed" }, { type: "proxy_test_failed" }, { type: "login" }],
+        data: [{ type: "ai_reply_failed" }, { type: "ai_reply_failed" }, { type: "login" }],
       });
 
       const body = await stats("period=7d&tz=UTC");
@@ -72,7 +72,6 @@ describe("admin overview", () => {
       expect(body.metrics.newMessages.total).toBe(2);
       expect(body.metrics.newCharacters.total).toBe(1);
       expect(body.metrics.failedReplies).toEqual({ total: 2, series: [0, 0, 0, 0, 0, 0, 2] });
-      expect(body.metrics.failedProxyTests.total).toBe(1);
       expect(body.metrics.logins.total).toBe(1);
       expect(body.metrics.failedChoices).toEqual({ total: 0, series: [0, 0, 0, 0, 0, 0, 0] });
     });

@@ -12,7 +12,7 @@ export interface ComposerProps {
   placeholder?: string;
   value: string;
   onChange: (value: string) => void;
-  /** True when the user cannot send now, for example with no active proxy. */
+  /** True when the user cannot send now, for example with no model. */
   disabled: boolean;
   /** True while a reply streams. Send changes to Stop. */
   streaming: boolean;

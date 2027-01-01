@@ -45,15 +45,11 @@ describe("DELETE /me", () => {
     await app.close();
   });
 
-  /** Gives the user an avatar file, a character with it, a chat, and a proxy. */
+  /** Gives the user an avatar file, a character with it, and a chat. */
   async function fillAccount(): Promise<string> {
     const avatar = await app.get(FilesService).saveAvatar(user.user.id, await pngImage());
     const characterId = await createCharacter(app, user.cookie, { avatarFileId: avatar.id });
     await prisma.chat.create({ data: { userId: user.user.id, characterId, title: "Mira" } });
-    const send = (path: string, body: object) =>
-      http().post(path).set("Origin", WEB_ORIGIN).set("Cookie", user.cookie).send(body).expect(201);
-    const key = await send("/api-keys", { name: "Main", apiKey: "sk-test-1234" });
-    await send("/proxies", { name: "Main", baseUrl: "https://example.com/v1", model: "m", apiKeyId: key.body.id });
     return characterId;
   }
 
@@ -63,7 +59,7 @@ describe("DELETE /me", () => {
     await http().get("/me").set("Cookie", user.cookie).expect(401);
   });
 
-  it("removes the user, the characters, chats, proxies, sessions, files, and the stored bytes", async () => {
+  it("removes the user, the characters, chats, sessions, files, and the stored bytes", async () => {
     await fillAccount();
     expect(storage.files.size).toBe(1);
     await remove(user.cookie).expect(204);
@@ -71,8 +67,6 @@ describe("DELETE /me", () => {
     expect(await prisma.user.findUnique({ where: { id } })).toBeNull();
     expect(await prisma.character.count({ where: { creatorId: id } })).toBe(0);
     expect(await prisma.chat.count({ where: { userId: id } })).toBe(0);
-    expect(await prisma.proxy.count({ where: { userId: id } })).toBe(0);
-    expect(await prisma.apiKey.count({ where: { userId: id } })).toBe(0);
     expect(await prisma.session.count({ where: { userId: id } })).toBe(0);
     expect(await prisma.file.count({ where: { ownerId: id } })).toBe(0);
     expect(storage.files.size).toBe(0);

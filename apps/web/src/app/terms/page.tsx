@@ -47,8 +47,8 @@ const sections: LegalSection[] = [
       <>
         <p>You keep the rights to the characters, the images, and the text that you make on Wanderer.</p>
         <p>
-          When you make a character public, you let Wanderer store it, show it to other users, and send it to the proxy
-          of each user who chats with it. This permission stops when you delete the character.
+          When you make a character public, you let Wanderer store it, show it to other users, and send it to
+          the AI model of each chat with it. This permission stops when you delete the character.
         </p>
         <p>When you delete a character, Wanderer also deletes all chats with it, including the chats of other users.</p>
       </>
@@ -78,8 +78,8 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Each character on Wanderer is an AI character, not a real person. An AI model writes each reply: a free model
-          through OpenRouter, or the model of your own proxy. Wanderer and the creators of characters do not write the
+          Each character on Wanderer is an AI character, not a real person. An AI model writes each reply: a model that
+          Wanderer calls through OpenRouter. Wanderer and the creators of characters do not write the
           replies, and do not check them before you see them.
         </p>
         <p>
@@ -110,16 +110,6 @@ const sections: LegalSection[] = [
         </p>
         <p>Take breaks. If the chats make you feel worse, stop using Wanderer, and talk to a person that you trust.</p>
       </>
-    ),
-  },
-  {
-    id: "proxy",
-    title: "Your proxy",
-    body: (
-      <p>
-        You are responsible for your own proxy, your API key, and the rules of your AI provider. Wanderer does not
-        control your AI provider, and is not responsible for its costs, its limits, or what it does with your text.
-      </p>
     ),
   },
   {
@@ -204,7 +194,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           As far as the law allows, {OPERATOR_NAME} is not responsible for harm that comes from your use of Wanderer,
-          from the replies of an AI model, from your proxy or your AI provider, from the content of other users, or from
+          from the replies of an AI model, from the content of other users, or from
           what you do after a chat. This includes personal injury, self-harm, emotional distress, and the loss of data
           or money.
         </p>

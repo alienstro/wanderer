@@ -39,7 +39,6 @@ A feature has the **same folder name in each place**. For example, energy is in
 | Feature | Shared | API | Web | What it does |
 |---|---|---|---|---|
 | `admin` | `admin/` | `admin/` | `features/admin/` | Admin screens: overview, models, energy, reports, users |
-| `api-keys` | `api-keys/` | `api-keys/` | in `features/settings/` | Saved AI provider keys |
 | `auth` | `auth/` | `auth/` | `features/auth/` | Google sign-in, sessions, terms, handle |
 | `billing` | `billing/` | `billing/` | `features/billing/` | The shop, the plan and the Dodo Payments webhook |
 | `characters` | `characters/` | `characters/`, `tags/` | `features/characters/` | Characters, the character form, likes |
@@ -49,12 +48,11 @@ A feature has the **same folder name in each place**. For example, energy is in
 | `energy` | `energy/` | `energy/` | in `features/admin/` | The energy balance and spends |
 | `events` | — | `events/` | — | The app events that the admin overview counts |
 | `files` | — | `files/` | — | Uploaded images |
-| `free-models` | in `energy/` | `free-models/` | in `features/admin/` | The free models of the app |
+| `free-models` | in `energy/` | `free-models/`, `ai/` | in `features/admin/`, `features/settings/` | The AI models that the admin sets, and the calls to them |
 | `landing` | — | — | `features/landing/` | The landing page |
 | `legal` | — | — | `features/legal/` | Terms and Privacy |
 | `me` | in `auth/` | `me/` | in `features/settings/` | The profile and preferences of the user |
 | `personas` | `personas/` | `personas/` | `features/personas/` | The personas that the user plays as |
-| `proxies` | `proxies/` | `proxies/`, `ai/` | `features/settings/` | The own AI models of a user |
 | `reports` | `reports/` | `reports/` | `features/reports/` | Reports of a character or a comment |
 | `scenes` | in `chats/` | `scenes/` | in `features/chats/` | Scene pictures |
 | `shell` | — | — | `features/shell/` | The top bar, the phone bar, the app frame, the "You" page |
@@ -118,7 +116,7 @@ table calls a method of the owner service. Any module can read a table.
 When the write must be in the transaction of the caller, the owner exports a function that takes the
 transaction client, for example `banUser(tx, userId)` in `auth/session.service.ts` or
 `deleteCommentsOf(tx, authorId)` in `comments/comments.service.ts`. Otherwise the caller calls a method of
-the owner service, for example `MeService.setActiveProxy()`.
+the owner service, for example `MeService.setFreeModel()`.
 
 ESLint checks the rule: `apps/api/table-owners.mjs` holds the owner map, and a Prisma write such as
 `tx.user.update()` in a module that does not own the table fails the lint. Keep that map and this table the same.
@@ -136,8 +134,7 @@ The check does not see raw SQL (`$executeRaw`).
 | `character_comments` | `comments` | |
 | `chats`, `messages` | `chats` | `persona_name` and `persona_description` are a copy of the default persona when the chat starts. |
 | `files` | `files` | |
-| `proxies` | `proxies` | |
-| `api_keys` | `api-keys` | |
+| `proxies`, `api_keys` | none | Old tables. No code reads or writes them. [ADR 0010](decisions/0010-only-the-admin-sets-the-models.md). |
 | `personas` | `personas` | The limit of 3 and the one default are checked in a transaction with a lock on the user row. |
 | `reports` | `reports` | |
 | `scene_images` | `scenes` | |
@@ -164,8 +161,6 @@ The API uses `@nestjs/event-emitter`. The event names are in `apps/api/src/event
 | `chat.reply_failed` | `chats` | `events` | Saves an `ai_reply_failed` app event |
 | `chat.choices_failed` | `chats` | `events` | Saves a `choices_failed` app event |
 | `chat.summary_failed` | `chats` | `events` | Saves a `summary_failed` app event |
-| `proxy.test_failed` | `proxies` | `events` | Saves a `proxy_test_failed` app event |
-| `proxy.model_list_failed` | `proxies` | `events` | Saves a `model_list_failed` app event |
 | `energy.too_low` | `energy` | `events` | Saves an `energy_too_low` app event |
 | `free_model.busy` | `energy` | `events` | Saves a `free_model_busy` app event |
 | `admin.changed` | `admin` | `events` | Saves an `admin_change` app event |

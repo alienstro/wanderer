@@ -26,7 +26,8 @@ person reported it.
 - **The OpenAI moderation API:** it needs a new company, a new key and a new privacy text.
 - **Publish first and wait for reports:** a reviewer or a user can see the content before we do.
 - **A check of each chat reply:** a chat is private, and a check makes each reply slower. The free model
-  refused the sexual requests in our test. A user with their own model can still get other answers.
+  refused the sexual requests in our test. Since
+  [ADR 0010](0010-only-the-admin-sets-the-models.md), each chat uses a model of the admin.
 
 ## Result
 

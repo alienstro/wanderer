@@ -4,9 +4,11 @@ import { AI_CLIENT_FACTORY } from "../../src/ai/ai-client.js";
 import { REPLY_TIMING } from "../../src/chats/reply.service.js";
 import { PrismaService } from "../../src/prisma/prisma.service.js";
 import { createTestApp } from "../support/app.js";
+import { testEnv } from "../support/env.js";
 import { createCharacter } from "../support/characters.js";
-import { addProxy, listen, openStream, parseEvents, postStream, startChat, waitFor } from "../support/chat-stream.js";
+import { listen, openStream, parseEvents, postStream, startChat, waitFor } from "../support/chat-stream.js";
 import { type FakeAiServer, startFakeAiServer, UnguardedAiClientFactory } from "../support/fake-ai-server.js";
+import { SERVER_KEY, useFreeModel } from "../support/free-models.js";
 import { type TestUser, userWithSession } from "../support/users.js";
 
 describe("regenerate", () => {
@@ -27,7 +29,7 @@ describe("regenerate", () => {
 
   beforeAll(async () => {
     fake = await startFakeAiServer();
-    app = await createTestApp({
+    app = await createTestApp({ env: testEnv({ OPENROUTER_API_KEY: SERVER_KEY }),
       overrides: [
         { token: AI_CLIENT_FACTORY, useValue: new UnguardedAiClientFactory(fake.url) },
         { token: REPLY_TIMING, useValue: { firstPieceMs: 300, totalMs: 1_000, heartbeatMs: 50 } },
@@ -41,7 +43,7 @@ describe("regenerate", () => {
     await prisma.user.deleteMany();
     user = await userWithSession(app, 1);
     chatId = await startChat(app, user, await createCharacter(app, user.cookie, { openings: ["Hello."] }));
-    await addProxy(app, user);
+    await useFreeModel(app);
   });
 
   afterAll(async () => {

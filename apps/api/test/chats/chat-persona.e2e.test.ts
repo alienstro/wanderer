@@ -6,9 +6,10 @@ import { AI_CLIENT_FACTORY } from "../../src/ai/ai-client.js";
 import { PrismaService } from "../../src/prisma/prisma.service.js";
 import { createTestApp } from "../support/app.js";
 import { createCharacter } from "../support/characters.js";
-import { addProxy, postStream, startChat } from "../support/chat-stream.js";
-import { WEB_ORIGIN } from "../support/env.js";
+import { postStream, startChat } from "../support/chat-stream.js";
+import { testEnv, WEB_ORIGIN } from "../support/env.js";
 import { type FakeAiServer, startFakeAiServer, UnguardedAiClientFactory } from "../support/fake-ai-server.js";
+import { SERVER_KEY, useFreeModel } from "../support/free-models.js";
 import { type TestUser, userWithSession } from "../support/users.js";
 
 describe("the persona of a chat", () => {
@@ -91,7 +92,7 @@ describe("the AI calls of a chat with a persona", () => {
 
   beforeAll(async () => {
     fake = await startFakeAiServer();
-    app = await createTestApp({ overrides: [{ token: AI_CLIENT_FACTORY, useValue: new UnguardedAiClientFactory(fake.url) }] });
+    app = await createTestApp({ env: testEnv({ OPENROUTER_API_KEY: SERVER_KEY }), overrides: [{ token: AI_CLIENT_FACTORY, useValue: new UnguardedAiClientFactory(fake.url) }] });
     prisma = app.get(PrismaService);
   });
 
@@ -100,7 +101,7 @@ describe("the AI calls of a chat with a persona", () => {
     user = await userWithSession(app, 1);
     await post("/personas").send({ name: "Aria", description: "A knight with a scar." }).expect(201);
     chatId = await startChat(app, user, await createCharacter(app, user.cookie));
-    await addProxy(app, user);
+    await useFreeModel(app);
   });
 
   afterAll(async () => {

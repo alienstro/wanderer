@@ -1,6 +1,8 @@
 # Design: saved API keys (issue #34)
 
-> **Status (2026-10-25):** The team wrote this spec before the build. The feature is in the app now. Later issues changed some parts. When this file and the code do not agree, the code is correct.
+> **Status (2026-10-25):** The team wrote this spec before the build. The app does not have this feature now.
+>
+> **Update (2027-01-01):** Only the admin sets the AI models now, and a user has no proxy and no API key. See [ADR 0010](../decisions/0010-only-the-admin-sets-the-models.md).
 
 ## Intent
 

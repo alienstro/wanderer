@@ -4,9 +4,11 @@ import { AI_CLIENT_FACTORY } from "../../src/ai/ai-client.js";
 import { REPLY_TIMING } from "../../src/chats/reply.service.js";
 import { PrismaService } from "../../src/prisma/prisma.service.js";
 import { createTestApp } from "../support/app.js";
+import { testEnv } from "../support/env.js";
 import { createCharacter } from "../support/characters.js";
-import { addProxy, listen, openStream, parseEvents, postStream, startChat, waitFor } from "../support/chat-stream.js";
+import { listen, openStream, parseEvents, postStream, startChat, waitFor } from "../support/chat-stream.js";
 import { type FakeAiServer, startFakeAiServer, UnguardedAiClientFactory } from "../support/fake-ai-server.js";
+import { SERVER_KEY, useFreeModel } from "../support/free-models.js";
 import { type TestUser, userWithSession } from "../support/users.js";
 
 describe("streamed replies", () => {
@@ -22,7 +24,7 @@ describe("streamed replies", () => {
 
   beforeAll(async () => {
     fake = await startFakeAiServer();
-    app = await createTestApp({
+    app = await createTestApp({ env: testEnv({ OPENROUTER_API_KEY: SERVER_KEY }),
       overrides: [
         { token: AI_CLIENT_FACTORY, useValue: new UnguardedAiClientFactory(fake.url) },
         { token: REPLY_TIMING, useValue: { firstPieceMs: 300, totalMs: 1_000, heartbeatMs: 50 } },
@@ -39,7 +41,7 @@ describe("streamed replies", () => {
     user = await userWithSession(app, 1);
     const characterId = await createCharacter(app, user.cookie, { title: "Onnit", openings: ["*waves* Hi!"] });
     chatId = await startChat(app, user, characterId);
-    await addProxy(app, user);
+    await useFreeModel(app);
   });
 
   afterAll(async () => {
@@ -62,7 +64,7 @@ describe("streamed replies", () => {
     expect((await messages()).map((m) => m.content)).toEqual(["*waves* Hi!", "Hi Onnit", "Hello there"]);
   });
 
-  it("the proxy request has the system prompt, the opening, and the history in order", async () => {
+  it("the model request has the system prompt, the opening, and the history in order", async () => {
     await postStream(app, user, sendPath(), { content: "Hi Onnit" }).expect(200);
     const sent = fake.requests.at(-1)!.body;
     expect(sent.stream).toBe(true);
@@ -71,23 +73,31 @@ describe("streamed replies", () => {
     expect(sent.messages?.slice(1).map((m) => m.content)).toEqual(["*waves* Hi!", "Hi Onnit"]);
   });
 
-  it("with a context size of 2,000, the proxy request drops an old message of 1,000 tokens", async () => {
-    await prisma.proxy.updateMany({ where: { userId: user.user.id }, data: { contextTokens: 2_000 } });
-    await postStream(app, user, sendPath(), { content: `old ${"x".repeat(4_000)}` }).expect(200);
-    await postStream(app, user, sendPath(), { content: `new ${"y".repeat(4_000)}` }).expect(200);
+  it("the model request drops the oldest messages when the history is longer than the limit", async () => {
+    // Twenty messages of about 1,000 tokens each, and the limit is 16,000 tokens.
+    await prisma.message.createMany({
+      data: Array.from({ length: 20 }, (_, index) => ({
+        chatId,
+        role: index % 2 === 0 ? ("user" as const) : ("assistant" as const),
+        content: `m${index + 1} ${"x".repeat(3_990)}`,
+        position: index + 1,
+      })),
+    });
+    await postStream(app, user, sendPath(), { content: "new" }).expect(200);
     const contents = fake.requests.at(-1)!.body.messages?.map((m) => m.content) ?? [];
-    expect(contents.some((content) => content.startsWith("old "))).toBe(false);
-    expect(contents.at(-1)?.startsWith("new ")).toBe(true);
+    expect(contents.some((content) => content.startsWith("m1 "))).toBe(false);
+    expect(contents.some((content) => content.startsWith("m20 "))).toBe(true);
+    expect(contents.at(-1)).toBe("new");
   });
 
-  it("a send with no active proxy gives 409 JSON no_active_proxy and saves no message", async () => {
-    await prisma.proxy.deleteMany();
+  it("a send with no default free model gives 409 JSON no_model and saves no message", async () => {
+    await prisma.freeModel.deleteMany();
     const res = await postStream(app, user, sendPath(), { content: "Hi" }).expect(409);
-    expect(JSON.parse(res.body as string)).toEqual({ error: "no_active_proxy" });
+    expect(JSON.parse(res.body as string)).toEqual({ error: "no_model" });
     expect(await messages()).toHaveLength(1);
   });
 
-  it("a 401 from the proxy gives an error event invalid_key with message null, and the user message stays", async () => {
+  it("a 401 from the model gives an error event invalid_key with message null, and the user message stays", async () => {
     fake.next({ status: 401 });
     const res = await postStream(app, user, sendPath(), { content: "Hi" }).expect(200);
     expect(parseEvents(res.body as string).at(-1)).toEqual({ type: "error", error: "invalid_key", message: null });
@@ -130,7 +140,6 @@ describe("streamed replies", () => {
 
   it("another user gets 404 for a send", async () => {
     const other = await userWithSession(app, 2);
-    await addProxy(app, other);
     await postStream(app, other, sendPath(), { content: "Hi" }).expect(404);
     expect(await messages()).toHaveLength(1);
   });
@@ -148,7 +157,6 @@ describe("streamed replies", () => {
 
   it("another user gets 404, not 409, while the owner's stream runs", async () => {
     const other = await userWithSession(app, 2);
-    await addProxy(app, other);
     fake.next({ pieces: ["a", "b", "c", "d"], delayMs: 100 });
     const first = openStream(baseUrl, user, sendPath(), { content: "Mine" });
     await waitFor(async () => (await messages()).length === 2);

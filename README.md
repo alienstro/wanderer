@@ -1,8 +1,8 @@
 # Wanderer
 
 Wanderer is a text roleplay app with AI characters, for adults (18+). A user finds or makes a
-character, then chats with it. The AI replies come from the free models of the app or from the own
-AI provider key of the user.
+character, then chats with it. The AI replies come from the models
+that the admin sets.
 
 - `apps/api`: the API (NestJS, Prisma, Postgres)
 - `apps/web`: the web app (Next.js, React, TanStack Query)

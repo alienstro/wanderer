@@ -38,8 +38,7 @@ export interface PromptCharacter {
 
 export interface PromptInput {
   character: PromptCharacter;
-  customPrompt: string;
-  /** The context budget of the proxy in estimated tokens. The system message always goes in. */
+  /** The context budget in estimated tokens. The system message always goes in. */
   contextTokens: number;
   /** The memory text of the chat. The user writes it, or saves a summary draft. */
   memory: string;
@@ -68,7 +67,6 @@ function fill(text: string, input: PromptInput): string {
 function systemText(input: PromptInput): string {
   const { character } = input;
   const parts: Array<[string, string]> = [
-    ["Instructions", input.customPrompt],
     ["Personality", character.personality],
     ["Scenario", character.scenario],
     // The name goes before the description, so the model knows whose facts they are.

@@ -1,8 +1,8 @@
 import OpenAI from "openai";
 import { Agent, type Dispatcher, fetch as undiciFetch } from "undici";
-import { assertProxyUrl, createGuardedLookup } from "./url-guard.js";
+import { assertSafeUrl, createGuardedLookup } from "./url-guard.js";
 
-/** The decrypted data for one call to a proxy. Keep it only for the call. */
+/** The data for one call to an AI model. Keep it only for the call. */
 export interface AiTarget {
   /** The full URL of the chat completions endpoint. */
   endpoint: string;
@@ -16,11 +16,6 @@ export interface AiClientFactory {
 
 /** The Nest injection token for the AiClientFactory. */
 export const AI_CLIENT_FACTORY = Symbol("AI_CLIENT_FACTORY");
-
-/** The URL that the API sends each request to. "Add /chat/completions" adds the path to the proxy URL. */
-export function proxyEndpoint(baseUrl: string, appendPath: boolean): string {
-  return appendPath ? `${baseUrl}/chat/completions` : baseUrl;
-}
 
 /**
  * Makes an OpenAI client that sends every request to the endpoint of the target, whatever path the SDK
@@ -52,7 +47,7 @@ export class GuardedAiClientFactory implements AiClientFactory {
   }
 
   create(target: AiTarget): OpenAI {
-    assertProxyUrl(target.endpoint);
+    assertSafeUrl(target.endpoint);
     return createOpenAiClient(target, { fetch: undiciFetch, dispatcher: this.agent });
   }
 }

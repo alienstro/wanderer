@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ModelListError } from "./model-list.js";
-import { FetchOpenRouterPricesClient, paidId, parsePrices } from "./openrouter-prices.js";
+import { FetchOpenRouterPricesClient, ModelListError, paidId, parsePrices } from "./openrouter-prices.js";
 
 describe("paidId", () => {
   it("drops the :free ending", () => {

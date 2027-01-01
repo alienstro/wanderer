@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { apiAs, createCharacter, postJson } from "../support/api.js";
 import { withDb } from "../support/local-db.js";
-import { E2E_USERS, insertUserWithSession, storageState } from "../support/users.js";
+import { E2E_USERS } from "../support/users.js";
 
 test.describe("energy", () => {
   test("the database reset keeps the energy settings, so GET /energy answers 200", async () => {
@@ -15,38 +15,24 @@ test.describe("energy", () => {
     await api.dispose();
   });
 
-  test('a scene with too little energy gives 429 energy_low, and the chat shows "Not enough energy"', async ({ browser }) => {
+  test("with no model, GET /energy names no model, and the chat says that no model is available", async ({ browser }) => {
     const characterId = await createCharacter(E2E_USERS.creator, { title: "Scene Target" });
-    const handle = "e2e_no_energy";
-    const token = await withDb(async (client) => {
-      const sessionToken = await insertUserWithSession(client, { email: "no-energy@example.com", handle, name: "E2E No Energy", role: "user" });
-      // A daily energy of 0 makes each refill give 0, so the balance stays below the scene price.
-      await client.query("UPDATE users SET daily_energy = 0 WHERE handle = $1", [handle]);
-      return sessionToken;
-    });
-
-    const state = storageState(token);
-    const api = await apiAs({ storageState: state });
+    const api = await apiAs(E2E_USERS.reader);
     let chatId: string;
     try {
-      // The proxy URL check uses no DNS, and the energy check comes before each model and image call.
-      const key = await postJson<{ id: string }>(api, "/api-keys", { name: "E2E key", apiKey: "sk-e2e-fake-key" });
-      await postJson(api, "/proxies", { name: "E2E model", baseUrl: "https://openrouter.ai/api/v1", model: "e2e/model", apiKeyId: key.id });
       const { chat } = await postJson<{ chat: { id: string } }>(api, "/chats", { characterId });
       chatId = chat.id;
-
       const res = await api.post(`/chats/${chatId}/scenes`);
-      expect(res.status()).toBe(429);
-      expect(await res.json()).toMatchObject({ error: "energy_low", balance: 0 });
+      expect(res.status()).toBe(409);
+      expect(await res.json()).toEqual({ error: "no_model" });
     } finally {
       await api.dispose();
     }
 
-    const context = await browser.newContext({ storageState: state });
+    const context = await browser.newContext({ storageState: E2E_USERS.reader.storageState });
     const page = await context.newPage();
     await page.goto(`/chats/${chatId}`);
-    await page.getByRole("button", { name: /Generate scene/ }).click();
-    await expect(page.getByText("Not enough energy")).toBeVisible();
+    await expect(page.getByText("No model is available now.", { exact: true })).toBeVisible();
     await context.close();
   });
 });

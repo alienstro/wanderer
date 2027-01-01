@@ -25,7 +25,6 @@ const me = {
   pictureUrl: null,
   handle: "robin",
   replyChoicesOn: false,
-  activeProxy: { id: "p1", name: "OpenRouter", model: "m" },
 };
 
 function message(id: string, role: MessageView["role"], content: string, position: number): MessageView {
@@ -49,10 +48,25 @@ const detail: ChatDetail = {
   personaName: null,
 };
 
+/** 00:00 UTC is 8:00 AM in Manila. */
+const REFILL = "2026-10-26T00:00:00.000Z";
+const energy: EnergyView = {
+  balance: 12,
+  dailyEnergy: 50,
+  planEnergy: 0,
+  packEnergy: 0,
+  nextRefillAt: REFILL,
+  freeModelName: "Gemma",
+  prices: { reply: 2, choices: 0.5, memory: 1, scene: 5 },
+};
+
 function stubApi(chat: ChatDetail = detail) {
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     if (url.endsWith("/me")) {
       return Response.json(me);
+    }
+    if (url.endsWith("/energy")) {
+      return Response.json(energy);
     }
     if (url.endsWith("/chats/chat1/memory") && init?.method === "PATCH") {
       const body = JSON.parse(String(init.body)) as { memory: string };
@@ -80,6 +94,8 @@ function withClient(ui: ReactNode) {
 
 async function typeAndSend(text: string) {
   await userEvent.type(await screen.findByRole("textbox", { name: "Message" }), text);
+  // The button waits for GET /energy, which names the model.
+  await waitFor(() => expect(screen.getByRole("button", { name: "Send" })).toBeEnabled());
   await userEvent.click(screen.getByRole("button", { name: "Send" }));
 }
 
@@ -154,7 +170,7 @@ describe("chat page", () => {
 
   it("a reply from Discover stays in the text box when the chat cannot send it", async () => {
     const answer = stubApi();
-    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => (url.endsWith("/me") ? Response.json({ ...me, activeProxy: null }) : answer(url, init))));
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => (url.endsWith("/energy") ? Response.json({ ...energy, freeModelName: null }) : answer(url, init))));
     keepFirstMessage("chat1", "Let me in.");
     withClient(<ChatView chatId="chat1" />);
     expect(await screen.findByDisplayValue("Let me in.")).toBeInTheDocument();
@@ -256,19 +272,19 @@ describe("chat page", () => {
     expect(screen.queryByText("Onnit is typing")).not.toBeInTheDocument();
   });
 
-  it('an error event invalid_key shows a toast "The proxy refused the API key." with a step and an Open Settings button', async () => {
+  it('an error event model_not_found shows a toast with a step and an Open Settings button', async () => {
     stubApi();
     streamMock.mockImplementation(async (_path, _body, { onEvent }) => {
       onEvent({ type: "start", userMessage: message("m2", "user", "Hi", 2) });
-      onEvent({ type: "error", error: "invalid_key", message: null });
+      onEvent({ type: "error", error: "model_not_found", message: null });
     });
     withClient(<ChatView chatId="chat1" />);
     await typeAndSend("Hi");
-    expect(await screen.findByText("The proxy refused the API key.")).toBeInTheDocument();
-    expect(screen.getByText("Check the API key of your model in Settings.")).toBeInTheDocument();
+    expect(await screen.findByText("The AI service does not know this model.")).toBeInTheDocument();
+    expect(screen.getByText("Pick a different model in Settings.")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Open Settings" }));
-    expect(push).toHaveBeenCalledWith("/settings/models");
+    expect(push).toHaveBeenCalledWith("/settings");
   });
 
   it("an error that comes after the user leaves the chat shows no toast", async () => {
@@ -286,7 +302,7 @@ describe("chat page", () => {
     view.unmount();
     fail();
     await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(screen.queryByText("The proxy refused the API key.")).not.toBeInTheDocument();
+    expect(screen.queryByText("The AI service refused the API key.")).not.toBeInTheDocument();
   });
 
   it("an error event provider_error shows a toast with a step and no Settings button", async () => {
@@ -297,7 +313,7 @@ describe("chat page", () => {
     });
     withClient(<ChatView chatId="chat1" />);
     await typeAndSend("Hi");
-    expect(await screen.findByText("The proxy gave an error.")).toBeInTheDocument();
+    expect(await screen.findByText("The AI service gave an error.")).toBeInTheDocument();
     expect(screen.getByText("This problem is usually short. Try again in a moment.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Open Settings" })).not.toBeInTheDocument();
   });
@@ -310,8 +326,8 @@ describe("chat page", () => {
     });
     withClient(<ChatView chatId="chat1" />);
     await typeAndSend("Hi");
-    expect(await screen.findByText("The proxy account reached its usage limit.")).toBeInTheDocument();
-    expect(screen.getByText("Add credit or a plan on the proxy site, or pick a different model.")).toBeInTheDocument();
+    expect(await screen.findByText("The AI service account reached its usage limit.")).toBeInTheDocument();
+    expect(screen.getByText("Try again later, or pick a different model in Settings.")).toBeInTheDocument();
     expect(screen.queryByText(/wait a minute/i)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Open Settings" })).toBeInTheDocument();
   });
@@ -373,7 +389,10 @@ describe("chat page", () => {
       if (url.endsWith("/me")) {
         return Response.json(me);
       }
-      if (url.endsWith("/energy") || url.endsWith("/billing/catalog") || url.includes("/characters/")) {
+      if (url.endsWith("/energy")) {
+        return Response.json(energy);
+      }
+      if (url.endsWith("/billing/catalog") || url.includes("/characters/")) {
         return Response.json({ error: "not_found" }, { status: 404 });
       }
       const messages = saved ? [...detail.messages, message("m3", "assistant", "Half a reply", 3)] : detail.messages;
@@ -509,6 +528,9 @@ describe("chat page", () => {
         if (url.endsWith("/me")) {
           return Response.json(me);
         }
+        if (url.endsWith("/energy")) {
+          return Response.json(energy);
+        }
         if (url.endsWith("/chats/chat1/scenes") && init?.method === "POST") {
           return answers.shift()!();
         }
@@ -536,14 +558,14 @@ describe("chat page", () => {
       let finish!: (res: Response) => void;
       const fetchMock = stubScenes([() => new Promise((resolve) => (finish = resolve))]);
       withClient(<ChatView chatId="chat1" />);
-      await userEvent.click(await screen.findByRole("button", { name: "Generate scene" }));
-      const busy = await screen.findByRole("button", { name: "Making the scene…" });
+      await userEvent.click(await screen.findByRole("button", { name: /^Generate scene/ }));
+      const busy = await screen.findByRole("button", { name: /^Making the scene…/ });
       expect(busy).toBeDisabled();
       await userEvent.click(busy);
       expect(scenePosts(fetchMock)).toBe(1);
       finish(Response.json({ ...scene, afterPosition: 1 }));
       expect(await screen.findByRole("img", { name: "Scene image" })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Generate scene" })).toBeEnabled();
+      expect(screen.getByRole("button", { name: /^Generate scene/ })).toBeEnabled();
     });
 
     it("a failed job shows a clear error, and the user can try again", async () => {
@@ -552,9 +574,9 @@ describe("chat page", () => {
         () => Response.json(scene, { status: 201 }),
       ]);
       withClient(<ChatView chatId="chat1" />);
-      await userEvent.click(await screen.findByRole("button", { name: "Generate scene" }));
+      await userEvent.click(await screen.findByRole("button", { name: /^Generate scene/ }));
       expect(await screen.findByText("The scene image did not generate. Try again.")).toBeInTheDocument();
-      await userEvent.click(screen.getByRole("button", { name: "Generate scene" }));
+      await userEvent.click(screen.getByRole("button", { name: /^Generate scene/ }));
       expect(await screen.findByRole("img", { name: "Scene image" })).toBeInTheDocument();
       expect(scenePosts(fetchMock)).toBe(2);
     });
@@ -562,24 +584,12 @@ describe("chat page", () => {
     it("the daily limit shows its own message", async () => {
       stubScenes([() => Response.json({ error: "scene_limit" }, { status: 429 })]);
       withClient(<ChatView chatId="chat1" />);
-      await userEvent.click(await screen.findByRole("button", { name: "Generate scene" }));
+      await userEvent.click(await screen.findByRole("button", { name: /^Generate scene/ }));
       expect(await screen.findByText("You made the most scene images for today. Try again tomorrow.")).toBeInTheDocument();
     });
   });
 
   describe("energy", () => {
-    /** 00:00 UTC is 8:00 AM in Manila. */
-    const REFILL = "2026-10-26T00:00:00.000Z";
-    const energy: EnergyView = {
-      balance: 12,
-      dailyEnergy: 50,
-      planEnergy: 0,
-      packEnergy: 0,
-      nextRefillAt: REFILL,
-      model: "free",
-      freeModelName: "Gemma",
-      prices: { reply: 2, choices: 0.5, memory: 1, scene: 5 },
-    };
     const lowBody = (balance: number, price: number) => ({ error: "energy_low", balance, price, nextRefillAt: REFILL });
 
     beforeEach(() => {
@@ -590,13 +600,10 @@ describe("chat page", () => {
       vi.unstubAllEnvs();
     });
 
-    /** A user with no own API key. The model comes from GET /energy. */
-    const freeUser = { ...me, activeProxy: null };
-
     /** The chat API, plus GET /me, GET /energy and POST /chats/chat1/choices, plus POST /chats/chat1/scenes with the given answer. */
     function stubEnergy(
       sceneAnswer: () => Response = () => Response.json({ error: "not_found" }, { status: 404 }),
-      { user = me, view = energy }: { user?: typeof freeUser | typeof me; view?: EnergyView } = {},
+      { user = me, view = energy }: { user?: typeof me; view?: EnergyView } = {},
     ) {
       const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
         if (url.endsWith("/me")) {
@@ -627,7 +634,6 @@ describe("chat page", () => {
       await typeAndSend("How are you?");
       expect(await screen.findByText("Not enough energy")).toBeInTheDocument();
       expect(screen.getByText("A reply costs 2 energy. You have 1.5. Your energy refills at 8:00 AM.")).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Use my own model" })).toBeInTheDocument();
       expect(screen.queryByText(/You sent many messages/)).not.toBeInTheDocument();
     });
 
@@ -643,7 +649,6 @@ describe("chat page", () => {
       withClient(<ChatView chatId="chat1" />);
       await typeAndSend("How are you?");
       expect(await screen.findByRole("button", { name: "Get energy" })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Use my own model" })).toBeInTheDocument();
     });
 
     it("a 429 with no energy_low still shows the rate-limit message", async () => {
@@ -667,7 +672,6 @@ describe("chat page", () => {
       await userEvent.click(await screen.findByRole("button", { name: "Generate scene, 5 energy" }));
       expect(await screen.findByText("Not enough energy")).toBeInTheDocument();
       expect(screen.getByText("A scene image costs 5 energy. You have 3. Your energy refills at 8:00 AM.")).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "Use my own model" })).not.toBeInTheDocument();
     });
 
     it("a fast error answer after a click keeps its toast on the screen", async () => {
@@ -710,9 +714,9 @@ describe("chat page", () => {
       await waitFor(() => expect(energyCalls(fetchMock)).toBe(2));
     });
 
-    describe("a user with no own key", () => {
-      it("on a free model can type, send and get a reply, with no notice about a model", async () => {
-        stubEnergy(undefined, { user: freeUser });
+    describe("the model of the user", () => {
+      it("with a model can type, send and get a reply, with no notice about a model", async () => {
+        stubEnergy();
         streamMock.mockImplementation(async (_path, _body, { onEvent }) => {
           onEvent({ type: "start", userMessage: message("m2", "user", "How are you?", 2) });
           onEvent({ type: "done", message: message("m3", "assistant", "Fine, thanks.", 3) });
@@ -721,11 +725,11 @@ describe("chat page", () => {
         await waitFor(() => expect(screen.getByRole("button", { name: "Generate scene, 5 energy" })).toBeEnabled());
         await typeAndSend("How are you?");
         expect(await screen.findByText("Fine, thanks.")).toBeInTheDocument();
-        expect(screen.queryByText(/You have no model yet/)).not.toBeInTheDocument();
+        expect(screen.queryByText("No model is available now.")).not.toBeInTheDocument();
       });
 
-      it("on a free model sees reply choices after a reply when Reply choices is on", async () => {
-        stubEnergy(undefined, { user: { ...freeUser, replyChoicesOn: true } });
+      it("with a model sees reply choices after a reply when Reply choices is on", async () => {
+        stubEnergy(undefined, { user: { ...me, replyChoicesOn: true } });
         streamMock.mockImplementation(async (_path, _body, { onEvent }) => {
           onEvent({ type: "start", userMessage: message("m2", "user", "How are you?", 2) });
           onEvent({ type: "done", message: message("m3", "assistant", "Fine, thanks.", 3) });
@@ -736,26 +740,26 @@ describe("chat page", () => {
         expect(await screen.findByRole("button", { name: "Tell me more." })).toBeInTheDocument();
       });
 
-      it("on a free model can click Generate scene", async () => {
-        stubEnergy(undefined, { user: freeUser });
+      it("with a model can click Generate scene", async () => {
+        stubEnergy();
         withClient(<ChatView chatId="chat1" />);
         expect(await screen.findByRole("button", { name: "Generate scene, 5 energy" })).toBeEnabled();
       });
 
-      it("and no free model sees You have no model yet, and Send and Generate scene are disabled", async () => {
-        stubEnergy(undefined, { user: freeUser, view: { ...energy, model: null, freeModelName: null } });
+      it("with no model sees No model is available now, and Send and Generate scene are disabled", async () => {
+        stubEnergy(undefined, { view: { ...energy, freeModelName: null } });
         withClient(<ChatView chatId="chat1" />);
-        expect(await screen.findByText(/You have no model yet/)).toBeInTheDocument();
+        expect(await screen.findByText("No model is available now.")).toBeInTheDocument();
         await userEvent.type(screen.getByRole("textbox", { name: "Message" }), "Hello");
         expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
         expect(screen.getByRole("button", { name: "Generate scene, 5 energy" })).toBeDisabled();
       });
 
       it("shows no notice about a model while the energy loads", async () => {
-        stubEnergy(undefined, { user: freeUser });
+        stubEnergy();
         withClient(<ChatView chatId="chat1" />);
         await screen.findByRole("textbox", { name: "Message" });
-        expect(screen.queryByText(/You have no model yet/)).not.toBeInTheDocument();
+        expect(screen.queryByText("No model is available now.")).not.toBeInTheDocument();
       });
     });
   });

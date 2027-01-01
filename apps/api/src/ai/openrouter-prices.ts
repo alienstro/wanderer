@@ -1,5 +1,33 @@
 import { fetch as undiciFetch } from "undici";
-import { MODEL_LIST_TIMEOUT_MS, ModelListError, readCapped } from "./model-list.js";
+
+export const MODEL_LIST_TIMEOUT_MS = 10_000;
+/** The API reads this number of bytes of the answer or less. The OpenRouter list is about 800 KB. */
+export const MODEL_LIST_MAX_BYTES = 4 * 1024 * 1024;
+
+export class ModelListError extends Error {
+  constructor(readonly code: "no_model_list" | "provider_error" | "provider_unreachable") {
+    super(`The model list failed: ${code}`);
+    this.name = "ModelListError";
+  }
+}
+
+/** Reads the body as text, and stops when it is larger than MODEL_LIST_MAX_BYTES. */
+async function readCapped(res: Awaited<ReturnType<typeof undiciFetch>>): Promise<string> {
+  if (Number(res.headers.get("content-length")) > MODEL_LIST_MAX_BYTES) {
+    await res.body?.cancel();
+    throw new ModelListError("no_model_list");
+  }
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  for await (const part of res.body ?? []) {
+    size += part.byteLength;
+    if (size > MODEL_LIST_MAX_BYTES) {
+      throw new ModelListError("no_model_list");
+    }
+    parts.push(part);
+  }
+  return Buffer.concat(parts).toString("utf8");
+}
 
 /** The public model list of OpenRouter. It needs no key. */
 export const OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models";

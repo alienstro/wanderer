@@ -33,7 +33,7 @@ const timeout: OverviewProblem = {
 
 const secondProblem: OverviewProblem = {
   id: "e2",
-  type: "proxy_test_failed",
+  type: "summary_failed",
   reason: "invalid_key",
   createdAt: "2026-10-24T10:00:00.000Z",
   user: { id: "u2", handle: "night_owl" },
@@ -133,7 +133,7 @@ describe("AdminOverview", () => {
     const list = await screen.findByRole("list", { name: "Recent problems" });
     const row = await within(list).findByRole("listitem");
     expect(within(row).getByText("Failed AI reply")).toBeTruthy();
-    expect(within(row).getByText("The proxy did not answer in time.")).toBeTruthy();
+    expect(within(row).getByText("The AI service did not answer in time.")).toBeTruthy();
     expect(within(row).getByText("Deleted account")).toBeTruthy();
     expect(within(row).getByRole("link", { name: "Mira" }).getAttribute("href")).toBe("/characters/c1");
   });

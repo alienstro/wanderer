@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CharacterComments } from "./comments";
 
-const me = { id: "u1", name: "Tian", handle: "tian", activeProxy: null, replyChoicesOn: true };
+const me = { id: "u1", name: "Tian", handle: "tian", replyChoicesOn: true };
 
 function comment(overrides: Partial<CharacterComment> = {}): CharacterComment {
   return {
