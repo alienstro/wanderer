@@ -1,4 +1,4 @@
-import { bioPreview, type CharacterCard, type CharacterDetail, type Tag, TAGS } from "@wanderer/shared";
+import { bioPreview, type CharacterCard, type CharacterDetail, openingPreview, type Tag, TAGS } from "@wanderer/shared";
 import type { Prisma, User } from "../generated/prisma/client.js";
 import { fileUrl } from "../files/files.service.js";
 
@@ -6,6 +6,7 @@ import { fileUrl } from "../files/files.service.js";
 export const characterCardInclude = {
   creator: { select: { handle: true } },
   tags: { select: { tagSlug: true } },
+  openings: { orderBy: { position: "asc" }, take: 1 },
 } satisfies Prisma.CharacterInclude;
 
 /** The relations that a character page needs. */
@@ -34,6 +35,7 @@ export function toCharacterCard(row: CharacterCardRow): CharacterCard {
     likeCount: row.likeCount,
     creatorHandle: row.creator.handle ?? "",
     bioPreview: bioPreview(row.bio),
+    openingPreview: openingPreview(row.openings[0]?.text ?? ""),
   };
 }
 

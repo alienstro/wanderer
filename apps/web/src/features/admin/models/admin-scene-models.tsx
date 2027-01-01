@@ -42,7 +42,7 @@ function SceneModelForm({ model, onSaved, onCancel }: { model: AdminSceneModel; 
 
   return (
     <form aria-label={title} className="flex flex-col gap-4 p-5" noValidate onSubmit={submit}>
-      <h3 className="m-0 text-base font-semibold">{title}</h3>
+      <h3 className="m-0 font-display text-[28px] leading-none font-extrabold">{title}</h3>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Field name="costUsd" label="Cost of one image (USD)" required hint="From the RunPod docs or the RunPod bill, such as 0.003.">
           {({ inputId, describedBy }) => (
@@ -120,34 +120,30 @@ function SceneModelRow({
   return (
     <tr className={`${PRICE_ROW} ${model.enabled ? "" : "text-muted"}`}>
       <td className={PRICE_CELL.on}>
-        <button
-          type="button"
+        <input
+          type="checkbox"
           role="switch"
-          aria-checked={model.enabled}
+          checked={model.enabled}
           aria-label={`On: ${model.label}`}
-          className="switch"
-          onClick={() =>
+          className="size-[22px] accent-accent"
+          onChange={() =>
             run(
               () => putSceneModel(model, { costUsd: model.costUsd, markupPercent: model.ownMarkupPercent, enabled: !model.enabled }),
               "The scene model did not change.",
             )
           }
-        >
-          <span className="track">
-            <span className="knob" />
-          </span>
-        </button>
+        />
       </td>
       <td className={PRICE_CELL.name}>
         <span className={`block font-semibold ${model.enabled ? "text-text" : ""}`}>{model.label}</span>
-        <span className="block text-[13px] text-subtle">RunPod</span>
-        {error && <span className="mt-1 block max-w-[48ch] text-[13px] text-error">{error}</span>}
+        <span className="block text-[15px] text-muted">RunPod</span>
+        {error && <span className="mt-1 block max-w-[48ch] text-[15px] text-error">{error}</span>}
       </td>
       <td className={PRICE_CELL.pick}>
         <PhoneLabel>Active</PhoneLabel>
         <input
           type="radio"
-          className="accent-accent"
+          className="size-5 accent-accent"
           name="active-scene-model"
           aria-label={`Active: ${model.label}`}
           checked={model.active}
@@ -162,17 +158,17 @@ function SceneModelRow({
       <td className={PRICE_CELL.markup}>
         <PhoneLabel>Markup</PhoneLabel>
         <span className="block">{model.markupPercent}%</span>
-        <span className={`block text-[12px] ${model.markupSource === "model" ? "text-link" : "text-subtle"}`}>
+        <span className={`block text-[14px] ${model.markupSource === "model" ? "text-link" : "text-subtle"}`}>
           {MARKUP_SOURCE_TEXT[model.markupSource]}
         </span>
       </td>
       <td className={PRICE_CELL.price}>
         <PhoneLabel>Price</PhoneLabel>
         <span className={`block font-semibold ${model.enabled ? "text-text" : ""}`}>{model.energyPrice} energy</span>
-        <span className="block text-[12px] text-subtle">{formatUsd(model.usdValue)}</span>
+        <span className="block text-[14px] text-muted">{formatUsd(model.usdValue)}</span>
       </td>
       <td className={PRICE_CELL.edit}>
-        <button type="button" className="pill pill-soft pill-sm" aria-expanded={editing} onClick={onEdit}>
+        <button type="button" className="text-btn" aria-expanded={editing} onClick={onEdit}>
           Edit
         </button>
       </td>
@@ -200,26 +196,26 @@ export function SceneModelsSection({
       <div className="panel overflow-x-auto">
         <table className={PRICE_TABLE}>
           <thead className={PRICE_HEAD}>
-            <tr className="text-[12px] text-subtle">
-              <th scope="col" className="py-2.5 pr-2 pl-4 font-medium">
+            <tr className="text-[14px] text-muted">
+              <th scope="col" className="py-3 pr-2 pl-4 font-medium">
                 On
               </th>
-              <th scope="col" className="py-2.5 pr-4 font-medium">
+              <th scope="col" className="py-3 pr-4 font-medium">
                 Model
               </th>
-              <th scope="col" className="py-2.5 pr-4 text-center font-medium">
+              <th scope="col" className="py-3 pr-4 text-center font-medium">
                 Active
               </th>
-              <th scope="col" className="py-2.5 pr-4 font-medium">
+              <th scope="col" className="py-3 pr-4 font-medium">
                 Cost of an image
               </th>
-              <th scope="col" className="py-2.5 pr-4 font-medium">
+              <th scope="col" className="py-3 pr-4 font-medium">
                 Markup
               </th>
-              <th scope="col" className="py-2.5 pr-4 font-medium">
+              <th scope="col" className="py-3 pr-4 font-medium">
                 Price of an image
               </th>
-              <th scope="col" className="py-2.5 pr-4">
+              <th scope="col" className="py-3 pr-4">
                 <span className="sr-only">Edit</span>
               </th>
             </tr>

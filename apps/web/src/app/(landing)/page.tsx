@@ -1,10 +1,9 @@
-import type { CharacterCard, CharacterListResponse } from "@wanderer/shared";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { serverApiFetch } from "@/lib/server-api";
+import { popularCharacters } from "@/lib/popular-characters";
 import { SIGNED_IN_HINT_COOKIE } from "@/lib/signed-in-hint";
-import { LANDING_DEFINITION, LandingView, pickHeroCharacters } from "@/features/landing";
+import { LANDING_DEFINITION, LandingView } from "@/features/landing";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -30,17 +29,6 @@ function discoverHref(raw: Record<string, string | string[] | undefined>): strin
   return query ? `/discover?${query}` : "/discover";
 }
 
-/** The most popular public characters, with the ones that have an avatar first. */
-async function heroCharacters(): Promise<CharacterCard[]> {
-  try {
-    const list = await serverApiFetch<CharacterListResponse>("/characters?sort=most_chats");
-    return pickHeroCharacters(list.items, HERO_COUNT);
-  } catch {
-    // The page works without the row of characters.
-    return [];
-  }
-}
-
 /**
  * The landing page for a visitor. The server renders it, so search engines see the text.
  * A browser with the signed-in hint and an old Discover link with filters go to /discover.
@@ -50,5 +38,5 @@ export default async function LandingPage({ searchParams }: { searchParams: Sear
   if (href !== "/discover" || (await cookies()).has(SIGNED_IN_HINT_COOKIE)) {
     redirect(href);
   }
-  return <LandingView characters={await heroCharacters()} />;
+  return <LandingView characters={await popularCharacters(HERO_COUNT)} />;
 }

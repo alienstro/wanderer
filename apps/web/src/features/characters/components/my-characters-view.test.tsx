@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: 
 const me = { id: "u1", name: "Tian", email: "t@example.com", pictureUrl: null, handle: "tian", role: "user", suggestedHandle: null };
 
 function card(title: string, status: MyCharacterCard["status"], isPublic = true): MyCharacterCard {
-  return { id: title, title, chatName: "", avatarUrl: null, tags: [], chatCount: 0, likeCount: 0, creatorHandle: "tian", bioPreview: "", status, isPublic };
+  return { id: title, title, chatName: "", avatarUrl: null, tags: [], chatCount: 0, likeCount: 0, creatorHandle: "tian", bioPreview: "", openingPreview: "", status, isPublic };
 }
 
 function renderWith(list: MyCharacterCard[], liked: CharacterCard[] = []) {
@@ -51,7 +51,7 @@ describe("My characters", () => {
   it("the Liked tab shows the characters that you like, with their count in the tab", async () => {
     renderWith([card("Alpha", "draft")], [{ ...card("Ilse", "published"), creatorHandle: "mira" }]);
     const likedTab = await screen.findByRole("tab", { name: /Liked/ });
-    await waitFor(() => expect(likedTab).toHaveTextContent("Liked1"));
+    await waitFor(() => expect(likedTab).toHaveTextContent("Liked(1)"));
     await userEvent.click(likedTab);
     expect(likedTab).toHaveAttribute("aria-selected", "true");
     const panel = screen.getByRole("tabpanel", { name: /^Liked/ });
@@ -59,9 +59,9 @@ describe("My characters", () => {
     expect(screen.queryByRole("tabpanel", { name: /^Created/ })).not.toBeInTheDocument();
   });
 
-  it('no characters shows "You have no characters yet." and a link to /create', async () => {
+  it("no characters shows an empty stage with a link to /create", async () => {
     renderWith([]);
-    expect(await screen.findByText("You have no characters yet.")).toBeInTheDocument();
+    expect(await screen.findByText(/You have no characters yet\./)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Create a character" })).toHaveAttribute("href", "/create");
   });
 });

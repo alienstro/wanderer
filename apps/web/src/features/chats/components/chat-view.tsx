@@ -2,20 +2,21 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AI_ERROR_TEXT, type AiErrorCode, type ChatDetail, isAiErrorCode, type MessageView } from "@wanderer/shared";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ApiError, apiFetch, fileSrc } from "@/lib/api";
 import { streamChat } from "@/features/chats/chat-stream";
+import { useFirstMessage } from "@/features/chats/use-first-message";
 import { ENERGY_LOW_TITLE, energyLowText, useEnergy, useRefreshEnergy } from "@/features/energy";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { useRequireLogin } from "@/lib/use-require-login";
 import { AI_ERROR_STEP, sendErrorText } from "./chat-errors";
-import { ChatGlow, ChatIntro } from "./chat-intro";
-import { PanelAside, PanelToggle } from "./chat-panel";
+import { ChatHeader } from "./chat-header";
+import { ChatError, GoneNotice, NoModelNotice } from "./chat-notices";
+import { PanelAside } from "./chat-panel";
 import { Composer } from "./composer";
-import { MessageItem } from "./message-item";
+import { MessageItem, TypingDots } from "./message-item";
 import { OpeningSwitcher } from "./opening-switcher";
 import { GenerateSceneButton, SceneImage, sceneErrorText, scenesAfter, useSceneJob } from "@/features/chats/scenes/scene-image";
 import { NewChoicesButton, ReplyChoices, ReplyChoicesSwitch, useReplyChoices } from "@/features/chats/choices/reply-choices";
@@ -46,8 +47,7 @@ const STOP_SETTLE_MS = 500;
 const ERROR_TOAST_PREFIX = "chat-error";
 
 /** The centred column of the messages and the text box, so the text box lines up with the messages. */
-const CHAT_COLUMN = "mx-auto w-full max-w-[712px]";
-
+const CHAT_COLUMN = "mx-auto w-full max-w-[760px]";
 
 /** The chat page: the character at the top, the messages, and the text box. The AI reply streams in. */
 export function ChatView({ chatId }: { chatId: string }) {
@@ -145,10 +145,15 @@ export function ChatView({ chatId }: { chatId: string }) {
     toastRoundRef.current += 1;
   }
 
-  /** The action costs more than the balance. The text has the price, the balance and the refill time. */
-  function showEnergyLow(text: string) {
+  /** The action costs more than the balance. An own model makes a reply free, but a scene always costs energy. */
+  function showEnergyLow(text: string, ownModelHelps = false) {
     if (mountedRef.current) {
-      toast.error(ENERGY_LOW_TITLE, { id: errorToastId(), description: text, duration: Number.POSITIVE_INFINITY });
+      toast.error(ENERGY_LOW_TITLE, {
+        id: errorToastId(),
+        description: text,
+        duration: Number.POSITIVE_INFINITY,
+        action: ownModelHelps ? { label: "Use my own model", onClick: () => router.push("/settings/models") } : undefined,
+      });
     }
   }
 
@@ -205,7 +210,7 @@ export function ChatView({ chatId }: { chatId: string }) {
       const code = caught instanceof ApiError ? caught.code : null;
       const energyLow = energyLowText(caught, "reply");
       if (energyLow) {
-        showEnergyLow(energyLow);
+        showEnergyLow(energyLow, true);
       } else if (isAiErrorCode(code)) {
         showAiError(code);
       } else if (mountedRef.current) {
@@ -230,6 +235,15 @@ export function ChatView({ chatId }: { chatId: string }) {
     }
   }
 
+  // The chat waits for the energy, because it names the free model. With no model, the reply stays in the text box.
+  useFirstMessage(chatId, Boolean(chat.data) && (Boolean(me?.activeProxy) || !energy.isPending), (first) => {
+    if (hasModel && chat.data?.canSend) {
+      void run(`/chats/${chatId}/messages`, { content: first }, null, { text: first, fromBox: true });
+    } else {
+      setText(first);
+    }
+  });
+
   async function saveEdit(id: string, content: string) {
     upsert(await apiFetch<MessageView>(`/messages/${id}`, { method: "PATCH", body: JSON.stringify({ content }) }));
   }
@@ -242,15 +256,7 @@ export function ChatView({ chatId }: { chatId: string }) {
   }
 
   if (chat.isError) {
-    const missing = chat.error instanceof ApiError && chat.error.status === 404;
-    return (
-      <div className="flex flex-col gap-3 px-7 pt-7 max-[760px]:px-4">
-        <p className="m-0 text-error">{missing ? "This chat does not exist." : "The chat did not load. Reload the page."}</p>
-        <Link href="/discover" className="pill pill-soft self-start">
-          Go to Discover
-        </Link>
-      </div>
-    );
+    return <ChatError missing={chat.error instanceof ApiError && chat.error.status === 404} />;
   }
   if (!chat.data || !me) {
     return <p className="m-0 px-7 pt-7 text-muted">Loading the chat…</p>;
@@ -265,28 +271,25 @@ export function ChatView({ chatId }: { chatId: string }) {
   const shown = live?.replaceId ? messages.filter((message) => message.id !== live.replaceId) : messages;
   const last = messages.at(-1);
   const idle = live === null;
+  const composerHint = noModel
+    ? `Add a model to answer ${character.name}`
+    : live
+      ? `${character.name} is writing`
+      : `Write what ${chat.data.personaName ?? "you"} ${chat.data.personaName ? "says or does" : "say or do"}`;
   const regenerate = () => void run(`/chats/${chatId}/regenerate`, {}, last?.role === "assistant" ? last.id : null);
   const send = (content: string, fromBox: boolean) =>
     void run(`/chats/${chatId}/messages`, { content }, null, { text: content, fromBox });
 
   return (
-    // On a phone the chat fills the screen under the 56 px top bar of SidebarDrawer.
-    <div className="flex h-screen max-[760px]:h-[calc(100dvh-56px)]">
-      <section aria-label="Chat" className="relative isolate flex min-w-0 flex-1 flex-col overflow-hidden bg-[#0b0b0d]">
-        <ChatGlow src={character.src} />
-        <PanelToggle open={panelOpen} onToggle={() => setPanelPicked(!panelOpen)} />
+    // The chat fills the screen under the 64 px bar of the shell. A phone has no bar in a chat.
+    <div className="flex h-[calc(100dvh-64px)] max-[760px]:h-dvh">
+      <section aria-label="Chat" className="relative isolate flex min-w-0 flex-1 flex-col overflow-hidden bg-bg">
+        <ChatHeader title={summary.title} src={character.src} panelOpen={panelOpen} onShowPanel={() => setPanelPicked(true)} />
 
         {/* column-reverse keeps the newest message in view without a scroll script. */}
-        <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto px-6 pt-10 pb-3 max-[760px]:px-3 max-[760px]:pt-2">
-          <div className={`${CHAT_COLUMN} flex flex-col gap-3.5`}>
-            <ChatIntro
-              name={character.name}
-              src={character.src}
-              title={summary.title}
-              characterId={summary.character.id}
-              personaName={chat.data.personaName}
-            />
-            <div role="log" aria-label="Messages" aria-live="polite" className="flex flex-col gap-3.5">
+        <div className="chat-scroll flex min-h-0 flex-1 flex-col-reverse overflow-y-auto px-10 max-[760px]:px-5">
+          <div className={`${CHAT_COLUMN} pt-9 pb-6 max-[760px]:pt-6 max-[760px]:pb-4`}>
+            <div role="log" aria-label="Messages" aria-live="polite" className="flex flex-col gap-[26px] max-[760px]:gap-5">
               {shown.map((message, index) => (
                 <Fragment key={message.id}>
                   <MessageItem
@@ -315,31 +318,33 @@ export function ChatView({ chatId }: { chatId: string }) {
               )}
               {live?.sending && <MessageItem message={{ role: "user", content: live.sending }} speaker={user} />}
               {live && <MessageItem message={{ role: "assistant", content: live.text }} speaker={character} typing={!live.text && !live.stopped} />}
-              {canSend && idle && last?.role === "user" && (
-                <button type="button" className="pill pill-soft pill-sm self-start" onClick={regenerate}>
-                  Get a reply
-                </button>
+              {sceneJob.isPending && (
+                <p className="panel m-0 flex items-center gap-3 self-start px-4 py-3 text-soft">
+                  <TypingDots />
+                  Making the scene…
+                </p>
               )}
             </div>
           </div>
         </div>
 
-        <footer className="px-6 pt-2 pb-5 max-[760px]:px-3 max-[760px]:pb-3">
-          <div className={`${CHAT_COLUMN} flex flex-col gap-2`}>
+        <footer className="px-10 pb-4 max-[760px]:px-3 max-[760px]:pb-3">
+          <div className={`${CHAT_COLUMN} flex flex-col gap-3 max-[760px]:gap-2.5`}>
             {canSend ? (
               <>
-                {noModel && (
-                  <p className="m-0 text-muted">
-                    You have no model yet.{" "}
-                    <Link href="/settings/models" className="text-link">
-                      Add a model
-                    </Link>{" "}
-                    to start chatting.
-                  </p>
+                {noModel && <NoModelNotice />}
+                {hasModel && idle && last?.role === "user" && (
+                  <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+                    <p className="m-0 text-soft">Your message has no reply yet.</p>
+                    <button type="button" className="pill pill-soft" onClick={regenerate}>
+                      Get a reply
+                    </button>
+                  </div>
                 )}
                 <ReplyChoices state={choices} onPick={(choice) => send(choice, false)} />
                 <Composer
                   characterName={character.name}
+                  placeholder={composerHint}
                   value={text}
                   onChange={setText}
                   disabled={!hasModel || Boolean(live?.stopped)}
@@ -364,7 +369,7 @@ export function ChatView({ chatId }: { chatId: string }) {
                 />
               </>
             ) : (
-              <p className="m-0 rounded-[16px] border border-line bg-surface px-4 py-3 text-muted">This character is no longer available.</p>
+              <GoneNotice />
             )}
           </div>
         </footer>

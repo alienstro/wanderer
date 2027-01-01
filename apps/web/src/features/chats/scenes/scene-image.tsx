@@ -80,7 +80,7 @@ export function GenerateSceneButton({ busy, disabled, price, onClick }: Generate
 export function SceneImage({ scene }: { scene: SceneView }) {
   const src = fileSrc(scene.url);
   return (
-    <figure className="m-0 self-center">
+    <figure className="m-0 self-start">
       <a href={src} target="_blank" rel="noreferrer" className="block">
         <img
           src={src}
@@ -88,7 +88,7 @@ export function SceneImage({ scene }: { scene: SceneView }) {
           width={1024}
           height={1024}
           loading="lazy"
-          className="block h-auto w-full max-w-[512px] rounded-[16px] border border-line"
+          className="block h-auto w-full max-w-[512px] rounded-xl"
         />
       </a>
     </figure>

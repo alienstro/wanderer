@@ -28,7 +28,7 @@ model User {
   /// True when the user sees 18+ characters. It can be true only when adultConfirmedAt is set.
   showAdult          Boolean   @default(false) @map("show_adult")
   adultConfirmedAt   DateTime? @map("adult_confirmed_at")
-  /// True when the chat page shows four reply choices after each AI reply.
+  /// True when the chat page shows three reply choices after each AI reply.
   replyChoicesOn     Boolean   @default(true) @map("reply_choices_on")
   /// The user instructions for the style and the content of the reply choices. Empty means none.
   replyChoicesPrompt String    @default("") @map("reply_choices_prompt")

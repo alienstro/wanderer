@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { BIO_PREVIEW_MAX, bioPreview, characterInputSchema, characterListQuerySchema } from "./characters.js";
+import {
+  BIO_PREVIEW_MAX,
+  bioPreview,
+  characterInputSchema,
+  characterListQuerySchema,
+  OPENING_PREVIEW_MAX,
+  openingPreview,
+} from "./characters.js";
 import { characterTokenCounts, estimateTokens } from "./tokens.js";
 
 const minimal = {
@@ -84,5 +91,23 @@ describe("bioPreview", () => {
     const preview = bioPreview("word ".repeat(100));
     expect(preview.length).toBeLessThanOrEqual(BIO_PREVIEW_MAX);
     expect(preview.endsWith("word…")).toBe(true);
+  });
+});
+
+describe("openingPreview", () => {
+  it("keeps the Markdown marks and joins the lines with one space", () => {
+    expect(openingPreview('*Mira looks up.*\n\n"Hand me the wrench."')).toBe('*Mira looks up.* "Hand me the wrench."');
+  });
+
+  it(`cuts a long opening at a word, to ${OPENING_PREVIEW_MAX} characters or less`, () => {
+    const preview = openingPreview("word ".repeat(100));
+    expect(preview.length).toBeLessThanOrEqual(OPENING_PREVIEW_MAX);
+    expect(preview.endsWith("word…")).toBe(true);
+  });
+
+  it("closes an action that the cut leaves open", () => {
+    const preview = openingPreview(`*${"walk ".repeat(100)}*`);
+    expect(preview.length).toBeLessThanOrEqual(OPENING_PREVIEW_MAX);
+    expect(preview.endsWith("walk…*")).toBe(true);
   });
 });

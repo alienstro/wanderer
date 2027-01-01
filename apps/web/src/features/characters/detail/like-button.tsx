@@ -10,23 +10,21 @@ import { likesLabel } from "@/lib/format";
 import { useMe } from "@/lib/query-provider";
 import { characterQueryKey } from "./query-key";
 
-const PILL = "pill pill-soft min-h-[38px] px-4 text-[13px]";
+const PILL = "pill pill-soft min-h-12";
 
 /**
  * The heart and the like count. A tap changes the heart at once and puts it back when the request fails.
  * A tap while a request runs does nothing, so the heart and the count always agree with the API.
- * A visitor gets a link to /login. The owner sees only the count, because a creator cannot like their own character.
+ * A visitor gets a link to /login. The page of the owner has no heart, because a creator cannot like their own character.
  */
 export function LikeButton({
   characterId,
   likeCount,
   likedByMe,
-  isOwner,
 }: {
   characterId: string;
   likeCount: number;
   likedByMe: boolean;
-  isOwner: boolean;
 }) {
   const queryClient = useQueryClient();
   const { data: me } = useMe();
@@ -36,10 +34,10 @@ export function LikeButton({
   const running = useRef(false);
   const shown = local ?? { likeCount, likedByMe };
 
-  if (isOwner || me === undefined) {
+  if (me === undefined) {
     return (
-      <span className="inline-flex items-center gap-1.5">
-        <HeartIcon size={14} />
+      <span className={PILL}>
+        <HeartIcon size={18} />
         {likesLabel(shown.likeCount)}
       </span>
     );
@@ -47,7 +45,7 @@ export function LikeButton({
   if (me === null) {
     return (
       <Link href="/login" className={PILL} aria-label={`Log in to like. ${likesLabel(shown.likeCount)}`}>
-        <HeartIcon size={14} />
+        <HeartIcon size={18} />
         {likesLabel(shown.likeCount)}
       </Link>
     );
@@ -81,13 +79,13 @@ export function LikeButton({
   return (
     <button
       type="button"
-      className={`${PILL} ${shown.likedByMe ? "text-[#ff5c7a]" : ""}`}
+      className={`${PILL} ${shown.likedByMe ? "text-accent" : ""}`}
       aria-pressed={shown.likedByMe}
       aria-busy={busy}
       aria-label={`Like. ${likesLabel(shown.likeCount)}`}
       onClick={toggle}
     >
-      <HeartIcon size={14} filled={shown.likedByMe} />
+      <HeartIcon size={18} filled={shown.likedByMe} />
       <span className="text-text">{likesLabel(shown.likeCount)}</span>
     </button>
   );

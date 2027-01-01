@@ -35,7 +35,7 @@ export function Pager({ label, pager, nextCursor }: PagerProps) {
       <button type="button" className="pill pill-soft pill-sm" disabled={pager.page === 1} onClick={pager.previous}>
         Previous
       </button>
-      <span className="text-[13px] text-muted tabular-nums">Page {pager.page}</span>
+      <span className="text-muted tabular-nums">Page {pager.page}</span>
       <button
         type="button"
         className="pill pill-soft pill-sm"

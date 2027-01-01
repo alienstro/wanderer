@@ -21,7 +21,7 @@ async function fillRequired() {
   await userEvent.type(screen.getByLabelText(/^Title/), "Mira");
   await userEvent.type(screen.getByLabelText(/^Bio/), "A mechanic.");
   await userEvent.type(screen.getByLabelText(/^Personality/), "Calm.");
-  await userEvent.type(screen.getByLabelText("Message 1 text"), "The engine coughs.");
+  await userEvent.type(screen.getByLabelText("Opening 1 text"), "The engine coughs.");
 }
 
 describe("CharacterForm", () => {
@@ -31,13 +31,13 @@ describe("CharacterForm", () => {
 
   it("Publish with an empty form moves the focus to the first field with an error, because the buttons are at the top", async () => {
     stubFetch();
-    render(<CharacterForm onSaved={vi.fn()} />);
+    render(<CharacterForm heading="Create a character" onSaved={vi.fn()} />);
     await userEvent.click(screen.getByRole("button", { name: "Publish" }));
     expect(screen.getByRole("textbox", { name: /^Title/ })).toHaveFocus();
   });
 
   it("the fields come in the spec order", () => {
-    const { container } = render(<CharacterForm onSaved={vi.fn()} />);
+    const { container } = render(<CharacterForm heading="Create a character" onSaved={vi.fn()} />);
     const fields = [...container.querySelectorAll("[data-field]")].map((node) => node.getAttribute("data-field"));
     expect(fields).toEqual([
       "avatar",
@@ -45,9 +45,9 @@ describe("CharacterForm", () => {
       "chatName",
       "bio",
       "tags",
+      "openings",
       "personality",
       "scenario",
-      "openings",
       "exampleDialogs",
       "isPublic",
       "definitionVisible",
@@ -56,7 +56,7 @@ describe("CharacterForm", () => {
   });
 
   it("the footer counts update as the user types, and Permanent uses the title when the chat name is empty", async () => {
-    render(<CharacterForm onSaved={vi.fn()} />);
+    render(<CharacterForm heading="Create a character" onSaved={vi.fn()} />);
     expect(screen.getByText("Total: 0 tokens. Permanent: 0 tokens.")).toBeInTheDocument();
 
     await userEvent.type(screen.getByLabelText(/^Title/), "abcdefgh");
@@ -69,34 +69,34 @@ describe("CharacterForm", () => {
   });
 
   it("Add stops at 10 openings, Delete stops at 1, and Move right swaps two tabs", async () => {
-    render(<CharacterForm onSaved={vi.fn()} />);
-    const tabs = screen.getByRole("group", { name: "Initial messages" });
-    expect(screen.getByRole("button", { name: "Delete this message" })).toBeDisabled();
+    render(<CharacterForm heading="Create a character" onSaved={vi.fn()} />);
+    const tabs = screen.getByRole("group", { name: "Openings" });
+    expect(screen.getByRole("button", { name: "Delete this opening" })).toBeDisabled();
 
-    await userEvent.type(screen.getByLabelText("Message 1 text"), "first");
-    await userEvent.click(screen.getByRole("button", { name: "Add a message" }));
-    await userEvent.type(screen.getByLabelText("Message 2 text"), "second");
-    await userEvent.click(within(tabs).getByRole("button", { name: "Message 1" }));
+    await userEvent.type(screen.getByLabelText("Opening 1 text"), "first");
+    await userEvent.click(screen.getByRole("button", { name: "Add an opening" }));
+    await userEvent.type(screen.getByLabelText("Opening 2 text"), "second");
+    await userEvent.click(within(tabs).getByRole("button", { name: "Opening 1" }));
     await userEvent.click(screen.getByRole("button", { name: "Move right" }));
-    expect(screen.getByLabelText("Message 2 text")).toHaveValue("first");
-    await userEvent.click(within(tabs).getByRole("button", { name: "Message 1" }));
-    expect(screen.getByLabelText("Message 1 text")).toHaveValue("second");
+    expect(screen.getByLabelText("Opening 2 text")).toHaveValue("first");
+    await userEvent.click(within(tabs).getByRole("button", { name: "Opening 1" }));
+    expect(screen.getByLabelText("Opening 1 text")).toHaveValue("second");
 
     for (let i = 0; i < 8; i++) {
-      await userEvent.click(screen.getByRole("button", { name: "Add a message" }));
+      await userEvent.click(screen.getByRole("button", { name: "Add an opening" }));
     }
-    expect(within(tabs).getAllByRole("button", { name: /^Message \d+$/ })).toHaveLength(10);
-    expect(screen.getByRole("button", { name: "Add a message" })).toBeDisabled();
+    expect(within(tabs).getAllByRole("button", { name: /^Opening \d+$/ })).toHaveLength(10);
+    expect(screen.getByRole("button", { name: "Add an opening" })).toBeDisabled();
 
     for (let i = 0; i < 9; i++) {
-      await userEvent.click(screen.getByRole("button", { name: "Delete this message" }));
+      await userEvent.click(screen.getByRole("button", { name: "Delete this opening" }));
     }
-    expect(within(tabs).getAllByRole("button", { name: /^Message \d+$/ })).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "Delete this message" })).toBeDisabled();
+    expect(within(tabs).getAllByRole("button", { name: /^Opening \d+$/ })).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Delete this opening" })).toBeDisabled();
   });
 
   it("a tag chip toggles, and all 10 tags can be picked", async () => {
-    render(<CharacterForm onSaved={vi.fn()} />);
+    render(<CharacterForm heading="Create a character" onSaved={vi.fn()} />);
     const group = screen.getByRole("group", { name: "Tags" });
     const noir = within(group).getByRole("button", { name: "Noir" });
     await userEvent.click(noir);
@@ -113,7 +113,7 @@ describe("CharacterForm", () => {
   it("Save draft sends publish false, and Publish sends publish true", async () => {
     const fetchMock = stubFetch();
     const onSaved = vi.fn();
-    render(<CharacterForm onSaved={onSaved} />);
+    render(<CharacterForm heading="Create a character" onSaved={onSaved} />);
     await fillRequired();
 
     await userEvent.click(screen.getByRole("button", { name: "Save draft" }));
@@ -137,7 +137,7 @@ describe("CharacterForm", () => {
       chatCount: 0,
       likeCount: 0,
       creatorHandle: "tian",
-      bioPreview: "",
+      bioPreview: "", openingPreview: "",
       bio: "Bio",
       commentCount: 0,
       status: "published" as const,
@@ -149,7 +149,7 @@ describe("CharacterForm", () => {
       likedByMe: false,
       createdAt: "2026-10-21T00:00:00.000Z",
     };
-    render(<CharacterForm initial={published} onSaved={vi.fn()} />);
+    render(<CharacterForm heading="Edit" initial={published} onSaved={vi.fn()} />);
     expect(screen.queryByRole("button", { name: "Save draft" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Move to drafts" })).toBeInTheDocument();
 
@@ -163,7 +163,7 @@ describe("CharacterForm", () => {
   it('a 409 title_taken shows "You already have a character with this title."', async () => {
     stubFetch(409, { error: "title_taken" });
     const onSaved = vi.fn();
-    render(<CharacterForm onSaved={onSaved} />);
+    render(<CharacterForm heading="Create a character" onSaved={onSaved} />);
     await fillRequired();
 
     await userEvent.click(screen.getByRole("button", { name: "Publish" }));
@@ -174,9 +174,10 @@ describe("CharacterForm", () => {
 
   it("a missing title shows an error under the title and sends nothing", async () => {
     const fetchMock = stubFetch();
-    render(<CharacterForm onSaved={vi.fn()} />);
+    render(<CharacterForm heading="Create a character" onSaved={vi.fn()} />);
     await userEvent.click(screen.getByRole("button", { name: "Publish" }));
     expect(screen.getByLabelText(/^Title/)).toHaveAccessibleDescription(/Write a title\./);
+    expect(screen.getByRole("alert")).toHaveTextContent("4 fields need your attention. The character was not saved.");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

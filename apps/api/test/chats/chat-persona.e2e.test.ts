@@ -118,9 +118,9 @@ describe("the AI calls of a chat with a persona", () => {
   });
 
   it("sends the persona name to the reply choices", async () => {
-    fake.next({ pieces: ['["Yes", "No", "Maybe", "Run!"]'] });
+    fake.next({ pieces: ['["Yes", "No", "Maybe"]'] });
     await post(`/chats/${chatId}/choices`).expect(200);
-    expect(sentText()).toContain("Write four short replies that Aria could say next");
+    expect(sentText()).toContain("Write three short replies that Aria could say next");
     expect(sentText()).not.toContain("User 1");
   });
 

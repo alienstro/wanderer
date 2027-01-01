@@ -2,56 +2,34 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import type { CharacterDetail, CharacterInput } from "@wanderer/shared";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Switch } from "@/components/ui/form-field";
 import { apiFetch } from "@/lib/api";
+import { nameAndRole, statusLabel } from "@/lib/format";
 
-type Choice = { label: string; hint: string; value: boolean };
+const WHO_SEES_IT: Record<string, string> = {
+  Draft: "This is a draft. Only you see it",
+  Hidden: "An admin hid this character",
+  Private: "Only you see this character",
+  Published: "Everyone can see this character",
+};
 
-function RadioGroup({
-  legend,
-  name,
-  value,
-  choices,
-  disabled,
-  onChange,
+/** The settings that only the creator sees. Each change saves at once with PATCH. `confirming` shows the delete question. */
+export function OwnerPanel({
+  detail,
+  confirming,
+  onSaved,
+  onCancelDelete,
 }: {
-  legend: string;
-  name: string;
-  value: boolean;
-  choices: [Choice, Choice];
-  disabled: boolean;
-  onChange: (value: boolean) => void;
+  detail: CharacterDetail;
+  confirming: boolean;
+  onSaved: (detail: CharacterDetail) => void;
+  onCancelDelete: () => void;
 }) {
-  return (
-    <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0" disabled={disabled}>
-      <legend className="pb-2 text-[13px] font-semibold">{legend}</legend>
-      {choices.map((choice) => (
-        <label key={choice.label} className="flex cursor-pointer items-start gap-2.5">
-          <input
-            type="radio"
-            name={name}
-            checked={value === choice.value}
-            onChange={() => onChange(choice.value)}
-            className="mt-0.5 size-[18px] accent-accent"
-          />
-          <span className="flex flex-col">
-            <span className="font-medium">{choice.label}</span>
-            <span className="hint">{choice.hint}</span>
-          </span>
-        </label>
-      ))}
-    </fieldset>
-  );
-}
-
-/** The settings that only the creator sees. Each change saves at once with PATCH. */
-export function OwnerPanel({ detail, onSaved }: { detail: CharacterDetail; onSaved: (detail: CharacterDetail) => void }) {
   const queryClient = useQueryClient();
   const router = useRouter();
   const [saving, setSaving] = useState(false);
-  const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function save(change: Partial<CharacterInput>) {
@@ -82,62 +60,48 @@ export function OwnerPanel({ detail, onSaved }: { detail: CharacterDetail; onSav
   }
 
   return (
-    <aside aria-labelledby="owner-h" className="flex flex-[1_1_280px] flex-col gap-[18px] panel p-5">
-      <div className="flex flex-col gap-0.5">
-        <h2 id="owner-h" className="m-0 text-base font-bold">
-          Character settings
-        </h2>
-        <span className="hint">Only you see these settings.</span>
+    <aside aria-label="Character settings" className="mx-auto flex w-full max-w-[840px] flex-col gap-4">
+      {confirming && (
+        <div role="group" aria-labelledby="delete-h" className="panel flex flex-col gap-3 p-6">
+          <h2 id="delete-h" className="m-0 font-display text-[30px] leading-none font-extrabold [overflow-wrap:anywhere]">
+            Delete {nameAndRole(detail.title).name}?
+          </h2>
+          <p className="m-0 text-soft">You cannot undo this.</p>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button type="button" className="pill pill-danger" disabled={saving} onClick={() => void remove()}>
+              Yes, delete
+            </button>
+            {/* The focus moves here, so the browser scrolls to the question and a keyboard user is in it. */}
+            <button type="button" className="pill pill-ghost" autoFocus onClick={onCancelDelete}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+      <div className="panel flex flex-col gap-4 p-6">
+        <h2 className="m-0 font-display text-[30px] leading-none font-extrabold">{WHO_SEES_IT[statusLabel(detail)]}</h2>
+        <Switch
+          name="isPublic"
+          label="Public"
+          hint="It shows on Discover and in search."
+          checked={detail.isPublic}
+          disabled={saving}
+          onChange={(isPublic) => void save({ isPublic })}
+        />
+        <Switch
+          name="definitionVisible"
+          label="Definition visible"
+          hint="Players can read the personality and scenario."
+          checked={detail.definitionVisible}
+          disabled={saving}
+          onChange={(definitionVisible) => void save({ definitionVisible })}
+        />
       </div>
-      <RadioGroup
-        legend="Who can find it"
-        name="visibility"
-        value={detail.isPublic}
-        disabled={saving}
-        onChange={(isPublic) => void save({ isPublic })}
-        choices={[
-          { label: "Public", hint: "It shows on Discover and in search.", value: true },
-          { label: "Private", hint: "Only you can see it and chat with it.", value: false },
-        ]}
-      />
-      <RadioGroup
-        legend="Definition visibility"
-        name="definition"
-        value={detail.definitionVisible}
-        disabled={saving}
-        onChange={(definitionVisible) => void save({ definitionVisible })}
-        choices={[
-          { label: "Visible", hint: "Players can read the personality and scenario.", value: true },
-          { label: "Hidden", hint: "Players can chat, but they cannot read it.", value: false },
-        ]}
-      />
       {error && (
-        <p role="alert" className="m-0 text-[13px] text-error">
+        <p role="alert" className="m-0 text-error">
           {error}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-2 border-t border-[#26262b] pt-3.5">
-        {confirming ? (
-          <>
-            <span className="flex-[1_1_100%] text-[13px] text-error">Delete {detail.title}? This cannot be undone.</span>
-            <button type="button" className="pill pill-ghost pill-sm" onClick={() => setConfirming(false)}>
-              Cancel
-            </button>
-            <button type="button" className="pill pill-danger pill-sm" disabled={saving} onClick={() => void remove()}>
-              Delete character
-            </button>
-          </>
-        ) : (
-          <>
-            <Link href={`/characters/${detail.id}/edit`} className="pill pill-soft pill-sm">
-              Edit
-            </Link>
-            <button type="button" className="pill pill-ghost pill-sm text-error" onClick={() => setConfirming(true)}>
-              Delete
-            </button>
-          </>
-        )}
-      </div>
     </aside>
   );
 }

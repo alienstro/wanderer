@@ -12,6 +12,14 @@ const common = {
   "aria-hidden": true,
 } as const;
 
+export function BackIcon() {
+  return (
+    <svg {...common} width={20} height={20} strokeWidth={2.2}>
+      <path d="m15 5-7 7 7 7" />
+    </svg>
+  );
+}
+
 export function RefreshIcon() {
   return (
     <svg {...common}>

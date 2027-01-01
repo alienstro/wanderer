@@ -21,7 +21,7 @@ function Arrow({ direction }: { direction: "left" | "right" }) {
   );
 }
 
-/** The `<` and `>` arrows and the "1 / N" counter under the opening, before the first user message. */
+/** The "Opening 1 of N" counter and the `<` and `>` arrows under the opening, before the first user message. */
 export function OpeningSwitcher({ chatId, index, count, onChanged, onLocked }: OpeningSwitcherProps) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
@@ -47,29 +47,37 @@ export function OpeningSwitcher({ chatId, index, count, onChanged, onLocked }: O
     }
   }
 
-  const arrowClass = "grid size-10 place-items-center rounded-full text-text transition hover:bg-surface motion-safe:enabled:active:scale-95 disabled:opacity-40";
+  const arrowClass = "pill pill-soft w-11 p-0";
   return (
-    <div className="flex flex-col gap-1">
-      <div className="grid grid-cols-[2.5rem_1fr_2.5rem] items-center">
-        {index > 0 ? (
-          <button type="button" className={arrowClass} aria-label="Previous opening" disabled={pending} onClick={() => void pick(index - 1)}>
-            <Arrow direction="left" />
-          </button>
-        ) : (
-          <span />
-        )}
-        <span className="text-center text-sm text-muted" aria-live="polite">
-          {index + 1} / {count}
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-3 text-[15px]">
+        <span className="text-soft" aria-live="polite">
+          Opening {index + 1} of {count}
         </span>
-        {index < count - 1 ? (
-          <button type="button" className={arrowClass} aria-label="Next opening" disabled={pending} onClick={() => void pick(index + 1)}>
-            <Arrow direction="right" />
-          </button>
-        ) : (
-          <span />
-        )}
+        {/* An arrow that is not there keeps its place, so the other arrow does not move under the finger. */}
+        <span className="flex gap-2">
+          {index > 0 ? (
+            <button type="button" className={arrowClass} aria-label="Previous opening" disabled={pending} onClick={() => void pick(index - 1)}>
+              <Arrow direction="left" />
+            </button>
+          ) : (
+            <span className="w-11" />
+          )}
+          {index < count - 1 ? (
+            <button type="button" className={arrowClass} aria-label="Next opening" disabled={pending} onClick={() => void pick(index + 1)}>
+              <Arrow direction="right" />
+            </button>
+          ) : (
+            <span className="w-11" />
+          )}
+        </span>
+        <span className="text-muted">Your first message keeps this opening.</span>
       </div>
-      {error && <p className="m-0 text-center text-sm text-error">The opening did not change. Try again.</p>}
+      {error && (
+        <p role="alert" className="m-0 text-error">
+          The opening did not change. Try again.
+        </p>
+      )}
     </div>
   );
 }

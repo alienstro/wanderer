@@ -20,7 +20,7 @@ their own AI model through an OpenAI-compatible proxy. So Wanderer pays for no A
 ### Goals
 
 - A user logs in with Google, makes a character, and chats with it in a few minutes.
-- The chat feels like the prototype: replies stream word by word, and four reply choices help a
+- The chat feels like the prototype: replies stream word by word, and three reply choices help a
   user who does not want to type.
 - Any OpenAI-compatible provider works through one form: OpenRouter, Gemini, DeepSeek, and others.
 - The owner can remove bad content and ban users without a database tool.
@@ -90,73 +90,85 @@ The Privacy Policy must include at least:
 
 ### 4.2 Home and Discover
 
-- A left sidebar has Create, Discover, For you, My characters, a Recent list of chats, the active
-  model card, and the user row. On a phone, the sidebar becomes a top bar.
-- "Welcome back, {name}" and a "Continue your chat" banner with the last line of the latest chat.
-- **For you:** characters with the tags that the user chats with most.
-- **Popular stories:** tall image cards with a chat count, tags, and the creator.
+- A top bar has Discover, My characters, the faces of the newest chats, the energy, Create and the
+  account menu. On a phone, a bar at the bottom has Discover, Chats, Create and You.
+- "Your chats" (`/chats`) lists the newest chat with each character. "You" (`/you`) has the energy,
+  the active model and the links of the account menu.
+- **The stage:** one character at the top says the start of their opening. The user picks a different
+  character from the faces under it, and answers in the reply box. The reply starts a chat and goes
+  out as the first message. A search hides the stage.
+- **For you:** six characters with the tags that the user chats with most.
+- **Cards:** the portrait, the name, the role and the first words of the opening. Three cards after the
+  first row are wide scene cards with more of the opening.
 - **Search:** title, chat name, tags, and creator handle.
-- **Filters:** one tag at a time, and the sort "Most chats" or "Newest".
-- Page content fills the width next to the sidebar. Only long text lines have a width limit.
+- **Filters:** one tag at a time, and the sort "Most chats", "Most liked" or "Newest".
+- Page content fills the width. Only long text lines have a width limit.
 - Visitors without a login can see Discover and character pages. A chat needs a login.
   *(My call. See section 12.)*
 
 ### 4.3 Character page
 
-- A banner with a blurred copy of the image, the image, the title, "Chat with {name}", the creator,
-  the chat count, the bio, and the tags.
-- **Start a new chat**, after the user picks one of the first messages ("How the story starts").
+- The portrait on the stage, with the name, the role and the buttons. The bio, the tags, the creator and
+  the counts are at its left.
+- **How the story opens:** the first four lines of the first opening. See
+  [ADR 0007](../decisions/0007-the-stage-look.md).
+- **Start chat**, or **Continue latest chat** and **Start a new chat** when the user has a chat. The user
+  picks a different opening in the chat.
+- **About:** the full bio, when the bio is too long for the stage.
 - **Your chats:** the chats of this user with this character, with open and delete.
 - **Definition:** the Personality and the Scenario, or the text "The creator keeps the definition of
   this character hidden."
-- **Owner panel:** Public or Private, Definition visible or hidden, Edit, and Delete with a confirm
-  step on the page.
+- **Owner:** Edit, Delete with a confirm step on the page, and a panel with Public and Definition visible.
 - **Report** button for other users (section 4.8).
 
 ### 4.4 Create and edit a character
 
-Fields, in the order of the prototype:
+Fields, in the order of the page:
 
 | Field | Rule |
 |---|---|
-| Avatar | Optional. PNG, JPEG, or WebP, 5 MB or less. Without an image, the card shows the first letter. |
-| Title | Required, unique for each creator, 60 characters or less. |
+| Picture | Optional. PNG, JPEG, or WebP, 5 MB or less. Without an image, the card shows the first letter. |
+| Title | Required, unique for each creator, 60 characters or less. The text after a comma becomes the role. |
 | Chat name | Optional. Empty means the title. The AI uses this name. |
 | Bio | Required. Markdown with the B, I, U, and link buttons. |
 | Tags | Up to 10, from the tag list. |
+| Openings | 1 to 10. Tabs, add, reorder, delete, and Write or Preview. |
 | Personality | Required. Shows a token count. |
 | Scenario | Optional. Shows a token count. |
-| Initial messages | 1 to 10. Tabs, add, reorder, delete, and Write or Preview. |
 | Example dialogs | Optional. Uses `{{char}}` and `{{user}}`. |
 
-- The footer shows "Total: X tokens. Permanent: Y tokens." Permanent counts Chat name,
+- The Definition part shows "Total: X tokens. Permanent: Y tokens." Permanent counts Chat name,
   Personality, and Scenario. The counts are estimates.
 - There is no Pronoun Macros box.
 - **Save draft** keeps a private draft. **Publish** saves and applies the Public setting.
 - **Tavern PNG import:** the user picks a Character Card V2 or V3 PNG. The app reads the `chara` or
   `ccv3` text chunk, fills the form, and uses the image as the avatar.
-- The card preview on the right changes as the user types.
+- The preview at the left shows the picture, the name, the role and the start of the opening. It changes as the
+  user types. On a phone it is small and stands above the fields.
+- If a field is bad, a message gives the number of bad fields, and the focus goes to the first one.
 
 ### 4.5 Chat
 
-- The character's profile sits at the top. Messages have round avatars. The user's messages are
-  grey bubbles.
+- The words of the character are large text on the page. The user's messages are bubbles at the right.
+- The panel at the right has the portrait and the tabs Profile, Memory and Scenes. The user can hide it.
+  On a phone the portrait stands behind the top of the chat, and the panel covers the chat.
+- A chat on a phone has no bar at the bottom. A link at the top goes back to the chats.
 - Text in `*asterisks*` shows in italics as an action.
 - The AI reply streams word by word. A Stop button ends the stream.
 - **Regenerate** replaces the last AI reply with a new one. *(My call: no list of old versions.)*
 - The user can edit or delete their own messages. An edit does not start a new AI reply.
-- **Reply choices:** after each AI reply, four short replies in the user's voice show above the
+- **Reply choices:** after each AI reply, three short replies in the user's voice show above the
   text box. A click sends that reply at once. "New choices" makes a new set.
 - A **Reply choices** switch in the text box bar turns the choices on or off. The setting stays
   for each user.
 - The text box is always there.
-- A chat without an active proxy shows a link to the proxy settings.
+- A chat without a model shows a box with a link to the model settings.
 
 ### 4.6 Proxies (model settings)
 
 - Each user adds proxies with: Name, Proxy URL, "Add /chat/completions", API key with Show or Hide,
   Model, and an optional Custom prompt.
-- The user picks one active proxy. The sidebar model card shows its name and model.
+- The user picks one active proxy. The "You" page and the model settings show its name.
 - **Test** sends a small request and shows the result.
 - After a save, the screen shows the key only as `••••3f9a`. The backend never sends a saved key
   back to the browser.
@@ -187,8 +199,8 @@ Fields, in the order of the prototype:
 
 ### 4.9 Account settings
 
-- The Reply choices default and the handle.
-- **Delete account** removes the user, their characters, chats, proxies, sessions, and uploads.
+- The active model with the energy, the personas, the Reply choices default with its instructions, and the handle.
+- **Delete account** opens a dialog that asks the user to type DELETE. It removes the user, their characters, chats, proxies, sessions, and uploads.
   Their reports stay for the admin, without the reporter's identity.
 
 ## 5. Architecture
@@ -338,9 +350,9 @@ The API replaces `{{char}}` with the Chat name and `{{user}}` with the user's na
 ### 9.4 Reply choices
 
 - After a reply, and only when the switch is on, the frontend calls `POST /chats/:id/choices`.
-- The API makes a second, short call to the same proxy. It asks for four replies in the user's
+- The API makes a second, short call to the same proxy. It asks for three replies in the user's
   voice, as a JSON array of strings.
-- When the result is not valid JSON or has no four items, the API tries one more time. Then the
+- When the result is not valid JSON or has fewer than three items, the API tries one more time. Then the
   frontend hides the choices. The chat still works.
 
 ### 9.5 Errors
@@ -433,8 +445,6 @@ Environment variables:
 - The exact package versions, pinned in the plan.
 - The wording of the roleplay system instruction and the reply-choices instruction.
 - The tag list. Start with the tags of the prototype.
-- The design tokens. Copy them from the prototype: background `#0E0E10`, sidebar `#131316`,
-  surfaces `#18181B` and `#1F1F23`, text `#F4F4F5`, accent `#632EFF`, logo gold `#F5C26B`,
-  Inter for the UI, and Cinzel for the logo name only.
+- The design tokens. They are in `apps/web/src/app/globals.css`, and ADR 0007 has the reasons.
 - Which seed characters go in the first database. The prototype images come from Pixabay and are
   for the prototype only.

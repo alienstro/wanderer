@@ -67,7 +67,7 @@ function GroupMarkup({
         />
         <span className="text-muted">%</span>
       </span>
-      <span id={statusId} className="flex flex-col text-[13px]">
+      <span id={statusId} className="flex flex-col text-[15px]">
         <span className={empty ? "text-muted" : "text-link"}>{empty ? `Uses the global ${globalValue || 0}%` : "Replaces the global markup"}</span>
         <span className="text-subtle">
           {following} of {total} models follow it
@@ -122,8 +122,8 @@ export function MarkupPanel({
   return (
     <form aria-label="Markup" className="panel flex flex-col gap-6 p-6 max-[760px]:p-4" noValidate onSubmit={submit}>
       <div className="flex flex-col gap-1">
-        <h2 className="m-0 text-base">Markup</h2>
-        <p className="m-0 max-w-[64ch] text-[13px] text-muted">
+        <h2 className="m-0 font-display text-[32px] leading-none font-extrabold">Markup</h2>
+        <p className="m-0 max-w-[64ch] text-[15px] text-muted">
           Each price is the cost of the model plus a markup. A model with its own markup uses it. Else it uses the default of its group, and an empty group uses the global markup.
         </p>
       </div>
@@ -177,7 +177,7 @@ export function MarkupPanel({
 
 const LIMIT_FIELDS = [
   { name: "dailyEnergy", label: "Daily energy", hint: "Each user gets this balance again at 00:00 UTC.", step: 0.01 },
-  { name: "choicesPrice", label: "Reply choices price (energy)", hint: "For one set of four choices on a free model.", step: 0.01 },
+  { name: "choicesPrice", label: "Reply choices price (energy)", hint: "For one set of three choices on a free model.", step: 0.01 },
   { name: "memoryPrice", label: "Memory draft price (energy)", hint: "For one memory draft on a free model.", step: 0.01 },
   {
     name: "freeDailyCap",
@@ -216,10 +216,10 @@ export function LimitsForm({ settings, onSaved }: { settings: AdminEnergySetting
   return (
     <section aria-labelledby="energy-limits-title" className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <h2 id="energy-limits-title" className="m-0 text-base">
+        <h2 id="energy-limits-title" className="m-0 font-display text-[32px] leading-none font-extrabold">
           Energy and limits
         </h2>
-        <p className="m-0 max-w-[64ch] text-[13px] text-muted">1 energy has a value of $0.01. Each energy value can have 2 decimal places.</p>
+        <p className="m-0 max-w-[64ch] text-[15px] text-muted">1 energy has a value of $0.01. Each energy value can have 2 decimal places.</p>
       </div>
       <form aria-label="Energy and limits" className="panel flex flex-col gap-4 p-5" noValidate onSubmit={submit}>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

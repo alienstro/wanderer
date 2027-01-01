@@ -220,8 +220,8 @@ export function ProxyForm({ apiKeys, initial, onSaved, onKeyAdded, onCancel }: P
   }
 
   return (
-    <form className="flex flex-col gap-4 panel p-5" noValidate onSubmit={submit}>
-      <h2 className="m-0 text-xl font-bold">{initial ? `Edit ${initial.name}` : "Add a model"}</h2>
+    <form className="flex w-full flex-col gap-4.5 panel p-6 max-[760px]:p-4" noValidate onSubmit={submit}>
+      <h2 className="m-0 font-display text-[34px] leading-none font-extrabold">{initial ? `Edit ${initial.name}` : "Add a model"}</h2>
 
       <Field name="name" label="Name" required error={errors.name}>
         {({ inputId, describedBy }) => (
@@ -263,8 +263,8 @@ export function ProxyForm({ apiKeys, initial, onSaved, onKeyAdded, onCancel }: P
         )}
       </Field>
 
-      <label className="flex items-center gap-2.5">
-        <input type="checkbox" checked={state.appendPath} onChange={(event) => set({ appendPath: event.target.checked })} />
+      <label className="flex min-h-11 items-center gap-3.5">
+        <input type="checkbox" className="size-[22px] accent-accent" checked={state.appendPath} onChange={(event) => set({ appendPath: event.target.checked })} />
         <span>Add /chat/completions</span>
       </label>
 
@@ -351,7 +351,7 @@ export function ProxyForm({ apiKeys, initial, onSaved, onKeyAdded, onCancel }: P
         )}
       </Field>
       {modelsError && (
-        <p role="alert" className="m-0 text-[13px] text-error">
+        <p role="alert" className="m-0 text-error">
           {modelsError}
         </p>
       )}

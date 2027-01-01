@@ -56,7 +56,7 @@ A feature has the **same folder name in each place**. For example, energy is in
 | `proxies` | `proxies/` | `proxies/`, `ai/` | `features/settings/` | The own AI models of a user |
 | `reports` | `reports/` | `reports/` | `features/reports/` | Reports of a character or a comment |
 | `scenes` | in `chats/` | `scenes/` | in `features/chats/` | Scene pictures |
-| `shell` | — | — | `features/shell/` | The sidebar, the app frame |
+| `shell` | — | — | `features/shell/` | The top bar, the phone bar, the app frame, the "You" page |
 
 Support modules of the API: `common/`, `config/`, `health/`, `prisma/`, `security/`, `support/`.
 

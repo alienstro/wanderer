@@ -26,7 +26,7 @@ function withClient(ui: ReactNode) {
   return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
 }
 
-/** Loads the energy as the sidebar card does, so a refresh of the panel sends a new /energy request. */
+/** Loads the energy as the top bar does, so a refresh of the panel sends a new /energy request. */
 function EnergyProbe() {
   useEnergy();
   return null;

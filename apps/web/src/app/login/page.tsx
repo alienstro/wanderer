@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { CenteredCard } from "@/components/ui/centered-card";
+import { StagePage } from "@/components/ui/stage-page";
 import { type LoginError, LoginForm } from "@/features/auth";
+import { popularCharacters, portraitSrcs } from "@/lib/popular-characters";
 
 export const metadata: Metadata = { title: "Log in · Wanderer" };
 
@@ -17,8 +18,12 @@ export default async function LoginPage({
 }) {
   const { error } = await searchParams;
   return (
-    <CenteredCard title="Log in to Wanderer" subtitle="Make characters and talk with them.">
+    <StagePage
+      title="They are waiting for your answer"
+      subtitle="Log in to Wanderer to talk with characters and make your own."
+      portraits={portraitSrcs(await popularCharacters(4))}
+    >
       <LoginForm error={toLoginError(error)} />
-    </CenteredCard>
+    </StagePage>
   );
 }

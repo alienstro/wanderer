@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -14,11 +14,14 @@ describe("StarterCharactersService", () => {
   let app: NestExpressApplication;
   let prisma: PrismaService;
   let service: StarterCharactersService;
+  /** A folder with no images. The conversion of all the real images is too slow for a test. */
+  let emptyDir: URL;
 
   beforeAll(async () => {
     app = await createTestApp();
     prisma = app.get(PrismaService);
     service = app.get(StarterCharactersService);
+    emptyDir = pathToFileURL(`${await mkdtemp(join(tmpdir(), "no-avatars-"))}/`);
   });
 
   beforeEach(async () => {
@@ -29,14 +32,13 @@ describe("StarterCharactersService", () => {
     await app.close();
   });
 
-  it("has 24 valid fantasy characters, half men and half women, with unique titles and slugs", () => {
-    expect(STARTER_CHARACTERS).toHaveLength(24);
-    expect(new Set(STARTER_CHARACTERS.map((sample) => sample.title)).size).toBe(24);
-    expect(new Set(STARTER_CHARACTERS.map((sample) => sample.slug)).size).toBe(24);
-    expect(STARTER_CHARACTERS.filter((sample) => sample.gender === "female")).toHaveLength(12);
+  it("has 78 valid characters, half men and half women, with unique titles and slugs", () => {
+    expect(STARTER_CHARACTERS).toHaveLength(78);
+    expect(new Set(STARTER_CHARACTERS.map((sample) => sample.title)).size).toBe(78);
+    expect(new Set(STARTER_CHARACTERS.map((sample) => sample.slug)).size).toBe(78);
+    expect(STARTER_CHARACTERS.filter((sample) => sample.gender === "female")).toHaveLength(39);
     for (const sample of STARTER_CHARACTERS) {
       expect(characterInputSchema.safeParse({ ...sample, publish: true }).success, sample.title).toBe(true);
-      expect(sample.tags, sample.title).toContain("fantasy");
     }
   });
 
@@ -48,6 +50,12 @@ describe("StarterCharactersService", () => {
     expect(manifest.characters.every((row) => row.prompt.length > 100)).toBe(true);
   });
 
+  it("has one image file for each character", async () => {
+    const files = await readdir(new URL("../../starter-avatars/", import.meta.url));
+    const images = files.filter((name) => name.endsWith(".webp")).sort();
+    expect(images).toEqual(STARTER_CHARACTERS.map((sample) => `${sample.slug}.webp`).sort());
+  });
+
   it("writes nothing in a dry run", async () => {
     const result = await service.seed({ dryRun: true });
     expect(result.created).toHaveLength(STARTER_CHARACTERS.length);
@@ -56,14 +64,14 @@ describe("StarterCharactersService", () => {
   });
 
   it("adds the characters once and skips them on a second run", async () => {
-    const first = await service.seed({ dryRun: false });
+    const first = await service.seed({ dryRun: false, avatarDir: emptyDir });
     expect(first.created).toHaveLength(STARTER_CHARACTERS.length);
     const rows = await prisma.character.findMany({ include: { creator: true, openings: true, tags: true } });
     expect(rows).toHaveLength(STARTER_CHARACTERS.length);
     expect(rows.every((row) => row.status === "published" && row.creator.handle === "wanderer" && !row.isAdult)).toBe(true);
     expect(rows.every((row) => row.openings.length > 0 && row.tags.length > 0)).toBe(true);
 
-    const second = await service.seed({ dryRun: false });
+    const second = await service.seed({ dryRun: false, avatarDir: emptyDir });
     expect(second.created).toHaveLength(0);
     expect(second.skipped).toHaveLength(STARTER_CHARACTERS.length);
     expect(await prisma.character.count()).toBe(STARTER_CHARACTERS.length);
@@ -71,10 +79,10 @@ describe("StarterCharactersService", () => {
   });
 
   it("keeps a character that an admin edited", async () => {
-    await service.seed({ dryRun: false });
+    await service.seed({ dryRun: false, avatarDir: emptyDir });
     const title = STARTER_CHARACTERS[0]!.title;
     await prisma.character.updateMany({ where: { title }, data: { bio: "Edited." } });
-    await service.seed({ dryRun: false });
+    await service.seed({ dryRun: false, avatarDir: emptyDir });
     expect((await prisma.character.findFirstOrThrow({ where: { title } })).bio).toBe("Edited.");
   });
 
@@ -85,7 +93,6 @@ describe("StarterCharactersService", () => {
     await writeFile(join(dir, `${first.slug}.webp`), image);
     const avatarDir = pathToFileURL(`${dir}/`);
 
-    const emptyDir = pathToFileURL(`${await mkdtemp(join(tmpdir(), "no-avatars-"))}/`);
     await service.seed({ dryRun: false, avatarDir: emptyDir });
     expect((await prisma.character.findFirstOrThrow({ where: { title: first.title } })).avatarFileId).toBeNull();
 

@@ -1,27 +1,34 @@
 @import "tailwindcss";
 @import "./motion.css";
+@import "./stage.css";
 
-/* The colors and fonts of the Wanderer prototype (Claude Design canvas, App.dc.html). */
+/* The colors and fonts of the redesign, named "The stage". See docs/decisions/0007-the-stage-look.md. */
 @theme {
-  --color-bg: #000000;
-  --color-sidebar: #000000;
-  --color-surface: #141416;
-  --color-surface-2: #1c1c1f;
-  --color-text: #f4f4f5;
-  --color-muted: #a1a1aa;
-  --color-subtle: #8c8c96;
-  --color-line: #1f1f24;
-  --color-field-line: #2a2a30;
-  --color-hover: #1c1c1f;
-  --color-current: #1c1c1f;
-  --color-accent: #5b9bff;
-  --color-accent-hover: #7cb0ff;
-  --color-link: #8db8ff;
-  --color-focus: #8db8ff;
-  --color-error: #fca5a5;
-  --color-gold: #f5c26b;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-cinzel), Georgia, serif;
+  --color-bg: #12191a;
+  --color-surface: #1a2424;
+  --color-surface-2: #1e292a;
+  --color-well: #0f1516;
+  --color-text: #eef1ec;
+  --color-soft: #c5cfcb;
+  --color-muted: #a9b5b1;
+  --color-subtle: #9aa7a3;
+  --color-line: #263132;
+  --color-field-line: #3d5253;
+  --color-hover: #1e292a;
+  --color-current: #26393a;
+  --color-current-hover: #2f4647;
+  --color-accent: #f2b661;
+  --color-accent-hover: #f7c883;
+  --color-on-accent: #1c1306;
+  --color-link: #f2b661;
+  --color-focus: #f2b661;
+  --color-error: #ffb09e;
+  --color-danger: #3a2220;
+  --color-danger-hover: #4d2c29;
+  --color-on-danger: #ffb9a8;
+  --color-gold: #f2b661;
+  --font-sans: var(--font-sofia), system-ui, sans-serif;
+  --font-display: var(--font-sofia-condensed), var(--font-sofia), system-ui, sans-serif;
   /* The motion curves. An open eases out (fast, then slow). A close eases in (slow, then fast). */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
@@ -34,22 +41,14 @@
   --duration-slow: 250ms;
 }
 
-/* Styles for the sidebar rail on a computer: the aside with data-rail="true" and each element in it. */
-@custom-variant rail {
-  @media (min-width: 761px) {
-    &:where([data-rail="true"], [data-rail="true"] *) {
-      @slot;
-    }
-  }
-}
-
 @layer base {
   body {
     margin: 0;
+    color-scheme: dark;
     background: var(--color-bg);
     color: var(--color-text);
     font-family: var(--font-sans);
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.5;
   }
 
@@ -64,29 +63,18 @@
 
   input::placeholder,
   textarea::placeholder {
-    color: #7c7c86;
+    color: var(--color-subtle);
   }
 }
 
 @layer components {
   .wordmark {
     font-family: var(--font-display);
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
     line-height: 1;
-    text-transform: uppercase;
-    color: var(--color-gold);
-    background: linear-gradient(180deg, #fbe3ae 0%, #f5c26b 55%, #d99a3e 100%);
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .logo-ring {
-    border-radius: 50%;
-    box-shadow:
-      0 0 0 2px var(--color-sidebar),
-      0 0 0 3.5px var(--color-gold);
+    color: var(--color-text);
   }
 
   .pill {
@@ -94,12 +82,12 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 18px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     font: inherit;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
@@ -112,10 +100,10 @@
     cursor: not-allowed;
   }
 
-  /* The accent is light, so the text on it is black. */
+  /* The accent is light, so the text on it is dark. */
   .pill-accent {
     background: var(--color-accent);
-    color: #000000;
+    color: var(--color-on-accent);
   }
 
   .pill-accent:not([aria-disabled="true"]):hover {
@@ -128,22 +116,22 @@
   }
 
   .pill-soft:hover {
-    background: #26262b;
+    background: var(--color-current-hover);
   }
 
   /* The white button is the main action of a page, such as "Start a chat". */
   .pill-light {
-    background: #ffffff;
-    color: #000000;
+    background: var(--color-text);
+    color: var(--color-bg);
   }
 
   .pill-light:not([aria-disabled="true"]):hover {
-    background: #e4e4e7;
+    background: #ffffff;
   }
 
   .pill-ghost {
     background: transparent;
-    color: #c4c4cc;
+    color: var(--color-soft);
   }
 
   .pill-ghost:hover {
@@ -152,18 +140,34 @@
   }
 
   .pill-danger {
-    background: #c2414b;
-    color: #ffffff;
+    background: var(--color-danger);
+    color: var(--color-on-danger);
   }
 
   .pill-danger:hover {
-    background: #d24f59;
+    background: var(--color-danger-hover);
+  }
+
+  /* A button that is only text, such as Edit in a row. 44 px high, so it is easy to tap. */
+  .text-btn {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .text-btn:hover {
+    text-decoration: underline;
   }
 
   .pill-sm {
-    min-height: 34px;
+    min-height: 40px;
     padding: 0 14px;
-    font-size: 13px;
+    font-size: 15px;
   }
 
   /* A pill of normal size on a computer and of small size on a phone. Use tap-target with it. */
@@ -190,19 +194,7 @@
     translate: -50% -50%;
   }
 
-  .side-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .side-foot {
-    margin-top: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
+  /* An item of the account menu. */
   .nav {
     display: flex;
     align-items: center;
@@ -214,56 +206,13 @@
     border: 0;
     border-radius: 10px;
     background: transparent;
-    color: #c4c4cc;
+    color: var(--color-soft);
     font: inherit;
     font-size: 14px;
     font-weight: 500;
     text-align: left;
     text-decoration: none;
     cursor: pointer;
-  }
-
-  /*
-   * In the rail, each label becomes a tooltip on hover and on keyboard focus.
-   * The label stays in the DOM, so a screen reader reads the name of each icon.
-   * The items of the account menu also use .nav, but they keep their full width and their text.
-   */
-  @media (min-width: 761px) {
-    [data-rail="true"] .nav:not([role="menuitem"]) {
-      position: relative;
-      justify-content: center;
-      width: 40px;
-      padding: 0;
-    }
-
-    [data-rail="true"] .side-label {
-      position: absolute;
-      top: 50%;
-      left: calc(100% + 14px);
-      z-index: 30;
-      translate: 0 -50%;
-      padding: 4px 10px;
-      border: 1px solid var(--color-field-line);
-      border-radius: 8px;
-      background: var(--color-surface);
-      color: var(--color-text);
-      font-size: 13px;
-      font-weight: 500;
-      white-space: nowrap;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 120ms;
-    }
-
-    [data-rail="true"] :is(a, button):is(:hover, :focus-visible) > .side-label {
-      opacity: 1;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .side-label {
-      transition: none;
-    }
   }
 
   .nav:hover {
@@ -277,23 +226,16 @@
     font-weight: 600;
   }
 
-  /* The links of the sidebar are round pills. The items of the account menu keep the small radius. */
-  .nav:not([role="menuitem"]) {
-    gap: 11px;
-    padding: 0 14px;
-    border-radius: 999px;
-  }
-
   .av {
     flex: 0 0 auto;
     border-radius: 999px;
     object-fit: cover;
     object-position: 50% 12%;
-    background: #26262b;
+    background: #35494a;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: #c4c4cc;
+    color: var(--color-soft);
     font-weight: 600;
     overflow: hidden;
   }
@@ -301,21 +243,21 @@
   .chip {
     display: inline-flex;
     align-items: center;
-    min-height: 30px;
-    padding: 0 12px;
-    border-radius: 999px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 8px;
     border: 1px solid transparent;
-    background: var(--color-surface-2);
-    color: #c4c4cc;
+    background: var(--color-current);
+    color: var(--color-soft);
     font: inherit;
-    font-size: 12.5px;
+    font-size: 16px;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
   }
 
   .chip:hover {
-    background: #26262b;
+    background: var(--color-current-hover);
     color: var(--color-text);
   }
 
@@ -327,17 +269,6 @@
     font-weight: 600;
   }
 
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--color-current);
-    color: #b4b4bc;
-    font-size: 11px;
-    font-weight: 500;
-  }
-
   .icon-btn {
     width: 38px;
     height: 38px;
@@ -346,7 +277,7 @@
     align-items: center;
     justify-content: center;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: transparent;
     color: var(--color-muted);
     cursor: pointer;
@@ -357,134 +288,27 @@
     color: var(--color-text);
   }
 
-  /* The grid of character cards. A phone shows two or more columns, so the user sees more than one card at a time. */
-  .card-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  @media (max-width: 760px) {
-    .card-grid {
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 10px;
-    }
-  }
-
-  .se-card {
-    position: relative;
-    display: block;
-    width: 100%;
-    aspect-ratio: 3 / 4;
-    border-radius: 14px;
-    overflow: hidden;
-    color: #ffffff;
-    text-decoration: none;
-  }
-
-  .se-card .shot {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    overflow: hidden;
-    background: #111114;
-  }
-
-  /* A thin line on top of the image, as the frames of the landing page. */
-  .se-card .shot::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
-    pointer-events: none;
-  }
-
-  .se-card .shot img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.25s ease;
-  }
-
-  .se-card:hover .shot img {
-    transform: scale(1.04);
-  }
-
   .seg {
-    min-height: 30px;
+    min-height: 40px;
     padding: 0 12px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: transparent;
     color: var(--color-muted);
     font: inherit;
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
   }
 
   .seg[aria-pressed="true"] {
-    background: #2c2c33;
+    background: var(--color-current);
     color: var(--color-text);
-  }
-
-  .switch {
-    display: inline-flex;
-    align-items: center;
-    flex: 0 0 auto;
-    min-height: 36px;
-    padding: 0 6px;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    cursor: pointer;
-  }
-
-  .switch .track {
-    position: relative;
-    width: 34px;
-    height: 20px;
-    border-radius: 999px;
-    background: #3a3a42;
-    transition: background 0.15s;
-  }
-
-  .switch .knob {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 16px;
-    height: 16px;
-    border-radius: 999px;
-    background: #e4e4e7;
-    transition: transform 0.15s;
-  }
-
-  .switch[aria-checked="true"] .track {
-    background: var(--color-accent);
-  }
-
-  .switch[aria-checked="true"] .knob {
-    transform: translateX(14px);
-    background: #ffffff;
   }
 
   textarea.field {
     line-height: 1.6;
     resize: vertical;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .se-card .shot img,
-    .switch .track,
-    .switch .knob {
-      transition: none;
-    }
   }
 
   /* User text from the Markdown view. */
@@ -614,13 +438,19 @@
     display: block;
     width: 100%;
     box-sizing: border-box;
-    border: 1px solid var(--color-line);
-    border-radius: 12px;
-    background: var(--color-surface);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--color-surface-2);
     color: var(--color-text);
     font: inherit;
-    font-size: 13.5px;
-    padding: 10px 12px;
+    font-size: 17px;
+    line-height: 1.5;
+    padding: 10px 15px;
+  }
+
+  /* A panel is as light as a field, so a field in it is a dark well. */
+  .panel .field {
+    background: var(--color-well);
   }
 
   .field:hover {
@@ -629,13 +459,19 @@
 
   .field:focus {
     outline: none;
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px rgb(91 155 255 / 0.25);
+    box-shadow: inset 0 0 0 2px var(--color-focus);
   }
 
-  /* The round icon buttons of the message bar. 44 px, so each one is easy to tap. */
-  .composer-tool,
-  .composer-send {
+  select.field {
+    min-height: 48px;
+  }
+
+  .field[aria-invalid="true"] {
+    box-shadow: inset 0 0 0 2px var(--color-error);
+  }
+
+  /* The icon buttons of the message bar. 44 px, so each one is easy to tap. */
+  .composer-tool {
     display: inline-grid;
     flex: none;
     place-items: center;
@@ -643,7 +479,7 @@
     height: 44px;
     padding: 0;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     font: inherit;
     cursor: pointer;
   }
@@ -651,7 +487,7 @@
   .composer-tool {
     position: relative;
     background: transparent;
-    color: #e4e4e7;
+    color: var(--color-muted);
   }
 
   .composer-tool:hover {
@@ -675,23 +511,11 @@
     cursor: not-allowed;
   }
 
-  .composer-send {
-    background: var(--color-accent);
-    color: #000000;
-  }
-
-  .composer-send:not(:disabled):hover {
-    background: var(--color-accent-hover);
-  }
-
-  .composer-send:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
   /* With a mouse, the buttons under a message show on hover and on keyboard focus, as in the v2 design. A touch screen always shows them. */
   @media (hover: hover) {
     .msg .msg-actions {
+      /* The hidden row is in the gap between two messages, so the gap stays even. */
+      margin-bottom: -22px;
       opacity: 0;
       transition: opacity var(--duration-fast);
     }
@@ -710,7 +534,7 @@
     min-height: 30px;
     padding: 0 10px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: transparent;
     color: var(--color-subtle);
     font: inherit;
@@ -729,41 +553,76 @@
     color: var(--color-text);
   }
 
-  /* One reply choice, as in the prototype: a left-aligned card that the accent marks on hover. */
-  .choice {
-    display: block;
-    width: 100%;
-    min-height: 40px;
-    padding: 8px 14px;
-    border: 0;
+  /* The reply choices: one box with a row for each choice, and an accent number at the left. */
+  .choices {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     border-radius: 12px;
-    background: var(--color-surface-2);
-    color: #ffffff;
+    background: var(--color-surface);
+  }
+
+  .choice {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 18px;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
     font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: 16px;
     line-height: 1.45;
     text-align: left;
+    text-wrap: pretty;
     cursor: pointer;
   }
 
+  .choice + .choice,
+  .choice-placeholder + .choice-placeholder {
+    box-shadow: inset 0 1px 0 rgb(226 238 232 / 0.09);
+  }
+
   .choice:hover {
-    background: #26262b;
+    background: var(--color-current);
+  }
+
+  /* The box cuts what is outside of it, so the focus ring is inside. */
+  .choice:focus-visible {
+    outline-offset: -3px;
   }
 
   .choice em {
-    color: var(--color-muted);
+    color: var(--color-soft);
   }
 
-  /* A choice that loads: the box pulses, and the typing dots show where the text comes. */
+  .choice-number {
+    flex: none;
+    width: 14px;
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  /* A choice that loads: the row pulses, and the typing dots show where the text comes. */
   .choice-placeholder {
     display: flex;
     align-items: center;
-    height: 40px;
-    padding: 0 16px;
-    border-radius: 12px;
-    background: var(--color-surface-2);
+    height: 50px;
+    padding: 0 18px;
     animation: choice-pulse 1.4s ease-in-out infinite;
+  }
+
+  @media (max-width: 760px) {
+    .choice {
+      min-height: 48px;
+      padding: 9px 14px;
+      line-height: 1.35;
+    }
   }
 
   @keyframes choice-pulse {
@@ -834,50 +693,32 @@
   }
 
   .label {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--color-text);
   }
 
   .hint {
-    font-size: 12px;
-    color: var(--color-subtle);
+    font-size: 14px;
+    color: var(--color-muted);
   }
 
-  /* The title of an app page, in the style of the landing page titles. */
+  /* The title of an app page. */
   .page-title {
     margin: 0;
-    font-size: clamp(30px, 3.4vw, 42px);
-    font-weight: 500;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
+    font-family: var(--font-display);
+    font-size: clamp(40px, 4.4vw, 64px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.005em;
   }
 
-  /* A box of content on an app page: a surface with a thin line, as the cards of the landing page. */
-  /* A box of the v2 design: a dark ground with no line around it. */
+  /* A box of content on an app page: a surface with no line around it. */
   .panel {
-    border-radius: 20px;
-    background: #0d0d0f;
+    border-radius: 12px;
+    background: var(--color-surface);
   }
 
-  /* The main area of each app page. The ground is plain black, as in the v2 design. */
-  .app-backdrop {
-    position: relative;
-    isolation: isolate;
-  }
-
-  /* The dot grid of the landing page sections, as on a node canvas. */
-  .dot-grid {
-    background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.4px);
-    background-size: 22px 22px;
-  }
-
-  /* A large title in the colors of the WANDERER name: from the violet of the accent to the gold of the ring. */
-  .gradient-title {
-    background: linear-gradient(100deg, var(--color-accent-hover) 0%, #c9a6ff 45%, var(--color-gold) 100%);
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
 }
 
 /*
@@ -890,8 +731,8 @@
 
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"] .toast-action {
   background: var(--color-accent);
-  color: #ffffff;
-  border-radius: 999px;
+  color: var(--color-on-accent);
+  border-radius: 8px;
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="error"] [data-icon] {

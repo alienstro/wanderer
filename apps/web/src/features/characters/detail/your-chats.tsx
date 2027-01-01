@@ -24,9 +24,9 @@ function ChatRow({ chat, onDeleted }: { chat: ChatSummary; onDeleted: () => void
   }
 
   return (
-    <li className="flex flex-col gap-2 rounded-[14px] bg-[#0f0f11] px-3.5 py-3">
+    <li className="flex flex-col gap-2 border-b border-line px-5 py-3.5 last:border-b-0 max-[760px]:px-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-col">
+        <div className="flex min-w-0 flex-[1_1_280px] flex-col">
           <span className="truncate [&_em]:text-muted">
             <InlineMarkdown text={chat.lastMessage} />
           </span>
@@ -36,10 +36,10 @@ function ChatRow({ chat, onDeleted }: { chat: ChatSummary; onDeleted: () => void
           </span>
         </div>
         <div className="flex gap-2">
-          <Link href={`/chats/${chat.id}`} className="pill pill-soft pill-sm">
+          <Link href={`/chats/${chat.id}`} className="pill pill-soft">
             Open
           </Link>
-          <button type="button" className="pill pill-ghost pill-sm" onClick={() => setConfirming(true)}>
+          <button type="button" className="pill pill-ghost text-on-danger" onClick={() => setConfirming(true)}>
             Delete
           </button>
         </div>
@@ -47,15 +47,15 @@ function ChatRow({ chat, onDeleted }: { chat: ChatSummary; onDeleted: () => void
       {confirming && (
         <div className="flex flex-wrap items-center gap-2.5" role="group" aria-label="Delete this chat">
           <span>Delete this chat? You cannot undo this.</span>
-          <button type="button" className="pill pill-danger pill-sm" onClick={remove}>
+          <button type="button" className="pill pill-danger" onClick={remove}>
             Yes, delete
           </button>
-          <button type="button" className="pill pill-ghost pill-sm" onClick={() => setConfirming(false)}>
+          <button type="button" className="pill pill-ghost" onClick={() => setConfirming(false)}>
             Cancel
           </button>
         </div>
       )}
-      {error && <p className="m-0 text-error">The chat did not delete. Try again.</p>}
+      {error && <p role="alert" className="m-0 text-error">The chat did not delete. Try again.</p>}
     </li>
   );
 }
@@ -78,7 +78,7 @@ const PREVIEW_COUNT = 3;
 function AllChatsDialog({ items, onDeleted, onClose }: { items: ChatSummary[]; onDeleted: () => void; onClose: () => void }) {
   return (
     <Modal title="Your chats" closeButton onClose={onClose} className="w-[min(640px,calc(100vw-32px))] max-h-[80dvh]">
-      <ul className="m-0 flex min-h-0 list-none flex-col gap-2.5 overflow-y-auto p-0">
+      <ul className="m-0 flex min-h-0 list-none flex-col overflow-y-auto p-0">
         {items.map((chat) => (
           <ChatRow key={chat.id} chat={chat} onDeleted={onDeleted} />
         ))}
@@ -88,7 +88,7 @@ function AllChatsDialog({ items, onDeleted, onClose }: { items: ChatSummary[]; o
 }
 
 /** The chats of this user with this character. It shows nothing for a visitor or when there are no chats. */
-export function YourChats({ characterId }: { characterId: string }) {
+export function YourChats({ characterId, titleClass }: { characterId: string; titleClass?: string }) {
   const queryClient = useQueryClient();
   const { data: me } = useMe();
   const list = useCharacterChats(characterId);
@@ -99,17 +99,17 @@ export function YourChats({ characterId }: { characterId: string }) {
   }
   const onDeleted = () => void queryClient.invalidateQueries({ queryKey: ["chats"] });
   return (
-    <section aria-labelledby="your-chats-h" className="flex flex-col gap-3">
-      <h2 id="your-chats-h" className="m-0 text-lg font-bold">
+    <section aria-labelledby="your-chats-h" className="flex flex-col gap-5">
+      <h2 id="your-chats-h" className={titleClass}>
         Your chats
       </h2>
-      <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+      <ul className="panel m-0 flex list-none flex-col p-0">
         {items.slice(0, PREVIEW_COUNT).map((chat) => (
           <ChatRow key={chat.id} chat={chat} onDeleted={onDeleted} />
         ))}
       </ul>
       {items.length > PREVIEW_COUNT && (
-        <button type="button" className="pill pill-soft self-start" onClick={() => setShowAll(true)}>
+        <button type="button" className="pill pill-ghost self-center" onClick={() => setShowAll(true)}>
           Show all {items.length} chats
         </button>
       )}

@@ -39,7 +39,8 @@ reply to the last.
 2. A new chat always takes the default persona. The new-chat flow shows no picker.
 3. A user with one or more personas always has a default persona. The user cannot clear the default.
 4. Settings shows a short list of personas. "Add persona" and "Edit" open a dialog (mockup option B).
-5. The chat page shows "· You play as Aria" in the header, next to "Character page" (mockup option A).
+5. The chat page shows "You play as Aria" in the Profile tab of the panel, and "Write what Aria says or does" in the
+   empty text box.
 
 ## Design
 
@@ -138,8 +139,8 @@ Rules in the service:
 - The dialog uses the native `<dialog>` element with `showModal()`. It gives the focus trap, the
   Esc key and the backdrop.
 - "Delete" asks for a confirmation in the same dialog style. The text says that old chats keep the persona.
-- `chat-view.tsx`: when `personaName` is not null, the header shows "· You play as **Aria**" after
-  "Character page". The text is not a link and not a picker.
+- `chat-panel.tsx`: when `personaName` is not null, the Profile tab shows "You play as **Aria**".
+  The text is not a link and not a picker.
 
 ### Docs and lint
 

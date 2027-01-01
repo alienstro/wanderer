@@ -2,15 +2,13 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { type MeResponse, REPLY_CHOICES_PROMPT_MAX, type UpdateMeRequest } from "@wanderer/shared";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { type FormEvent, type ReactNode, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { ApiError, apiFetch } from "@/lib/api";
 import { Field, Switch } from "@/components/ui/form-field";
+import { RowSection } from "@/components/ui/row-section";
 import { PersonasSection } from "@/features/personas";
-import { ModelTiles } from "./model-tiles";
-
-const DELETE_WORD = "DELETE";
+import { DeleteAccount } from "./delete-account";
+import { ModelList } from "./model-list";
 
 function handleErrorText(error: unknown): string {
   if (error instanceof ApiError && error.code === "handle_taken") {
@@ -22,20 +20,9 @@ function handleErrorText(error: unknown): string {
   return "The handle was not saved. Try again.";
 }
 
-/** One box of Settings. `className` changes the box, such as the full width and the red ground of Delete account. */
-function Section({ title, className = "", children }: { title: string; className?: string; children: ReactNode }) {
-  return (
-    <section className={`flex flex-col gap-3 panel p-5 ${className}`}>
-      <h2 className="m-0 text-center text-[15px] font-bold">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-/** The account settings: the model tiles, the handle, Reply choices and their instructions, the models link, and Delete account. */
+/** The account settings: the model, the personas, the reply choices with their instructions, the handle, and Delete account. */
 export function SettingsView({ me }: { me: MeResponse }) {
   const queryClient = useQueryClient();
-  const router = useRouter();
   const [handle, setHandle] = useState(me.handle ?? "");
   const [handleError, setHandleError] = useState<string | null>(null);
   const [handleSaved, setHandleSaved] = useState(false);
@@ -43,11 +30,8 @@ export function SettingsView({ me }: { me: MeResponse }) {
   const [choicesPromptError, setChoicesPromptError] = useState(false);
   const [choicesPromptSaved, setChoicesPromptSaved] = useState(false);
   const [saveError, setSaveError] = useState(false);
-  const [deleteWord, setDeleteWord] = useState("");
-  const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState(false);
 
-  /** Saves a change and puts the new /me answer in the cache, so the sidebar and the chat see it at once. */
+  /** Saves a change and puts the new /me answer in the cache, so the top bar and the chat see it at once. */
   async function save(path: string, method: string, body?: UpdateMeRequest): Promise<void> {
     const updated = await apiFetch<MeResponse>(path, { method, body: body ? JSON.stringify(body) : undefined });
     queryClient.setQueryData(["me"], updated);
@@ -86,58 +70,28 @@ export function SettingsView({ me }: { me: MeResponse }) {
     }
   }
 
-  async function deleteAccount() {
-    setDeleting(true);
-    setDeleteError(false);
-    try {
-      await apiFetch("/me", { method: "DELETE" });
-      queryClient.setQueryData(["me"], null);
-      router.replace("/login");
-    } catch {
-      setDeleteError(true);
-      setDeleting(false);
-    }
-  }
-
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(360px,1fr))] items-start gap-3.5 max-[760px]:grid-cols-1">
-      <Section title="Model" className="col-span-full">
-        <ModelTiles />
-      </Section>
-
-      <Section title="Profile">
-        <form className="flex flex-col gap-3" onSubmit={(event) => void saveHandle(event)}>
-          <Field name="handle" label="Handle" error={handleError ?? undefined}>
-            {({ inputId, describedBy }) => (
-              <input
-                id={inputId}
-                className="field"
-                value={handle}
-                aria-describedby={describedBy}
-                onChange={(event) => setHandle(event.target.value)}
-              />
-            )}
-          </Field>
-          <div className="flex items-center gap-3">
-            <button type="submit" className="pill pill-light">
-              Save handle
-            </button>
-            {handleSaved && <span className="text-[13px] text-muted">Saved.</span>}
-          </div>
-        </form>
-      </Section>
+    <div className="flex flex-col gap-13">
+      <RowSection title="Model" hint="This model writes the next reply in each chat.">
+        <ModelList />
+      </RowSection>
 
       <PersonasSection />
 
-      <Section title="Chat">
+      <RowSection title="Chat">
         <Switch
           name="replyChoicesOn"
           label="Reply choices"
-          hint="Show four reply choices after each AI reply. You can also change this in each chat."
+          hint="Show three reply choices after each AI reply. You can also change this in each chat."
           checked={me.replyChoicesOn}
           onChange={(on) => void change("/me", "PATCH", { replyChoicesOn: on })}
         />
-        <form className="flex flex-col gap-3" onSubmit={(event) => void saveChoicesPrompt(event)}>
+        {saveError && (
+          <p role="alert" className="m-0 text-error">
+            The setting was not saved. Try again.
+          </p>
+        )}
+        <form className="flex w-full flex-col gap-3.5" onSubmit={(event) => void saveChoicesPrompt(event)}>
           <Field
             name="replyChoicesPrompt"
             label="Reply choices instructions"
@@ -158,54 +112,37 @@ export function SettingsView({ me }: { me: MeResponse }) {
             )}
           </Field>
           <div className="flex items-center gap-3">
-            <button type="submit" className="pill pill-light">
+            <button type="submit" className="pill pill-soft">
               Save instructions
             </button>
-            {choicesPromptSaved && <span className="text-[13px] text-muted">Saved.</span>}
+            {choicesPromptSaved && <span role="status" className="text-soft">Saved.</span>}
           </div>
         </form>
-        <Link href="/settings/models" className="pill pill-soft self-start">
-          Manage models
-        </Link>
-      </Section>
+      </RowSection>
 
-      {saveError && (
-        <p role="alert" className="m-0 text-[13px] text-error">
-          The setting was not saved. Try again.
-        </p>
-      )}
-
-      <Section title="Delete account" className="col-span-full bg-[#120a0c]">
-        <p className="m-0 text-muted">
-          This removes your account, your characters, your chats, your models, and your uploads. You cannot undo it.
-          Your reports stay for the admin, without your name.
-        </p>
-        <Field name="deleteWord" label={`Type ${DELETE_WORD} to confirm`}>
-          {({ inputId, describedBy }) => (
-            <input
-              id={inputId}
-              className="field"
-              value={deleteWord}
-              autoComplete="off"
-              aria-describedby={describedBy}
-              onChange={(event) => setDeleteWord(event.target.value)}
-            />
-          )}
-        </Field>
-        <button
-          type="button"
-          className="pill pill-danger self-start"
-          disabled={deleteWord !== DELETE_WORD || deleting}
-          onClick={() => void deleteAccount()}
-        >
-          Delete my account
-        </button>
-        {deleteError && (
-          <p role="alert" className="m-0 text-[13px] text-error">
-            The account was not deleted. Try again.
-          </p>
-        )}
-      </Section>
+      <RowSection title="Account">
+        <form className="flex w-full flex-col gap-3.5" onSubmit={(event) => void saveHandle(event)}>
+          <Field name="handle" label="Handle" error={handleError ?? undefined}>
+            {({ inputId, describedBy }) => (
+              <input
+                id={inputId}
+                className="field max-w-[420px]"
+                value={handle}
+                aria-invalid={handleError ? true : undefined}
+                aria-describedby={describedBy}
+                onChange={(event) => setHandle(event.target.value)}
+              />
+            )}
+          </Field>
+          <div className="flex items-center gap-3">
+            <button type="submit" className="pill pill-soft">
+              Save handle
+            </button>
+            {handleSaved && <span role="status" className="text-soft">Saved.</span>}
+          </div>
+        </form>
+        <DeleteAccount />
+      </RowSection>
     </div>
   );
 }

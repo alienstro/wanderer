@@ -5,7 +5,8 @@
 
 ## Context
 
-Discover had few characters. We want 24 original fantasy starter characters in production, 12 women and 12 men. The app has
+Discover had few characters. We want original starter characters in production, half women and half men. The first set
+had 24 fantasy characters in one art style. The second set adds 54 characters, because one theme is too narrow. The app has
 no admin import, and a migration cannot make the account rows that the sign-in code owns.
 
 ## Decision
@@ -16,11 +17,14 @@ no admin import, and a migration cannot make the account rows that the sign-in c
   Its Google sub starts with `system:`, and its email ends with `.invalid`, so nobody can sign in as it.
 - The key is the creator and the title. A second run adds no character and keeps each edit of an admin.
   The one exception is an avatar that is missing.
-- Each character has the tag `fantasy`, and some have one more tag. Each one is an adult.
-- Each character has a painted avatar in `apps/api/starter-avatars/<slug>.webp`. The command stores it with
+- Each character has one or two tags, and each one is an adult. The first 24 have the tag `fantasy`.
+  The other 54 cover each tag of the app.
+- Each character has an avatar in `apps/api/starter-avatars/<slug>.webp`. The command stores it with
   `FilesService.saveAvatar()`, the same path as an upload. When a character has no avatar, a re-run adds it.
   A missing image file is skipped, and the character is still added. `manifest.json` in that folder holds
-  the prompt of each image, so the set can be made again in one art style.
+  the prompt of each image, so an image can be made again in its style.
+- The first set is painted. The second set has 18 anime pictures, 18 photo-realistic pictures, and two pictures
+  in each of nine other styles. A photo-realistic picture shows a person who does not exist.
 - The chat count starts at 0.
 - Each character follows ADR 0005: safe for work, and original, with no franchise and no real person.
 

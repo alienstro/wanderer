@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Toaster } from "@/components/ui/toaster";
 import { ApiError } from "@/lib/api";
+import { keepFirstMessage } from "@/lib/first-message";
 import { ChatView } from "./chat-view";
 
 const push = vi.fn();
@@ -93,7 +94,7 @@ describe("chat page", () => {
     vi.unstubAllGlobals();
   });
 
-  it("the messages show in order, *waves* shows as an em element, and the intro has a Share button", async () => {
+  it("the messages show in order, *waves* shows as an em element, and a phone has a link back to the chats", async () => {
     stubApi();
     withClient(<ChatView chatId="chat1" />);
     const log = await screen.findByRole("log");
@@ -104,20 +105,20 @@ describe("chat page", () => {
     expect(texts[1]).toContain("Hello");
     expect(within(log).getByText("waves").tagName).toBe("EM");
     expect(screen.getByRole("heading", { name: "Onnit" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Share this character" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to your chats" })).toHaveAttribute("href", "/chats");
   });
 
-  it("shows You play as <name> when the chat has a persona", async () => {
+  it("shows the persona in the panel and in the hint of the text box", async () => {
     stubApi({ ...detail, personaName: "Aria" });
     withClient(<ChatView chatId="chat1" />);
-    const header = (await screen.findByRole("heading", { name: "Onnit" })).closest("header")!;
-    expect(within(header).getByText(/You play as/)).toHaveTextContent("· You play as Aria");
+    expect(await screen.findByText(/You play as/)).toHaveTextContent("You play as Aria");
+    expect(screen.getByRole("textbox", { name: "Message" })).toHaveAttribute("placeholder", "Write what Aria says or does");
   });
 
   it("shows no persona text when personaName is null", async () => {
     stubApi();
     withClient(<ChatView chatId="chat1" />);
-    await screen.findByRole("heading", { name: "Onnit" });
+    expect(await screen.findByRole("textbox", { name: "Message" })).toHaveAttribute("placeholder", "Write what you say or do");
     expect(screen.queryByText(/You play as/)).not.toBeInTheDocument();
   });
 
@@ -139,6 +140,25 @@ describe("chat page", () => {
     expect(screen.getByRole("textbox", { name: "Message" })).toHaveValue("");
     release();
     expect(await screen.findByText("Fine, thanks")).toBeInTheDocument();
+  });
+
+  it("a reply from Discover goes out one time when the chat opens", async () => {
+    stubApi();
+    keepFirstMessage("chat1", "Let me in.");
+    streamMock.mockResolvedValue(undefined);
+    withClient(<ChatView chatId="chat1" />);
+    await vi.waitFor(() => expect(streamMock).toHaveBeenCalledTimes(1));
+    expect(streamMock.mock.calls[0]?.slice(0, 2)).toEqual(["/chats/chat1/messages", { content: "Let me in." }]);
+    expect(sessionStorage).toHaveLength(0);
+  });
+
+  it("a reply from Discover stays in the text box when the chat cannot send it", async () => {
+    const answer = stubApi();
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => (url.endsWith("/me") ? Response.json({ ...me, activeProxy: null }) : answer(url, init))));
+    keepFirstMessage("chat1", "Let me in.");
+    withClient(<ChatView chatId="chat1" />);
+    expect(await screen.findByDisplayValue("Let me in.")).toBeInTheDocument();
+    expect(streamMock).not.toHaveBeenCalled();
   });
 
   it("Stop calls abort on the signal", async () => {
@@ -412,24 +432,24 @@ describe("chat page", () => {
       return fetchMock;
     }
 
-    it("an opening-only chat with 3 openings shows 1 / 3 and only Next opening", async () => {
+    it("an opening-only chat with 3 openings shows Opening 1 of 3 and only Next opening", async () => {
       stubOpenings();
       withClient(<ChatView chatId="chat1" />);
-      expect(await screen.findByText("1 / 3")).toBeInTheDocument();
+      expect(await screen.findByText("Opening 1 of 3")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Next opening" })).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Previous opening" })).not.toBeInTheDocument();
     });
 
-    it("Next opening sends PATCH with openingIndex 1 and shows 2 / 3, then Previous opening goes back to 1 / 3", async () => {
+    it("Next opening sends PATCH with openingIndex 1 and shows Opening 2 of 3, then Previous opening goes back to 1", async () => {
       const fetchMock = stubOpenings();
       withClient(<ChatView chatId="chat1" />);
       await userEvent.click(await screen.findByRole("button", { name: "Next opening" }));
-      expect(await screen.findByText("2 / 3")).toBeInTheDocument();
+      expect(await screen.findByText("Opening 2 of 3")).toBeInTheDocument();
       expect(screen.getByText("You again?", { exact: false })).toBeInTheDocument();
       const patch = fetchMock.mock.calls.find(([url, init]) => url.endsWith("/opening") && init?.method === "PATCH");
       expect(JSON.parse(String(patch?.[1]?.body))).toEqual({ openingIndex: 1 });
       await userEvent.click(screen.getByRole("button", { name: "Previous opening" }));
-      expect(await screen.findByText("1 / 3")).toBeInTheDocument();
+      expect(await screen.findByText("Opening 1 of 3")).toBeInTheDocument();
     });
 
     it("the arrows are disabled while the PATCH runs", async () => {
@@ -439,7 +459,7 @@ describe("chat page", () => {
       await userEvent.click(await screen.findByRole("button", { name: "Next opening" }));
       await waitFor(() => expect(screen.getByRole("button", { name: "Next opening" })).toBeDisabled());
       finish();
-      expect(await screen.findByText("2 / 3")).toBeInTheDocument();
+      expect(await screen.findByText("Opening 2 of 3")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Next opening" })).toBeEnabled();
     });
 
@@ -456,21 +476,21 @@ describe("chat page", () => {
       withClient(<ChatView chatId="chat1" />);
       await userEvent.click(await screen.findByRole("button", { name: "Next opening" }));
       expect(await screen.findByText("The opening did not change. Try again.")).toBeInTheDocument();
-      expect(screen.getByText("1 / 3")).toBeInTheDocument();
+      expect(screen.getByText("Opening 1 of 3")).toBeInTheDocument();
     });
 
     it("no arrows when the chat has a user message, when the character has one opening, or when canSend is false", async () => {
       stubApi({ ...detail, opening: { index: 0, count: 3 } });
       const first = withClient(<ChatView chatId="chat1" />);
       expect(await screen.findByText("Hello")).toBeInTheDocument();
-      expect(screen.queryByText("1 / 3")).not.toBeInTheDocument();
+      expect(screen.queryByText("Opening 1 of 3")).not.toBeInTheDocument();
       first.unmount();
 
       stubApi({ ...openingOnly(0), opening: { index: 0, count: 1 } });
       const second = withClient(<ChatView chatId="chat1" />);
       expect(await screen.findByText("Hi!", { exact: false })).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Next opening" })).not.toBeInTheDocument();
-      expect(screen.queryByText("1 / 1")).not.toBeInTheDocument();
+      expect(screen.queryByText("Opening 1 of 1")).not.toBeInTheDocument();
       second.unmount();
 
       stubApi({ ...openingOnly(0), canSend: false });
@@ -584,7 +604,7 @@ describe("chat page", () => {
           return Response.json(view);
         }
         if (url.endsWith("/chats/chat1/choices") && init?.method === "POST") {
-          return Response.json({ choices: ["*nods* Yes.", "No.", "Maybe.", "Tell me more."] });
+          return Response.json({ choices: ["*nods* Yes.", "No.", "Tell me more."] });
         }
         if (url.endsWith("/chats/chat1/scenes") && init?.method === "POST") {
           return sceneAnswer();
@@ -605,6 +625,7 @@ describe("chat page", () => {
       await typeAndSend("How are you?");
       expect(await screen.findByText("Not enough energy")).toBeInTheDocument();
       expect(screen.getByText("A reply costs 2 energy. You have 1.5. Your energy refills at 8:00 AM.")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Use my own model" })).toBeInTheDocument();
       expect(screen.queryByText(/You sent many messages/)).not.toBeInTheDocument();
     });
 
@@ -629,6 +650,7 @@ describe("chat page", () => {
       await userEvent.click(await screen.findByRole("button", { name: "Generate scene, 5 energy" }));
       expect(await screen.findByText("Not enough energy")).toBeInTheDocument();
       expect(screen.getByText("A scene image costs 5 energy. You have 3. Your energy refills at 8:00 AM.")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Use my own model" })).not.toBeInTheDocument();
     });
 
     it("a fast error answer after a click keeps its toast on the screen", async () => {

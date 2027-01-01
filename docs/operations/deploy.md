@@ -168,14 +168,15 @@ Do the steps in this order. Each step needs the step before it.
 
 ## Add the starter characters
 
-The command adds 24 original fantasy characters, with an avatar for each one. The system account `wanderer` is the creator (ADR 0006).
+The command adds 78 original characters, with an avatar for each one. The system account `wanderer` is the creator (ADR 0006).
 Run it in the API container. Take a database backup first.
 
 1. Run `node dist/scripts/seed-starter-characters.js --dry-run`.
-   Expected: "The command would add 24 characters and skipped 0 that exist. 24 avatars would be added."
+   Expected: "The command would add 78 characters and skipped 0 that exist. 78 avatars would be added."
 2. Run `node dist/scripts/seed-starter-characters.js`.
-   Expected: "The command added 24 characters and skipped 0 that exist. 24 avatars were added."
-3. Open Discover. Expected: the 24 characters show, each with its avatar.
+   Expected: "The command added 78 characters and skipped 0 that exist. 78 avatars were added."
+   When the first 24 characters exist already, each command shows 54 added and 24 skipped.
+3. Open Discover. Expected: the characters show, each with its avatar.
 
 A second run adds no character. It adds only an avatar that is missing. To remove the characters, delete the user with the handle `wanderer`.
 
@@ -188,11 +189,11 @@ Run `pnpm smoke` first. It checks the health routes, the login page, and the hom
 3. Expected: the handle step opens. Pick a handle. Expected: the home page opens.
 4. In the browser developer tools, find the cookie `__Host-wanderer_session` on
    `wanderer-api.alienstro.xyz`. Expected: `HttpOnly`, `Secure`, `SameSite=Lax`, and no `Domain`.
-5. Click the model card at the foot of the sidebar (**Add a model**). Add a proxy with a real API
+5. Click **Add a model** in the top bar. Add a proxy with a real API
    key, then click **Test**.
    Expected: "The proxy answered" with the time.
 6. Open a character, pick an opening, and click **Start a new chat**. Send a message.
-   Expected: the reply streams in word by word, and four reply choices show above the text box.
+   Expected: the reply streams in word by word, and three reply choices show above the text box.
 
 ## Run locally
 

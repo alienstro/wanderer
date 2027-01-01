@@ -95,6 +95,26 @@ export function bioPreview(bio: string): string {
   return `${(space > 0 ? cut.slice(0, space) : cut).trimEnd()}…`;
 }
 
+/** The most characters of the opening preview on a card. It is about four lines on the stage of Discover. */
+export const OPENING_PREVIEW_MAX = 280;
+
+/**
+ * The start of the first opening for a card, on one line and cut at a word. It keeps the Markdown marks, so the web
+ * can show an action in italics. A cut inside *an action* gets its end mark back.
+ */
+export function openingPreview(opening: string): string {
+  const text = opening.replace(/\s+/g, " ").trim();
+  if (text.length <= OPENING_PREVIEW_MAX) {
+    return text;
+  }
+  // Two places stay free: one for the ellipsis and one for the end mark.
+  const cut = text.slice(0, OPENING_PREVIEW_MAX - 2);
+  const space = cut.lastIndexOf(" ");
+  const kept = (space > 0 ? cut.slice(0, space) : cut).trimEnd();
+  const open = (kept.match(/\*/g)?.length ?? 0) % 2 === 1;
+  return `${kept}…${open ? "*" : ""}`;
+}
+
 export type CharacterCard = {
   id: string;
   title: string;
@@ -107,6 +127,8 @@ export type CharacterCard = {
   creatorHandle: string;
   /** The short plain-text bio of bioPreview(). */
   bioPreview: string;
+  /** The start of the first opening, from openingPreview(). */
+  openingPreview: string;
 };
 
 export type CharacterDetail = CharacterCard & {

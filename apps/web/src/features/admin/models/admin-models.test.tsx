@@ -165,11 +165,11 @@ describe("AdminModels", () => {
     expect(within(first).getByText("global")).toBeTruthy();
     expect(within(first).getByText("0.41 energy")).toBeTruthy();
     expect(within(first).getByText("$0.0041")).toBeTruthy();
-    expect(within(first).getByRole("switch", { name: "On: Gemma" }).getAttribute("aria-checked")).toBe("true");
+    expect(within(first).getByRole("switch", { name: "On: Gemma" })).toBeChecked();
     expect((within(first).getByRole("radio", { name: "Default: Gemma" }) as HTMLInputElement).checked).toBe(true);
     const second = await row("Flint");
     expect(within(second).getByText("No price")).toBeTruthy();
-    expect(within(second).getByRole("switch", { name: "On: Flint" }).getAttribute("aria-checked")).toBe("false");
+    expect(within(second).getByRole("switch", { name: "On: Flint" })).not.toBeChecked();
   });
 
   it("the switch and the default radio send their changes, and a model with no price explains why it stays off", async () => {

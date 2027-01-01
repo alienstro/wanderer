@@ -6,8 +6,7 @@ export interface TabBarItem<Id extends string> {
 }
 
 /**
- * The tabs of a profile page in the v2 design: centered labels over a line, with a short slanted accent bar under the
- * picked tab. Each tab controls the panel with the id `${idPrefix}-${id}`, and has the id `${idPrefix}-${id}-tab`.
+ * The tabs of a profile page: centered labels, with an accent line under the picked tab. Each tab controls the panel with the id `${idPrefix}-${id}`, and has the id `${idPrefix}-${id}-tab`.
  */
 export function TabBar<Id extends string>({
   label,
@@ -23,7 +22,7 @@ export function TabBar<Id extends string>({
   onPick: (id: Id) => void;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="mt-8 flex w-full justify-center gap-8 border-b border-surface-2">
+    <div role="tablist" aria-label={label} className="flex w-full justify-center gap-7">
       {tabs.map((item) => {
         const on = item.id === current;
         return (
@@ -35,14 +34,10 @@ export function TabBar<Id extends string>({
             aria-selected={on}
             aria-controls={`${idPrefix}-${item.id}`}
             onClick={() => onPick(item.id)}
-            className={`relative inline-flex h-11 cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 ${on ? "text-[15px] font-bold text-white" : "text-sm font-medium text-subtle"}`}
+            className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-[17px] font-semibold ${on ? "text-text shadow-[inset_0_-2px_0_var(--color-accent)]" : "text-muted"}`}
           >
             {item.label}
-            {item.count !== undefined && <span className="text-xs font-medium text-subtle">{item.count}</span>}
-            <span
-              aria-hidden="true"
-              className={`absolute bottom-1.5 left-1/2 -ml-[11px] h-[3px] w-[22px] -skew-x-[20deg] rounded-sm ${on ? "bg-accent" : "bg-transparent"}`}
-            />
+            {item.count !== undefined && <span>({item.count})</span>}
           </button>
         );
       })}

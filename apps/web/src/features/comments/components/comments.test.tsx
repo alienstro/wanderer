@@ -61,7 +61,7 @@ describe("CharacterComments", () => {
     stubApi();
     withClient(<CharacterComments characterId="c1" />);
     expect(await screen.findByText("Great scenario!")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Comments 1" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "1 comment" })).toBeInTheDocument();
     expect(screen.getByText("@mira_fan")).toBeInTheDocument();
     expect(screen.getByText("Oct 21, 2026")).toBeInTheDocument();
   });
