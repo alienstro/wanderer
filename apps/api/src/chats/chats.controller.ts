@@ -18,7 +18,7 @@ import { ChoicesService } from "./choices.service.js";
 import { MemoryService } from "./memory.service.js";
 import { ReplyService } from "./reply.service.js";
 
-/** The limit of proxy calls for each user and route. */
+/** The limit of AI calls for each user and route. */
 const CALLS_EACH_MINUTE = 30;
 
 @Controller("chats")

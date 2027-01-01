@@ -6,6 +6,7 @@ import { type FormEvent, useState } from "react";
 import { ApiError, apiFetch } from "@/lib/api";
 import { Field, Switch } from "@/components/ui/form-field";
 import { RowSection } from "@/components/ui/row-section";
+import { PlanSection } from "@/features/billing";
 import { PersonasSection } from "@/features/personas";
 import { DeleteAccount } from "./delete-account";
 import { ModelList } from "./model-list";
@@ -75,6 +76,8 @@ export function SettingsView({ me }: { me: MeResponse }) {
       <RowSection title="Model" hint="This model writes the next reply in each chat.">
         <ModelList />
       </RowSection>
+
+      <PlanSection />
 
       <PersonasSection />
 

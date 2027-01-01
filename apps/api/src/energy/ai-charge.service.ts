@@ -1,10 +1,13 @@
 import { HttpException, Injectable } from "@nestjs/common";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import type { AiErrorCode } from "@wanderer/shared";
+import type { AiTarget } from "../ai/ai-client.js";
+import { paidId } from "../ai/openrouter-prices.js";
 import { sendAppEvent } from "../events/app-events.js";
 import { textEnergyPrice } from "../free-models/free-models.js";
 import type { EnergySettings, FreeModel, User } from "../generated/prisma/client.js";
 import { type EnergySpend, EnergyService, type SpendReason } from "./energy.service.js";
+import { paidTotal } from "./spend-plan.js";
 
 /** The errors of a free model call that come from the shared limits of the server key. */
 const SHARED_LIMIT_ERRORS = new Set<AiErrorCode>(["rate_limited", "usage_limit", "no_credit"]);
@@ -21,7 +24,7 @@ function textPrice(action: Exclude<SpendReason, "scene">, free: FreeModel, setti
   }
 }
 
-/** The energy rules of the AI actions that use a server key. An own model of the user costs no energy. */
+/** The energy rules of the AI actions. Each one uses a server key. */
 @Injectable()
 export class AiChargeService {
   constructor(
@@ -29,45 +32,54 @@ export class AiChargeService {
     private readonly emitter: EventEmitter2,
   ) {}
 
-  /** Takes the price of a text action on a free model before the call. Null for an own model. */
+  /** Takes the price of a text action on a free model before the call. */
   async chargeText(
     user: User,
-    free: FreeModel | null,
+    free: FreeModel,
     action: Exclude<SpendReason, "scene">,
     chatId: string,
-  ): Promise<EnergySpend | null> {
-    if (!free) {
-      return null;
-    }
+  ): Promise<EnergySpend> {
     const settings = await this.energy.settings();
-    await this.checkCap(user, settings);
-    return this.energy.spend(user.id, textPrice(action, free, settings), action, { chatId, freeModelId: free.id });
+    const dailyAllowed = await this.dailyAllowed(user, settings);
+    const price = textPrice(action, free, settings);
+    return this.energy.spend(user.id, price, action, { chatId, freeModelId: free.id }, { dailyAllowed });
   }
 
   /**
-   * Stops a free model call when the free model calls of all users today reached the daily cap. The cap is a little
-   * below the OpenRouter limit of the server key, so the users get a clear message, not a provider error.
+   * True when a spend can use the daily balance and the free model. When the free model calls of all users today
+   * reached the daily cap, only plan or pack energy can pay, and the call goes to the paid model. A user with no paid
+   * energy then gets 503 free_model_busy. The cap is a little below the OpenRouter limit of the server key, so the
+   * users get a clear message, not a provider error.
    */
-  async checkCap(user: User, settings: EnergySettings): Promise<void> {
-    if ((await this.energy.freeRequestsToday()) >= settings.freeDailyCap) {
-      await sendAppEvent(this.emitter, "free_model_busy", { userId: user.id, reason: "cap" });
-      throw new HttpException({ error: "free_model_busy" }, 503);
+  async dailyAllowed(user: User, settings: EnergySettings): Promise<boolean> {
+    if ((await this.energy.freeRequestsToday()) < settings.freeDailyCap) {
+      return true;
     }
+    const { balance, planEnergy, packEnergy } = await this.energy.balance(user.id);
+    if (paidTotal({ daily: balance, plan: planEnergy, pack: packEnergy }) > 0) {
+      return false;
+    }
+    await sendAppEvent(this.emitter, "free_model_busy", { userId: user.id, reason: "cap" });
+    throw new HttpException({ error: "free_model_busy" }, 503);
   }
 
-  /** Gives a spend back. It does nothing for an own model. */
-  async refund(spend: EnergySpend | null): Promise<void> {
-    if (spend) {
-      await this.energy.refund(spend);
-    }
+  /** The target of a free model call: the paid version of the model when plan or pack energy paid. */
+  targetFor(target: AiTarget, free: FreeModel, spend: EnergySpend): AiTarget {
+    return spend.paid ? { ...target, model: paidId(free.openrouterId) } : target;
+  }
+
+  /** Gives a spend back. */
+  async refund(spend: EnergySpend): Promise<void> {
+    await this.energy.refund(spend);
   }
 
   /**
    * The error code of a failed call for the user. On a free model, a 429 or a usage limit comes from the shared
-   * OpenRouter limit, so the user sees "free model is busy", and the admin overview counts an event.
+   * OpenRouter limit, so the user sees "free model is busy", and the admin overview counts an event. A call on the
+   * paid model that plan or pack energy paid does not use the shared limit, so it keeps its own code.
    */
-  async callError(code: AiErrorCode, user: User, free: FreeModel | null): Promise<AiErrorCode> {
-    if (!free || !SHARED_LIMIT_ERRORS.has(code)) {
+  async callError(code: AiErrorCode, user: User, free: FreeModel, spend: EnergySpend): Promise<AiErrorCode> {
+    if (spend.paid || !SHARED_LIMIT_ERRORS.has(code)) {
       return code;
     }
     await sendAppEvent(this.emitter, "free_model_busy", { userId: user.id, reason: code });

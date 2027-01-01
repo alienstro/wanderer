@@ -1,7 +1,6 @@
 import { z } from "zod";
-import { SCENE_MODEL_KEYS, type SceneModelKey } from "../chats/index.js";
+import { type AiErrorCode, SCENE_MODEL_KEYS, type SceneModelKey } from "../chats/index.js";
 import { energySchema, signedEnergySchema } from "../energy/index.js";
-import { PROXY_MODEL_MAX } from "../proxies/index.js";
 
 /** The largest markup in percent. */
 export const MARKUP_MAX = 1000;
@@ -41,7 +40,7 @@ const freeModelFields = {
 };
 
 /** An OpenRouter model id, such as google/gemma-4-31b-it:free. */
-export const openrouterIdSchema = z.string().trim().min(1).max(PROXY_MODEL_MAX);
+export const openrouterIdSchema = z.string().trim().min(1).max(200);
 
 /** POST /admin/energy/free-models */
 export const freeModelCreateSchema = z.object({
@@ -134,10 +133,16 @@ export interface AdminEnergyView {
   sceneModels: AdminSceneModel[];
 }
 
-/** POST /admin/energy/users/:id/adjust: add an amount (below 0 takes energy away), or set an exact balance. */
+/** The balances that an admin can change. Only a plan renewal sets the plan balance. */
+const adjustBucketSchema = z.enum(["daily", "pack"]).default("daily");
+
+/**
+ * POST /admin/energy/users/:id/adjust: add an amount (below 0 takes energy away), or set an exact balance. The change
+ * goes to the daily balance, or to the pack balance with `bucket: "pack"`.
+ */
 export const userEnergyAdjustSchema = z.discriminatedUnion("mode", [
-  z.object({ mode: z.literal("add"), amount: signedEnergySchema }),
-  z.object({ mode: z.literal("set"), amount: energySchema }),
+  z.object({ mode: z.literal("add"), amount: signedEnergySchema, bucket: adjustBucketSchema }),
+  z.object({ mode: z.literal("set"), amount: energySchema, bucket: adjustBucketSchema }),
 ]);
 
 export type UserEnergyAdjustInput = z.input<typeof userEnergyAdjustSchema>;
@@ -167,6 +172,9 @@ export interface AdminUserEnergy {
   dailyEnergy: number;
   /** The own daily amount. Null means the daily energy of the settings. */
   ownDailyEnergy: number | null;
+  /** The plan and pack balances. The daily refill does not change them. */
+  planEnergy: number;
+  packEnergy: number;
 }
 
 /** GET /admin/energy/users: one page of users, the newest first. A page after the last one has no users. */
@@ -188,6 +196,10 @@ export const ENERGY_REASON_LABELS = {
   refund: "Refund",
   refill: "Daily refill",
   admin: "Admin change",
+  purchase: "Energy pack",
+  plan_grant: "Plan energy",
+  plan_reset: "Plan energy ended",
+  reversal: "Refunded pack",
 } as const;
 
 export type EnergyReasonName = keyof typeof ENERGY_REASON_LABELS;
@@ -199,3 +211,8 @@ export interface AdminEnergyEntry {
   reason: EnergyReasonName;
   createdAt: string;
 }
+
+/** POST /admin/energy/free-models/test: one short call to a model. */
+export type ModelTestResult =
+  | { ok: true; reply: string; latencyMs: number }
+  | { ok: false; error: AiErrorCode; message: string };

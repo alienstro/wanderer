@@ -2,10 +2,10 @@ import { promises as dns, type LookupAddress, type LookupOptions } from "node:dn
 import type { LookupFunction } from "node:net";
 import ipaddr from "ipaddr.js";
 
-/** A proxy URL or one of its addresses can reach a private network. The API sends no request. */
+/** A URL or one of its addresses can reach a private network. The API sends no request. */
 export class BlockedUrlError extends Error {
   constructor() {
-    super("The proxy URL is not allowed");
+    super("The URL is not allowed");
     this.name = "BlockedUrlError";
   }
 }
@@ -35,8 +35,8 @@ function isLocalName(host: string): boolean {
   return name === "localhost" || name.endsWith(".localhost");
 }
 
-/** The check of a proxy URL without DNS: https only, no localhost name, and no blocked IP literal. */
-export function assertProxyUrl(value: string): void {
+/** The check of a URL without DNS: https only, no localhost name, and no blocked IP literal. */
+export function assertSafeUrl(value: string): void {
   let url: URL;
   try {
     url = new URL(value);

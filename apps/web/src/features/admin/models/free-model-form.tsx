@@ -1,12 +1,12 @@
 "use client";
 
-import type { AdminFreeModel, ProxyTestResult } from "@wanderer/shared";
+import type { AdminFreeModel, ModelTestResult } from "@wanderer/shared";
 import { type FormEvent, useState } from "react";
 import { Field } from "@/components/ui/form-field";
 import { adminErrorText, optionalNumber } from "@/features/admin/admin-energy";
 import { apiFetch } from "@/lib/api";
 
-function TestResult({ result }: { result: ProxyTestResult | "running" }) {
+function TestResult({ result }: { result: ModelTestResult | "running" }) {
   if (result === "running") {
     return <p className="m-0 text-muted">Testing…</p>;
   }
@@ -20,9 +20,9 @@ function TestResult({ result }: { result: ProxyTestResult | "running" }) {
 }
 
 /** Sends one short call to the model with the server key. A failed call is a result, not an error. */
-async function testModel(openrouterId: string): Promise<ProxyTestResult> {
+async function testModel(openrouterId: string): Promise<ModelTestResult> {
   try {
-    return await apiFetch<ProxyTestResult>("/admin/energy/free-models/test", {
+    return await apiFetch<ModelTestResult>("/admin/energy/free-models/test", {
       method: "POST",
       body: JSON.stringify({ openrouterId }),
     });
@@ -95,7 +95,7 @@ export function FreeModelForm({ model, onSaved, onCancel }: { model?: AdminFreeM
   const [state, setState] = useState(() => initialState(model));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [test, setTest] = useState<ProxyTestResult | "running" | null>(null);
+  const [test, setTest] = useState<ModelTestResult | "running" | null>(null);
   const [removing, setRemoving] = useState(false);
   const set = (change: Partial<FormState>) => setState((current) => ({ ...current, ...change }));
   const title = model ? `Edit ${model.displayName}` : "Add a model";

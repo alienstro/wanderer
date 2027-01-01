@@ -1,16 +1,12 @@
 import { ConflictException, Injectable } from "@nestjs/common";
 import { type MeResponse, suggestHandle, type UpdateMeRequest } from "@wanderer/shared";
+import { BillingService } from "../billing/billing.service.js";
 import { deleteCommentsOf } from "../comments/comments.service.js";
 import { Prisma, type User } from "../generated/prisma/client.js";
 import { FilesService } from "../files/files.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 
-/** The fields of the active proxy that the model card shows. */
-export const activeProxySelect = { select: { id: true, name: true, model: true } } as const;
-
-type ActiveProxy = MeResponse["activeProxy"];
-
-export function toMeResponse(user: User, activeProxy: ActiveProxy): MeResponse {
+export function toMeResponse(user: User): MeResponse {
   return {
     id: user.id,
     name: user.name,
@@ -20,17 +16,8 @@ export function toMeResponse(user: User, activeProxy: ActiveProxy): MeResponse {
     role: user.role,
     replyChoicesOn: user.replyChoicesOn,
     replyChoicesPrompt: user.replyChoicesPrompt,
-    activeProxy,
     suggestedHandle: user.handle === null ? suggestHandle(user.email) : null,
   };
-}
-
-/**
- * Makes a new proxy the active proxy when the user has no active proxy. The proxies module calls it inside the
- * transaction that saves the proxy. The me module owns the profile columns of users (docs/architecture.md).
- */
-export async function activateFirstProxy(tx: Prisma.TransactionClient, userId: string, proxyId: string): Promise<void> {
-  await tx.user.updateMany({ where: { id: userId, activeProxyId: null }, data: { activeProxyId: proxyId } });
 }
 
 @Injectable()
@@ -38,14 +25,16 @@ export class MeService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly files: FilesService,
+    private readonly billing: BillingService,
   ) {}
 
   /**
    * Deletes the account. The cascades remove the characters, chats, comments, proxies, sessions, and file rows.
    * The comments first leave the comment counts. Reports by the user and about their characters stay without
-   * the link. The file bytes go last.
+   * the link. The paid plan ends first, so nobody pays for a deleted account. The file bytes go last.
    */
   async remove(user: User): Promise<void> {
+    await this.billing.cancelPlans(user.id);
     const paths = await this.files.pathsOf(user.id);
     await this.prisma.$transaction(async (tx) => {
       await deleteCommentsOf(tx, user.id);
@@ -54,22 +43,9 @@ export class MeService {
     await this.files.removeBytes(paths);
   }
 
-  /** The /me answer of the user, with the active proxy for the model card. */
-  async toResponse(user: User): Promise<MeResponse> {
-    const activeProxy = user.activeProxyId
-      ? await this.prisma.proxy.findUnique({ where: { id: user.activeProxyId }, ...activeProxySelect })
-      : null;
-    return toMeResponse(user, activeProxy);
-  }
-
-  /** Makes a proxy the active proxy. The caller checks that the user owns the proxy. */
-  setActiveProxy(userId: string, proxyId: string): Promise<User> {
-    return this.prisma.user.update({ where: { id: userId }, data: { activeProxyId: proxyId } });
-  }
-
-  /** Picks a free model and clears the active proxy, so that the next reply uses the free model. */
+  /** Picks a free model. The next reply uses it. */
   setFreeModel(userId: string, freeModelId: string): Promise<User> {
-    return this.prisma.user.update({ where: { id: userId }, data: { freeModelId, activeProxyId: null } });
+    return this.prisma.user.update({ where: { id: userId }, data: { freeModelId } });
   }
 
   /**
@@ -85,9 +61,8 @@ export class MeService {
           replyChoicesOn: request.replyChoicesOn,
           replyChoicesPrompt: request.replyChoicesPrompt,
         },
-        include: { activeProxy: activeProxySelect },
       });
-      return toMeResponse(user, user.activeProxy);
+      return toMeResponse(user);
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
         throw new ConflictException({ error: "handle_taken" });

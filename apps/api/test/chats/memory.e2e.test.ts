@@ -5,9 +5,10 @@ import { AI_CLIENT_FACTORY } from "../../src/ai/ai-client.js";
 import { PrismaService } from "../../src/prisma/prisma.service.js";
 import { createTestApp } from "../support/app.js";
 import { createCharacter } from "../support/characters.js";
-import { addProxy, postStream, startChat } from "../support/chat-stream.js";
-import { WEB_ORIGIN } from "../support/env.js";
+import { postStream, startChat } from "../support/chat-stream.js";
+import { testEnv, WEB_ORIGIN } from "../support/env.js";
 import { type FakeAiServer, startFakeAiServer, UnguardedAiClientFactory } from "../support/fake-ai-server.js";
+import { SERVER_KEY, useFreeModel } from "../support/free-models.js";
 import { type TestUser, userWithSession } from "../support/users.js";
 
 describe("chat memory", () => {
@@ -43,7 +44,7 @@ describe("chat memory", () => {
 
   beforeAll(async () => {
     fake = await startFakeAiServer();
-    app = await createTestApp({ overrides: [{ token: AI_CLIENT_FACTORY, useValue: new UnguardedAiClientFactory(fake.url) }] });
+    app = await createTestApp({ env: testEnv({ OPENROUTER_API_KEY: SERVER_KEY }), overrides: [{ token: AI_CLIENT_FACTORY, useValue: new UnguardedAiClientFactory(fake.url) }] });
     prisma = app.get(PrismaService);
   });
 
@@ -53,7 +54,7 @@ describe("chat memory", () => {
     await prisma.user.deleteMany();
     user = await userWithSession(app, 1);
     chatId = await startChat(app, user, await createCharacter(app, user.cookie));
-    await addProxy(app, user);
+    await useFreeModel(app);
   });
 
   afterAll(async () => {
@@ -146,7 +147,7 @@ describe("chat memory", () => {
     expect(sent).not.toContain("r2 short");
   });
 
-  it("summarize gives the saved memory and makes no proxy call when the memory covers each message", async () => {
+  it("summarize gives the saved memory and makes no model call when the memory covers each message", async () => {
     await addLongMessages(2);
     await prisma.chat.update({ where: { id: chatId }, data: { memory: "Facts.", memoryThroughPosition: 2 } });
     const count = fake.requests.length;
@@ -154,12 +155,11 @@ describe("chat memory", () => {
     expect(fake.requests.length).toBe(count);
   });
 
-  it("summarize gives 502 with the code for a proxy error, and 404 for another user", async () => {
+  it("summarize gives 502 with the code for an AI error, and 404 for another user", async () => {
     await addLongMessages(30);
     fake.next({ status: 401 });
     expect((await summarize().expect(502)).body).toEqual({ error: "invalid_key" });
     const other = await userWithSession(app, 2);
-    await addProxy(app, other);
     await summarize(other).expect(404);
   });
 

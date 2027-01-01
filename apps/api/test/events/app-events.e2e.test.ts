@@ -2,20 +2,19 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { AI_CLIENT_FACTORY } from "../../src/ai/ai-client.js";
-import { MODEL_LIST_CLIENT } from "../../src/ai/model-list.js";
 import { AuthService } from "../../src/auth/auth.service.js";
 import { REPLY_TIMING } from "../../src/chats/reply.service.js";
 import { PrismaService } from "../../src/prisma/prisma.service.js";
 import { createTestApp } from "../support/app.js";
 import { createCharacter } from "../support/characters.js";
-import { addProxy, listen, openStream, postStream, startChat, waitFor } from "../support/chat-stream.js";
-import { WEB_ORIGIN } from "../support/env.js";
+import { listen, openStream, postStream, startChat, waitFor } from "../support/chat-stream.js";
+import { testEnv, WEB_ORIGIN } from "../support/env.js";
 import {
   type FakeAiServer,
   startFakeAiServer,
   UnguardedAiClientFactory,
-  UnguardedModelListClient,
 } from "../support/fake-ai-server.js";
+import { SERVER_KEY, useFreeModel } from "../support/free-models.js";
 import { type TestUser, userWithSession } from "../support/users.js";
 
 describe("app events", () => {
@@ -34,10 +33,9 @@ describe("app events", () => {
 
   beforeAll(async () => {
     fake = await startFakeAiServer();
-    app = await createTestApp({
+    app = await createTestApp({ env: testEnv({ OPENROUTER_API_KEY: SERVER_KEY }),
       overrides: [
         { token: AI_CLIENT_FACTORY, useValue: new UnguardedAiClientFactory(fake.url) },
-        { token: MODEL_LIST_CLIENT, useValue: new UnguardedModelListClient(fake.url) },
         { token: REPLY_TIMING, useValue: { firstPieceMs: 300, totalMs: 1_000, heartbeatMs: 50 } },
       ],
     });
@@ -51,7 +49,7 @@ describe("app events", () => {
     user = await userWithSession(app, 1);
     characterId = await createCharacter(app, user.cookie);
     chatId = await startChat(app, user, characterId);
-    await addProxy(app, user);
+    await useFreeModel(app);
   });
 
   afterAll(async () => {
@@ -103,18 +101,6 @@ describe("app events", () => {
     fake.next({ status: 401 });
     await post(`/chats/${chatId}/memory/summarize`).expect(502);
     expect(await events()).toEqual([{ type: "summary_failed", userId: user.user.id, characterId, reason: "invalid_key" }]);
-  });
-
-  it("a failed proxy test and a failed model list record their codes with no character", async () => {
-    const proxy = await prisma.proxy.findFirstOrThrow({ where: { userId: user.user.id } });
-    fake.next({ status: 401 });
-    await post(`/proxies/${proxy.id}/test`).expect(200);
-    fake.next({ status: 401 });
-    await post("/proxies/models", { baseUrl: "https://api.example.com/v1", apiKey: "sk-test-3f9a" }).expect(200);
-    expect(await events()).toEqual([
-      { type: "proxy_test_failed", userId: user.user.id, characterId: null, reason: "invalid_key" },
-      { type: "model_list_failed", userId: user.user.id, characterId: null, reason: "invalid_key" },
-    ]);
   });
 
   it("a login records login", async () => {

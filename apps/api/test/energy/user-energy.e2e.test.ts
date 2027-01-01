@@ -5,7 +5,7 @@ import { AI_CLIENT_FACTORY } from "../../src/ai/ai-client.js";
 import { PrismaService } from "../../src/prisma/prisma.service.js";
 import { createTestApp } from "../support/app.js";
 import { createCharacter } from "../support/characters.js";
-import { addProxy, postStream, startChat } from "../support/chat-stream.js";
+import { postStream, startChat } from "../support/chat-stream.js";
 import { testEnv, WEB_ORIGIN } from "../support/env.js";
 import { type FakeAiServer, startFakeAiServer, UnguardedAiClientFactory } from "../support/fake-ai-server.js";
 import { addFreeModel, resetEnergySettings, SERVER_KEY } from "../support/free-models.js";
@@ -52,22 +52,18 @@ describe("energy and free models for users", () => {
     expect(res.body).toEqual({
       balance: 20,
       dailyEnergy: 20,
+      planEnergy: 0,
+      packEnergy: 0,
       nextRefillAt: tomorrow.toISOString(),
-      model: "free",
       freeModelName: "Gemma",
       prices: { reply: 0.34, choices: 0, memory: 1, scene: 0.3 },
     });
   });
 
-  it("a user with an own model pays nothing for text, and the scene price stays", async () => {
-    await addFreeModel(prisma, { isDefault: true });
-    await addProxy(app, user);
+  it("GET /energy gives the plan and pack energy", async () => {
+    await prisma.user.update({ where: { id: user.user.id }, data: { planEnergy: 30_000, packEnergy: 1250 } });
 
-    expect((await get("/energy").expect(200)).body).toMatchObject({
-      model: "own",
-      freeModelName: null,
-      prices: { reply: 0, choices: 0, memory: 0, scene: 0.3 },
-    });
+    expect((await get("/energy").expect(200)).body).toMatchObject({ balance: 20, planEnergy: 300, packEnergy: 12.5 });
   });
 
   it("lists the enabled free models with their prices, and marks the active one", async () => {
@@ -79,10 +75,9 @@ describe("energy and free models for users", () => {
     ]);
   });
 
-  it("a user picks a free model, and the next reply uses it instead of the own model", async () => {
+  it("a user picks a free model, and the next reply uses it", async () => {
     await addFreeModel(prisma, { isDefault: true });
     const llama = await addFreeModel(prisma, { openrouterId: "meta/llama:free", displayName: "Llama", manualEnergyPrice: 50 });
-    await addProxy(app, user);
 
     const list = await post(`/free-models/${llama.id}/activate`).expect(200);
 
@@ -90,7 +85,7 @@ describe("energy and free models for users", () => {
     const chatId = await startChat(app, user, await createCharacter(app, user.cookie));
     await postStream(app, user, `/chats/${chatId}/messages`, { content: "Hi" }).expect(200);
     expect(fake.requests.at(-1)?.body.model).toBe("meta/llama:free");
-    expect((await get("/energy").expect(200)).body).toMatchObject({ balance: 19.5, model: "free" });
+    expect((await get("/energy").expect(200)).body).toMatchObject({ balance: 19.5 });
   });
 
   it("a model that is off cannot be picked", async () => {

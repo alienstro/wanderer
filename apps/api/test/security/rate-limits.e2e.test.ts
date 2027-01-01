@@ -5,9 +5,10 @@ import { AI_CLIENT_FACTORY } from "../../src/ai/ai-client.js";
 import { PrismaService } from "../../src/prisma/prisma.service.js";
 import { createTestApp } from "../support/app.js";
 import { createCharacter } from "../support/characters.js";
-import { addProxy, postStream, startChat } from "../support/chat-stream.js";
-import { WEB_ORIGIN } from "../support/env.js";
+import { postStream, startChat } from "../support/chat-stream.js";
+import { testEnv, WEB_ORIGIN } from "../support/env.js";
 import { type FakeAiServer, startFakeAiServer, UnguardedAiClientFactory } from "../support/fake-ai-server.js";
+import { SERVER_KEY, useFreeModel } from "../support/free-models.js";
 import { type TestUser, userWithSession } from "../support/users.js";
 
 const THREE = '["Yes", "No", "Maybe"]';
@@ -24,7 +25,6 @@ describe("per-user rate limits", () => {
     request(app.getHttpServer()).post(path).set("Origin", WEB_ORIGIN).set("Cookie", user.cookie);
 
   async function chatFor(user: TestUser): Promise<string> {
-    await addProxy(app, user);
     return startChat(app, user, characterId);
   }
 
@@ -39,7 +39,7 @@ describe("per-user rate limits", () => {
 
   beforeAll(async () => {
     fake = await startFakeAiServer();
-    app = await createTestApp({ overrides: [{ token: AI_CLIENT_FACTORY, useValue: new UnguardedAiClientFactory(fake.url) }] });
+    app = await createTestApp({ env: testEnv({ OPENROUTER_API_KEY: SERVER_KEY }), overrides: [{ token: AI_CLIENT_FACTORY, useValue: new UnguardedAiClientFactory(fake.url) }] });
     prisma = app.get(PrismaService);
   });
 
@@ -48,6 +48,7 @@ describe("per-user rate limits", () => {
     one = await userWithSession(app, 1);
     two = await userWithSession(app, 2);
     characterId = await createCharacter(app, one.cookie);
+    await useFreeModel(app);
   });
 
   afterAll(async () => {
@@ -76,15 +77,5 @@ describe("per-user rate limits", () => {
       await post(one, `/chats/${chatId}/choices`).expect(200);
     }
     await post(one, `/chats/${chatId}/choices`).expect(429);
-  });
-
-  it("the 11th proxy Test in one minute gives 429", async () => {
-    await addProxy(app, one);
-    const proxies = await request(app.getHttpServer()).get("/proxies").set("Cookie", one.cookie).expect(200);
-    const id = (proxies.body as Array<{ id: string }>)[0]!.id;
-    for (let i = 0; i < 10; i++) {
-      await post(one, `/proxies/${id}/test`).expect(200);
-    }
-    await post(one, `/proxies/${id}/test`).expect(429);
   });
 });

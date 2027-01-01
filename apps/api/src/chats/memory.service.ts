@@ -6,7 +6,7 @@ import { aiErrorLogFields, toAiError } from "../ai/ai-errors.js";
 import { AiChargeService } from "../energy/ai-charge.service.js";
 import { sendAppEvent } from "../events/app-events.js";
 import type { Message, User } from "../generated/prisma/client.js";
-import { ProxiesService } from "../proxies/proxies.service.js";
+import { FreeModelsService } from "../free-models/free-models.service.js";
 import { ChatsService } from "./chats.service.js";
 import { buildSummaryPrompt, promptUser, summaryInputTokens, windowStart } from "./prompt.js";
 
@@ -37,7 +37,7 @@ export class MemoryService {
 
   constructor(
     private readonly chats: ChatsService,
-    private readonly proxies: ProxiesService,
+    private readonly freeModels: FreeModelsService,
     private readonly emitter: EventEmitter2,
     private readonly charge: AiChargeService,
     @Inject(AI_CLIENT_FACTORY) private readonly clients: AiClientFactory,
@@ -54,10 +54,10 @@ export class MemoryService {
     if (!parsed.success || (parsed.data.throughPosition ?? 0) > lastPosition) {
       throw new BadRequestException({ error: "invalid_memory" });
     }
-    const { target, customPrompt, contextTokens, free } = await this.proxies.loadTarget(user);
+    const { target, contextTokens, free } = await this.freeModels.loadTarget(user);
     const memory = parsed.data.memory ?? chat.memory;
     const through = parsed.data.throughPosition === undefined ? chat.memoryThroughPosition : parsed.data.throughPosition;
-    const input = { character, customPrompt, contextTokens, memory, ...promptUser(chat, user), history };
+    const input = { character, contextTokens, memory, ...promptUser(chat, user), history };
     const isNew = (message: (typeof history)[number]) => through === null || message.position > through;
     // The old messages come first, because the reply prompt no longer has them. When the whole chat still fits in
     // the history, the draft uses the recent messages, so a press on Summarize always has something to summarize.
@@ -70,19 +70,20 @@ export class MemoryService {
     }
     // Only a draft that calls the model costs energy. Each failure below gives the energy back.
     const spend = await this.charge.chargeText(user, free, "memory", chat.id);
+    const call = this.charge.targetFor(target, free, spend);
     let text: string;
     try {
       const completion = await this.clients
-        .create(target)
+        .create(call)
         .chat.completions.create(
-          { model: target.model, messages: buildSummaryPrompt({ ...input, history: sent }), max_tokens: SUMMARY_MAX_TOKENS },
+          { model: call.model, messages: buildSummaryPrompt({ ...input, history: sent }), max_tokens: SUMMARY_MAX_TOKENS },
           { timeout: SUMMARY_TIMEOUT_MS },
         );
       text = completion.choices[0]?.message.content?.trim() ?? "";
     } catch (error) {
-      this.logger.warn({ msg: "Proxy summary failed", ...aiErrorLogFields(error) });
+      this.logger.warn({ msg: "AI summary failed", ...aiErrorLogFields(error) });
       await this.charge.refund(spend);
-      const code = await this.charge.callError(toAiError(error), user, free);
+      const code = await this.charge.callError(toAiError(error), user, free, spend);
       await sendAppEvent(this.emitter, "summary_failed", { userId: user.id, characterId: chat.characterId, reason: code });
       throw new HttpException({ error: code }, 502);
     }

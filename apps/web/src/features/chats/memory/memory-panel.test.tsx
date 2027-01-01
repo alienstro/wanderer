@@ -116,11 +116,11 @@ describe("MemoryButton", () => {
     expect(await screen.findByText("No new messages to summarize.")).toBeTruthy();
   });
 
-  it("a proxy error shows the error text", async () => {
+  it("an AI error shows the error text", async () => {
     stubFetch({ status: 502, body: { error: "invalid_key" } });
     await openPanel();
     await userEvent.click(screen.getByRole("button", { name: "Summarize" }));
-    expect(await screen.findByText("The proxy refused the API key.")).toBeTruthy();
+    expect(await screen.findByText("The AI service refused the API key.")).toBeTruthy();
   });
 
   it("Summarize sends the unsaved text, and a second Summarize also sends the draft marker", async () => {
@@ -142,8 +142,9 @@ describe("MemoryButton", () => {
     const energy: EnergyView = {
       balance: 0.5,
       dailyEnergy: 50,
+      planEnergy: 0,
+      packEnergy: 0,
       nextRefillAt: REFILL,
-      model: "free",
       freeModelName: "Gemma",
       prices: { reply: 2, choices: 0.5, memory: 1, scene: 5 },
     };
@@ -156,7 +157,7 @@ describe("MemoryButton", () => {
     function stubEnergy(summary: Answer) {
       const fetchMock = vi.fn(async (url: string) => {
         if (url.endsWith("/me")) {
-          return Response.json({ id: "u1", activeProxy: null });
+          return Response.json({ id: "u1" });
         }
         if (url.endsWith("/energy")) {
           return Response.json(energy);

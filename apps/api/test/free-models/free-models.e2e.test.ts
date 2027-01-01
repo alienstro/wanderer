@@ -37,7 +37,7 @@ describe("free models", () => {
     await resetEnergySettings(prisma);
     clients.factory.targets.length = 0;
     user = await userWithSession(app, 1);
-    chatId = await startChat(app, user, await createCharacter(app, user.cookie));
+    chatId = await startChat(app, user, await createCharacter(app, user.cookie, { isPublic: false }));
   });
 
   afterAll(async () => {
@@ -83,7 +83,7 @@ describe("free models", () => {
 
     const res = await send().expect(409);
 
-    expect(JSON.parse(res.body as string)).toEqual({ error: "no_active_proxy" });
+    expect(JSON.parse(res.body as string)).toEqual({ error: "no_model" });
   });
 });
 
@@ -101,15 +101,15 @@ describe("free models with no server key", () => {
     await app.close();
   });
 
-  it("a new user gets 409 no_active_proxy, as before", async () => {
+  it("a new user gets 409 no_model", async () => {
     await prisma.user.deleteMany();
     await prisma.freeModel.deleteMany();
     await addFreeModel(prisma, { isDefault: true });
     const user = await userWithSession(app, 1);
-    const chatId = await startChat(app, user, await createCharacter(app, user.cookie));
+    const chatId = await startChat(app, user, await createCharacter(app, user.cookie, { isPublic: false }));
 
     const res = await postStream(app, user, `/chats/${chatId}/messages`, { content: "Hi" }).expect(409);
 
-    expect(JSON.parse(res.body as string)).toEqual({ error: "no_active_proxy" });
+    expect(JSON.parse(res.body as string)).toEqual({ error: "no_model" });
   });
 });

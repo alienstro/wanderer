@@ -8,7 +8,7 @@ import { AiChargeService } from "../energy/ai-charge.service.js";
 import { sendAppEvent } from "../events/app-events.js";
 import type { Message, User } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
-import { ProxiesService } from "../proxies/proxies.service.js";
+import { FreeModelsService } from "../free-models/free-models.service.js";
 import { ChatLocks } from "./chat-locks.js";
 import { ChatsService, toMessageView } from "./chats.service.js";
 import { buildReplyPrompt, promptUser } from "./prompt.js";
@@ -55,7 +55,7 @@ export class ReplyService {
     private readonly locks: ChatLocks,
     private readonly prisma: PrismaService,
     private readonly chats: ChatsService,
-    private readonly proxies: ProxiesService,
+    private readonly freeModels: FreeModelsService,
     private readonly emitter: EventEmitter2,
     private readonly charge: AiChargeService,
     @Inject(AI_CLIENT_FACTORY) private readonly clients: AiClientFactory,
@@ -72,12 +72,12 @@ export class ReplyService {
     await this.locks.run(input.user.id, input.chatId, () => this.streamOwned(input, content));
   }
 
-  /** Loads the chat and the proxy, then streams the reply. The caller holds the lock of the chat. */
+  /** Loads the chat and the model, then streams the reply. The caller holds the lock of the chat. */
   private async streamOwned(input: ReplyInput, content: string | null): Promise<void> {
     const { user, res, mode } = input;
     const { chat, character, history } = await this.chats.loadForReply(input.chatId, user);
     const replaced = mode.kind === "regenerate" ? regenerateTarget(history) : null;
-    const { target, customPrompt, contextTokens, free } = await this.proxies.loadTarget(user);
+    const { target, contextTokens, free } = await this.freeModels.loadTarget(user);
     // The spend comes before the SSE headers, so a low balance or a full cap gives a JSON error.
     const spend = await this.charge.chargeText(user, free, "reply", chat.id);
     let sse: SseWriter | null = null;
@@ -93,13 +93,12 @@ export class ReplyService {
       sse.send({ type: "start", userMessage: userMessage && toMessageView(userMessage) });
       const prompt = buildReplyPrompt({
         character,
-        customPrompt,
         contextTokens,
         memory: chat.memory,
         ...promptUser(chat, user),
         history: promptHistory,
       });
-      const result = await this.generate(target, prompt, res, sse);
+      const result = await this.generate(this.charge.targetFor(target, free, spend), prompt, res, sse);
       // An empty result keeps the old reply. Only a reply with text replaces it.
       const reply = result.text.trim()
         ? replaced
@@ -112,7 +111,7 @@ export class ReplyService {
       if (!replied && !result.clientGone) {
         await this.charge.refund(spend);
       }
-      const error = result.error && (await this.charge.callError(result.error, user, free));
+      const error = result.error && (await this.charge.callError(result.error, user, free, spend));
       // A Stop of the user is not a failure, so it gives no error and no event.
       if (error) {
         await sendAppEvent(this.emitter, "ai_reply_failed", { userId: user.id, characterId: chat.characterId, reason: error });
@@ -148,7 +147,7 @@ export class ReplyService {
     return parsed.data.content;
   }
 
-  /** Calls the proxy with a stream and sends each piece. A Stop or a time limit aborts the call. */
+  /** Calls the model with a stream and sends each piece. A Stop or a time limit aborts the call. */
   private async generate(
     target: AiTarget,
     messages: ReturnType<typeof buildReplyPrompt>,
@@ -188,7 +187,7 @@ export class ReplyService {
       }
     } catch (caught) {
       if (reason === null) {
-        this.logger.warn({ msg: "Proxy reply failed", ...aiErrorLogFields(caught) });
+        this.logger.warn({ msg: "AI reply failed", ...aiErrorLogFields(caught) });
         error = toAiError(caught);
       }
     } finally {

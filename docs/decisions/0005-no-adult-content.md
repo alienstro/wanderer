@@ -4,6 +4,9 @@
 - Status: Accepted
 - Issue: #86
 
+**Note (2027-01-01):** Dodo Payments takes the place of Paddle ([ADR 0008](0008-dodo-payments-billing.md)).
+Its policy also prohibits adult content, so this decision stays.
+
 ## Context
 
 Wanderer had an 18+ category. A creator marked a character 18+, and a user saw it only after an age
@@ -43,7 +46,7 @@ account.
 ## Result
 
 - Paddle can review the account.
-- The prompt rule does not stop each case. A user can use their own model and their own custom
-  prompt. The Report button and the admin stay the controls. A moderation check on each reply is a
+- The prompt rule does not stop each case. A model can ignore the rule. The Report button and the admin stay the controls. A moderation check on each reply is a
   possible later step.
 - The delete cannot be undone. Take a database backup before the command runs on production.
+- Since 2027-01-01, a safety model checks each public character ([ADR 0009](0009-content-check-on-publish.md)).

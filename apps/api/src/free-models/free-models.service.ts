@@ -1,5 +1,6 @@
 import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { type EnergyView, type FreeModelView, toEnergy } from "@wanderer/shared";
+import { type EnergyView, type FreeModelView, REPLY_PROMPT_TOKENS, toEnergy } from "@wanderer/shared";
+import type { AiTarget } from "../ai/ai-client.js";
 import { isUuid } from "../common/uuid.js";
 import { ENV, type Env } from "../config/env.js";
 import { EnergyService } from "../energy/energy.service.js";
@@ -7,9 +8,16 @@ import type { FreeModel, User } from "../generated/prisma/client.js";
 import { MeService } from "../me/me.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { sceneEnergyPrice } from "../scenes/scene-models.js";
-import { chooseFreeModel, isUsable, textEnergyPrice } from "./free-models.js";
+import { chooseFreeModel, isUsable, OPENROUTER_CHAT_URL, textEnergyPrice } from "./free-models.js";
 
 const NOT_FOUND = { error: "not_found" };
+
+/** The data for one AI call. */
+export interface LoadedTarget {
+  target: AiTarget;
+  contextTokens: number;
+  free: FreeModel;
+}
 
 /** The free models that a user can pick, and the energy view of the user. */
 @Injectable()
@@ -21,7 +29,7 @@ export class FreeModelsService {
     @Inject(ENV) private readonly env: Env,
   ) {}
 
-  /** The free model of a user with no own model, or null when the free models are off or none is usable. */
+  /** The free model of a user, or null when the free models are off or none is usable. */
   async forUser(user: User): Promise<FreeModel | null> {
     if (!this.env.OPENROUTER_API_KEY) {
       return null;
@@ -35,6 +43,20 @@ export class FreeModelsService {
     return chooseFreeModel(models, user.freeModelId, settings);
   }
 
+  /** The model and the server key for one call. With no usable model, it throws 409 no_model. */
+  async loadTarget(user: User): Promise<LoadedTarget> {
+    const apiKey = this.env.OPENROUTER_API_KEY;
+    const free = await this.forUser(user);
+    if (!apiKey || !free) {
+      throw new ConflictException({ error: "no_model" });
+    }
+    return {
+      target: { endpoint: OPENROUTER_CHAT_URL, apiKey, model: free.openrouterId },
+      contextTokens: REPLY_PROMPT_TOKENS,
+      free,
+    };
+  }
+
   /** The usable free models, in the order of the admin page. */
   async list(user: User): Promise<FreeModelView[]> {
     if (!this.env.OPENROUTER_API_KEY) {
@@ -44,7 +66,7 @@ export class FreeModelsService {
       this.prisma.freeModel.findMany({ where: { enabled: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] }),
       this.energy.settings(),
     ]);
-    const active = user.activeProxyId ? null : chooseFreeModel(models, user.freeModelId, settings);
+    const active = chooseFreeModel(models, user.freeModelId, settings);
     return models
       .filter((model) => isUsable(model, settings))
       .map((model) => ({
@@ -56,7 +78,7 @@ export class FreeModelsService {
       }));
   }
 
-  /** Picks a free model. The next reply uses it, also when the user has own models. */
+  /** Picks a free model. The next reply uses it. */
   async activate(user: User, id: string): Promise<FreeModelView[]> {
     if (!this.env.OPENROUTER_API_KEY) {
       throw new ConflictException({ error: "free_models_off" });
@@ -71,17 +93,18 @@ export class FreeModelsService {
 
   /** The balance, after a refill that is due, and the price of each action for this user. */
   async energyView(user: User): Promise<EnergyView> {
-    const [{ balance, dailyEnergy, nextRefillAt }, settings] = await Promise.all([
+    const [{ balance, dailyEnergy, planEnergy, packEnergy, nextRefillAt }, settings] = await Promise.all([
       this.energy.balance(user.id),
       this.energy.settings(),
     ]);
     const sceneModel = await this.prisma.sceneModel.findUniqueOrThrow({ where: { key: settings.sceneModelKey } });
-    const free = user.activeProxyId ? null : await this.forUser(user);
+    const free = await this.forUser(user);
     return {
       balance: toEnergy(balance),
       dailyEnergy: toEnergy(dailyEnergy),
+      planEnergy: toEnergy(planEnergy),
+      packEnergy: toEnergy(packEnergy),
       nextRefillAt: nextRefillAt.toISOString(),
-      model: user.activeProxyId ? "own" : free ? "free" : null,
       freeModelName: free?.displayName ?? null,
       prices: {
         reply: free ? toEnergy(textEnergyPrice(free, settings) ?? 0) : 0,

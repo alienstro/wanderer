@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PROXY_MODELS_ERROR_TEXT } from "../proxies/index.js";
+import { AI_ERROR_TEXT } from "../chats/index.js";
 
 export const OVERVIEW_PERIODS = ["today", "7d", "30d"] as const;
 export type OverviewPeriod = (typeof OVERVIEW_PERIODS)[number];
@@ -71,8 +71,6 @@ export const OVERVIEW_METRICS = [
   },
   { key: "failedChoices", kind: "failure", label: "Failed reply choices", help: "Times the three reply choices did not load." },
   { key: "failedSummaries", kind: "failure", label: "Failed memory summaries", help: "Times the memory summary did not load." },
-  { key: "failedProxyTests", kind: "failure", label: "Failed proxy tests", help: "Times the Test button of a proxy got an error." },
-  { key: "failedModelLists", kind: "failure", label: "Failed model lists", help: "Times the model list of a proxy did not load." },
   {
     key: "freeModelBusy",
     kind: "failure",
@@ -115,8 +113,6 @@ export const OVERVIEW_PROBLEM_TYPES = [
   "ai_reply_failed",
   "choices_failed",
   "summary_failed",
-  "proxy_test_failed",
-  "model_list_failed",
 ] as const;
 export type OverviewProblemType = (typeof OVERVIEW_PROBLEM_TYPES)[number];
 
@@ -124,20 +120,18 @@ export const OVERVIEW_PROBLEM_LABELS: Record<OverviewProblemType, string> = {
   ai_reply_failed: "Failed AI reply",
   choices_failed: "Failed reply choices",
   summary_failed: "Failed memory summary",
-  proxy_test_failed: "Failed proxy test",
-  model_list_failed: "Failed model list",
 };
 
-/** The reasons that only an app event has. The AI error codes have their text in PROXY_MODELS_ERROR_TEXT. */
+/** The reasons that only an app event has. The AI error codes have their text in AI_ERROR_TEXT. */
 const EVENT_REASON_TEXT: Record<string, string> = {
   internal_error: "Wanderer had an internal error.",
   bad_choices: "The AI did not give three choices.",
   empty_summary: "The AI gave an empty summary.",
 };
 
-/** The plain-language reason of a problem, such as "The proxy did not answer in time." */
+/** The plain-language reason of a problem, such as "The AI service did not answer in time." */
 export function problemReasonText(reason: string): string {
-  return (PROXY_MODELS_ERROR_TEXT as Record<string, string>)[reason] ?? EVENT_REASON_TEXT[reason] ?? "Unknown reason.";
+  return (AI_ERROR_TEXT as Record<string, string>)[reason] ?? EVENT_REASON_TEXT[reason] ?? "Unknown reason.";
 }
 
 /** One failure. It holds ids and codes only, never chat text, keys or URLs. A null user or character was deleted. */

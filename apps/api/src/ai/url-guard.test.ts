@@ -1,6 +1,6 @@
 import type { LookupAddress } from "node:dns";
 import { describe, expect, it } from "vitest";
-import { assertProxyUrl, BlockedUrlError, createGuardedLookup, isBlockedAddress } from "./url-guard.js";
+import { assertSafeUrl, BlockedUrlError, createGuardedLookup, isBlockedAddress } from "./url-guard.js";
 
 /** Calls the guarded lookup as the undici connector does, with `all: true`. */
 function lookup(resolved: Array<{ address: string; family: 4 | 6 }>): Promise<LookupAddress[]> {
@@ -42,7 +42,7 @@ describe("isBlockedAddress", () => {
   });
 });
 
-describe("assertProxyUrl", () => {
+describe("assertSafeUrl", () => {
   it("refuses http, localhost, a.localhost, https://127.0.0.1, and https://[::1]", () => {
     const bad = [
       "http://api.example.com/v1",
@@ -53,9 +53,9 @@ describe("assertProxyUrl", () => {
       "https://[::ffff:10.0.0.5]/v1",
     ];
     for (const url of bad) {
-      expect(() => assertProxyUrl(url), url).toThrow(BlockedUrlError);
+      expect(() => assertSafeUrl(url), url).toThrow(BlockedUrlError);
     }
-    expect(() => assertProxyUrl("https://api.example.com/v1")).not.toThrow();
+    expect(() => assertSafeUrl("https://api.example.com/v1")).not.toThrow();
   });
 });
 

@@ -22,7 +22,7 @@ function providerCode(error: APIError): string | undefined {
 
 /**
  * A usage limit of a provider account, such as "FreeUsageLimitError" of OpenCode. A wait of a minute does not reset it.
- * Some proxies put the provider error into the message only, so the message is the second check.
+ * Some providers put the provider error into the message only, so the message is the second check.
  */
 const USAGE_LIMIT = /usage[\s_-]?limit/i;
 
@@ -33,7 +33,7 @@ function isUsageLimit(code: string | undefined, message: unknown): boolean {
 /** The longest provider code that goes to the log. The provider sets the value, so the log limits its length. */
 const PROVIDER_CODE_LOG_MAX = 100;
 
-/** Changes an error of a proxy call into a clear error code. The code never holds the key. */
+/** Changes an error of an AI call into a clear error code. The code never holds the key. */
 export function toAiError(error: unknown): AiErrorCode {
   if (isBlocked(error)) {
     return "blocked_url";
@@ -52,7 +52,7 @@ export function toAiError(error: unknown): AiErrorCode {
   return "provider_error";
 }
 
-/** Changes the HTTP status of a failed proxy answer into an error code. The provider code and message are optional. */
+/** Changes the HTTP status of a failed answer into an error code. The provider code and message are optional. */
 export function statusToAiError(
   status: number | undefined,
   provider: { code?: string; message?: unknown } = {},
@@ -75,7 +75,7 @@ export function statusToAiError(
   }
 }
 
-/** The only fields of a proxy error that go to the log. The SDK error object can hold headers. */
+/** The only fields of an AI error that go to the log. The SDK error object can hold headers. */
 export function aiErrorLogFields(error: unknown): {
   status: number | undefined;
   code: AiErrorCode;

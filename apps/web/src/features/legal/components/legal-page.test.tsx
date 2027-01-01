@@ -4,7 +4,7 @@ import { LegalPage } from "./legal-page";
 
 const sections = [
   { id: "age", title: "Age", body: <p>You must be 18 or older.</p> },
-  { id: "proxy", title: "Your proxy", body: <p>You are responsible for your proxy.</p> },
+  { id: "safety", title: "Your safety", body: <p>Take breaks.</p> },
 ];
 
 function renderTerms() {
@@ -28,10 +28,10 @@ describe("LegalPage", () => {
   it("links each section from the list of contents", () => {
     renderTerms();
     const contents = within(screen.getByRole("navigation", { name: "On this page" }));
-    expect(contents.getByRole("link", { name: "Your proxy" })).toHaveAttribute("href", "#proxy");
-    expect(screen.getByRole("heading", { level: 2, name: "Your proxy" }).closest("section")).toHaveAttribute(
+    expect(contents.getByRole("link", { name: "Your safety" })).toHaveAttribute("href", "#safety");
+    expect(screen.getByRole("heading", { level: 2, name: "Your safety" }).closest("section")).toHaveAttribute(
       "id",
-      "proxy",
+      "safety",
     );
   });
 

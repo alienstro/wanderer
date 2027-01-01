@@ -108,7 +108,7 @@ function toChatSummary(chat: ChatWithCharacter, last: Message | undefined, messa
   };
 }
 
-/** The chat, the character, and the history for a call to the proxy. */
+/** The chat, the character, and the history for a call to the model. */
 export interface ReplyContext {
   chat: Chat;
   character: PromptCharacter;
@@ -282,7 +282,7 @@ export class ChatsService {
   }
 
   /**
-   * The chat, the character definition, and the history for a call to the proxy. A character that the user
+   * The chat, the character definition, and the history for a call to the model. A character that the user
    * cannot see now gives 404, so the prompt never holds a hidden definition.
    */
   async loadForReply(chatId: string, user: User): Promise<ReplyContext> {

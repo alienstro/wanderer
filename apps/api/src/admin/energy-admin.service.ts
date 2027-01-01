@@ -21,7 +21,7 @@ import {
   freeModelCreateSchema,
   freeModelTestSchema,
   freeModelUpdateSchema,
-  type ProxyTestResult,
+  type ModelTestResult,
   SCENE_MODEL_KEYS,
   SCENE_MODEL_LABELS,
   type SceneModelKey,
@@ -32,8 +32,7 @@ import {
 import type { z } from "zod";
 import { AI_CLIENT_FACTORY, type AiClientFactory } from "../ai/ai-client.js";
 import { aiErrorLogFields, toAiError } from "../ai/ai-errors.js";
-import { ModelListError } from "../ai/model-list.js";
-import { OPENROUTER_PRICES_CLIENT, type OpenRouterPricesClient, paidId } from "../ai/openrouter-prices.js";
+import { ModelListError, OPENROUTER_PRICES_CLIENT, type OpenRouterPricesClient, paidId } from "../ai/openrouter-prices.js";
 import { isUuid } from "../common/uuid.js";
 import { ENV, type Env } from "../config/env.js";
 import { EnergyService } from "../energy/energy.service.js";
@@ -227,7 +226,7 @@ export class EnergyAdminService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** Sends one short call to the model with the server key, before the admin saves it. A failed call is a result. */
-  async testFreeModel(body: unknown): Promise<ProxyTestResult> {
+  async testFreeModel(body: unknown): Promise<ModelTestResult> {
     const { openrouterId } = parse(freeModelTestSchema, body);
     const apiKey = this.env.OPENROUTER_API_KEY;
     if (!apiKey) {

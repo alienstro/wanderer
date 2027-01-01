@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { ApiError, apiFetch, fileSrc } from "@/lib/api";
 import { streamChat } from "@/features/chats/chat-stream";
 import { useFirstMessage } from "@/features/chats/use-first-message";
+import { useShopOpen } from "@/features/billing";
 import { ENERGY_LOW_TITLE, energyLowText, useEnergy, useRefreshEnergy } from "@/features/energy";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { useRequireLogin } from "@/lib/use-require-login";
@@ -57,14 +58,15 @@ export function ChatView({ chatId }: { chatId: string }) {
   const queryKey = ["chat", chatId];
   const energy = useEnergy();
   const refreshEnergy = useRefreshEnergy();
-  // A user with no own key chats on a free model, and GET /energy names that model. The notice waits for the energy load.
-  const hasModel = Boolean(me?.activeProxy) || Boolean(energy.data?.model);
-  const noModel = !me?.activeProxy && energy.data?.model === null;
+  // GET /energy names the model that writes the replies. The notice waits for the energy load.
+  const hasModel = Boolean(energy.data?.freeModelName);
+  const noModel = energy.data?.freeModelName === null;
   const chat = useQuery({
     queryKey,
     queryFn: () => apiFetch<ChatDetail>(`/chats/${chatId}`),
     enabled: me !== undefined,
   });
+  const shopOpen = useShopOpen();
   const [text, setText] = useState("");
   // The character panel shows at the start on a computer, and stays closed on a phone, where it covers the chat.
   const isPhone = useMediaQuery("(max-width: 760px)");
@@ -135,7 +137,7 @@ export function ChatView({ chatId }: { chatId: string }) {
       id: errorToastId(),
       description: step.text,
       duration: Number.POSITIVE_INFINITY,
-      action: step.settings ? { label: "Open Settings", onClick: () => router.push("/settings/models") } : undefined,
+      action: step.settings ? { label: "Open Settings", onClick: () => router.push("/settings") } : undefined,
     });
   }
 
@@ -145,14 +147,14 @@ export function ChatView({ chatId }: { chatId: string }) {
     toastRoundRef.current += 1;
   }
 
-  /** The action costs more than the balance. An own model makes a reply free, but a scene always costs energy. */
-  function showEnergyLow(text: string, ownModelHelps = false) {
+  /** The action costs more than the balance. */
+  function showEnergyLow(text: string) {
     if (mountedRef.current) {
       toast.error(ENERGY_LOW_TITLE, {
         id: errorToastId(),
         description: text,
         duration: Number.POSITIVE_INFINITY,
-        action: ownModelHelps ? { label: "Use my own model", onClick: () => router.push("/settings/models") } : undefined,
+        action: shopOpen ? { label: "Get energy", onClick: () => router.push("/pricing") } : undefined,
       });
     }
   }
@@ -210,7 +212,7 @@ export function ChatView({ chatId }: { chatId: string }) {
       const code = caught instanceof ApiError ? caught.code : null;
       const energyLow = energyLowText(caught, "reply");
       if (energyLow) {
-        showEnergyLow(energyLow, true);
+        showEnergyLow(energyLow);
       } else if (isAiErrorCode(code)) {
         showAiError(code);
       } else if (mountedRef.current) {
@@ -235,8 +237,8 @@ export function ChatView({ chatId }: { chatId: string }) {
     }
   }
 
-  // The chat waits for the energy, because it names the free model. With no model, the reply stays in the text box.
-  useFirstMessage(chatId, Boolean(chat.data) && (Boolean(me?.activeProxy) || !energy.isPending), (first) => {
+  // The chat waits for the energy, because it names the model. With no model, the reply stays in the text box.
+  useFirstMessage(chatId, Boolean(chat.data) && !energy.isPending, (first) => {
     if (hasModel && chat.data?.canSend) {
       void run(`/chats/${chatId}/messages`, { content: first }, null, { text: first, fromBox: true });
     } else {
@@ -272,7 +274,7 @@ export function ChatView({ chatId }: { chatId: string }) {
   const last = messages.at(-1);
   const idle = live === null;
   const composerHint = noModel
-    ? `Add a model to answer ${character.name}`
+    ? "No model is available now"
     : live
       ? `${character.name} is writing`
       : `Write what ${chat.data.personaName ?? "you"} ${chat.data.personaName ? "says or does" : "say or do"}`;

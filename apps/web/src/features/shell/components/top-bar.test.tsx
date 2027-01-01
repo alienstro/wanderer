@@ -21,7 +21,6 @@ const me = {
   handle: "tian",
   role: "user",
   replyChoicesOn: true,
-  activeProxy: { id: "p1", name: "OpenRouter", model: "deepseek/deepseek-chat" } as { id: string; name: string; model: string } | null,
   suggestedHandle: null,
 };
 
@@ -41,31 +40,24 @@ const chats = {
 /** 00:00 UTC is 8:00 AM in Manila. The tests set TZ to Asia/Manila. */
 const REFILL = "2026-10-26T00:00:00.000Z";
 
-const ownEnergy: EnergyView = {
-  balance: 40,
-  dailyEnergy: 50,
-  nextRefillAt: REFILL,
-  model: "own",
-  freeModelName: null,
-  prices: { reply: 0, choices: 0, memory: 0, scene: 5 },
-};
-
-const freeEnergy: EnergyView = {
-  ...ownEnergy,
+const energy: EnergyView = {
   balance: 12,
-  model: "free",
+  dailyEnergy: 50,
+  planEnergy: 0,
+  packEnergy: 0,
+  nextRefillAt: REFILL,
   freeModelName: "Gemma",
   prices: { reply: 2, choices: 0.5, memory: 1, scene: 5 },
 };
 
-/** Answers /me with the user, /energy with the energy (or a 500 for null), and /chats with the chat list. */
-function stubApi(user: typeof me | null = me, energy: EnergyView | null = ownEnergy) {
+/** Answers /me with the user, /energy with the view (or a 500 for null), and /chats with the chat list. */
+function stubApi(user: typeof me | null = me, view: EnergyView | null = energy) {
   const fetchMock = vi.fn(async (url: string) => {
     if (url.endsWith("/me")) {
       return user ? Response.json(user) : Response.json({ error: "unauthorized" }, { status: 401 });
     }
     if (url.endsWith("/energy")) {
-      return energy ? Response.json(energy) : Response.json({ error: "internal" }, { status: 500 });
+      return view ? Response.json(view) : Response.json({ error: "internal" }, { status: 500 });
     }
     return url.includes("/chats") ? Response.json(chats) : Response.json({ error: "not_found" }, { status: 404 });
   });
@@ -177,23 +169,18 @@ describe("top bar", () => {
   });
 
   it("the energy shows the balance, with the full text and the local refill time as its name", async () => {
-    stubApi({ ...me, activeProxy: null }, freeEnergy);
+    stubApi();
     renderWithClient(<TopBar />);
     const link = await screen.findByRole("link", { name: "Energy 12 / 50. Refills at 8:00 AM." });
-    expect(link).toHaveAttribute("href", "/settings/models");
+    expect(link).toHaveAttribute("href", "/settings");
     expect(link).toHaveTextContent("12");
   });
 
-  it('a user with an own model sees "Energy for scenes"', async () => {
-    stubApi(me, ownEnergy);
+  it("the energy adds the paid energy to the balance and names each paid balance", async () => {
+    stubApi(me, { ...energy, planEnergy: 3, packEnergy: 5 });
     renderWithClient(<TopBar />);
-    expect(await screen.findByRole("link", { name: /^Energy for scenes 40 \/ 50/ })).toBeInTheDocument();
-  });
-
-  it('a user with no model sees "Add a model"', async () => {
-    stubApi({ ...me, activeProxy: null }, { ...ownEnergy, model: null });
-    renderWithClient(<TopBar />);
-    expect(await screen.findByRole("link", { name: "Add a model" })).toHaveAttribute("href", "/settings/models");
+    const link = await screen.findByRole("link", { name: "Energy 12 / 50. Plan 3. Pack 5. Refills at 8:00 AM." });
+    expect(link).toHaveTextContent("20");
   });
 
   it("when GET /energy fails, the bar shows no energy", async () => {
@@ -253,18 +240,18 @@ describe("You page", () => {
   });
 
   it("shows the energy with a bar and the active model", async () => {
-    stubApi({ ...me, activeProxy: null }, freeEnergy);
+    stubApi();
     renderWithClient(<YouView />);
     expect(await screen.findByText("12 / 50")).toBeInTheDocument();
     expect(screen.getByRole("meter", { name: "Energy" }).style.width).toBe("24%");
-    expect(screen.getByRole("link", { name: "Model Gemma" })).toHaveAttribute("href", "/settings/models");
+    expect(screen.getByRole("link", { name: "Model Gemma" })).toHaveAttribute("href", "/settings");
   });
 
   it("a balance above the daily amount fills the bar to 100%", async () => {
-    stubApi(me, { ...ownEnergy, balance: 80 });
+    stubApi(me, { ...energy, balance: 80 });
     renderWithClient(<YouView />);
     expect((await screen.findByRole("meter", { name: "Energy" })).style.width).toBe("100%");
-    expect(screen.getByRole("link", { name: "Model OpenRouter" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Model Gemma" })).toBeInTheDocument();
   });
 
   it("only the admin gets the Admin link", async () => {

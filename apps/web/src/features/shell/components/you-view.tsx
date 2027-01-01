@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useShopOpen } from "@/features/billing";
 import { EnergyMeter, useEnergy } from "@/features/energy";
 import { useRequireLogin } from "@/lib/use-require-login";
 import { useLogOut } from "./use-log-out";
@@ -10,13 +11,15 @@ export function YouView() {
   const me = useRequireLogin();
   const { data: energy } = useEnergy();
   const logOut = useLogOut();
+  const shopOpen = useShopOpen();
   if (!me) {
     return null;
   }
-  const model = me.activeProxy?.name ?? (energy?.model === "free" ? energy.freeModelName : null) ?? "Add a model";
+  const model = energy?.freeModelName ?? "None";
   const links = [
+    ...(shopOpen ? [{ href: "/pricing", label: "Get energy" }] : []),
     { href: "/my-characters", label: "My characters" },
-    { href: "/settings/models", label: "Model", value: model },
+    { href: "/settings", label: "Model", value: model },
     { href: "/settings", label: "Settings" },
     ...(me.role === "admin" ? [{ href: "/admin", label: "Admin" }] : []),
     { href: "/terms", label: "Terms of Service" },
@@ -31,7 +34,7 @@ export function YouView() {
       {energy && <EnergyMeter energy={energy} />}
       <ul className="panel m-0 list-none overflow-hidden p-0">
         {links.map(({ href, label, value }: { href: string; label: string; value?: string }) => (
-          <li key={href} className="border-b border-line last:border-0">
+          <li key={label} className="border-b border-line last:border-0">
             <Link href={href} className="flex min-h-14 items-center justify-between gap-4 px-5 font-semibold text-text no-underline hover:bg-hover">
               {label}{" "}
               {value && <span className="truncate font-normal text-muted">{value}</span>}

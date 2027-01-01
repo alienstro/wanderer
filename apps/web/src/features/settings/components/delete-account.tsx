@@ -31,7 +31,7 @@ function DeleteDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal title="Delete your account" onClose={onClose}>
-      <p className="m-0 text-[17px]">You lose your characters, your chats, your models, and your uploads. You cannot undo it.</p>
+      <p className="m-0 text-[17px]">You lose your characters, your chats, your models, your uploads, and your energy. A monthly plan ends at once. You cannot undo it.</p>
       <Field name="deleteWord" label={`Type ${DELETE_WORD} to confirm`}>
         {({ inputId, describedBy }) => (
           <input
@@ -65,7 +65,7 @@ export function DeleteAccount() {
   return (
     <div className="flex flex-col items-start gap-2.5">
       <p className="m-0 max-w-[62ch] text-muted">
-        If you delete your account, you lose your characters, your chats, your models, and your uploads. You cannot undo it.
+        If you delete your account, you lose your characters, your chats, your models, your uploads, and your energy. You cannot undo it.
         Your reports stay for the admin, without your name.
       </p>
       <button type="button" className="pill pill-danger" onClick={() => setOpen(true)}>

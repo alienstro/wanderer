@@ -1,6 +1,8 @@
 # Wanderer: design for version 1
 
 > **Status (2026-10-25):** The team wrote this spec before the build. The feature is in the app now. Later issues changed some parts. When this file and the code do not agree, the code is correct.
+>
+> **Update (2027-01-01):** Only the admin sets the AI models now, and a user has no proxy and no API key. See [ADR 0010](../decisions/0010-only-the-admin-sets-the-models.md).
 
 Date: 2026-10-21
 Status: draft for review
@@ -176,7 +178,7 @@ Fields, in the order of the page:
 
 ### 4.7 Safe-for-work content
 
-- Wanderer has no 18+ category. Paddle, the payment provider, does not allow adult content
+- Wanderer has no 18+ category. Dodo Payments, the payment provider, does not allow adult content
   ([ADR 0005](../decisions/0005-no-adult-content.md)).
 - The chat system prompt ends with a content rule: no sexual content, no nudity and no sexual
   roleplay. It comes after the user instructions and the memory.

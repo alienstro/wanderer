@@ -13,10 +13,10 @@ import {
 } from "../../src/scenes/runpod-client.js";
 import { createTestApp } from "../support/app.js";
 import { createCharacter } from "../support/characters.js";
-import { addProxy, startChat } from "../support/chat-stream.js";
-import { WEB_ORIGIN } from "../support/env.js";
+import { startChat } from "../support/chat-stream.js";
+import { testEnv, WEB_ORIGIN } from "../support/env.js";
 import { type FakeAiServer, startFakeAiServer, UnguardedAiClientFactory } from "../support/fake-ai-server.js";
-import { resetEnergySettings } from "../support/free-models.js";
+import { resetEnergySettings, SERVER_KEY, useFreeModel } from "../support/free-models.js";
 import { pngImage } from "../support/images.js";
 import { MemoryStorage } from "../support/memory-storage.js";
 import { type TestUser, userWithSession } from "../support/users.js";
@@ -50,7 +50,7 @@ describe("scene images", () => {
 
   beforeAll(async () => {
     fake = await startFakeAiServer();
-    app = await createTestApp({
+    app = await createTestApp({ env: testEnv({ OPENROUTER_API_KEY: SERVER_KEY }),
       overrides: [
         { token: AI_CLIENT_FACTORY, useValue: new UnguardedAiClientFactory(fake.url) },
         { token: SCENE_IMAGE_CLIENT, useValue: images },
@@ -66,7 +66,7 @@ describe("scene images", () => {
     images.requests.length = 0;
     user = await userWithSession(app, 1);
     chatId = await startChat(app, user, await createCharacter(app, user.cookie));
-    await addProxy(app, user);
+    await useFreeModel(app);
   });
 
   afterAll(async () => {
@@ -139,6 +139,20 @@ describe("scene images", () => {
     await generate().expect(201);
     expect((await prisma.user.findUniqueOrThrow({ where: { id: user.user.id } })).energy).toBe(2000 - 30);
     expect(await prisma.energyEntry.findMany({ where: { reason: "scene" } })).toMatchObject([{ amount: -30, chatId }]);
+  });
+
+  it("pack energy pays a scene when the daily balance is short, and calls the paid model id", async () => {
+    await prisma.user.update({
+      where: { id: user.user.id },
+      data: { energy: 10, energyRefilledAt: new Date(), packEnergy: 100 },
+    });
+    fake.next({ pieces: ["A forest."] });
+
+    await generate().expect(201);
+
+    const after = await prisma.user.findUniqueOrThrow({ where: { id: user.user.id } });
+    expect([after.energy, after.packEnergy]).toEqual([10, 70]);
+    expect(fake.requests.at(-1)?.body.model).toBe("google/gemma-4-31b-it");
   });
 
   it("a failed image gives the energy back", async () => {

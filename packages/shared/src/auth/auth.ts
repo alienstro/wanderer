@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** The version of the Terms of Service and the Privacy Policy that a user accepts at login. */
-export const TERMS_VERSION = "2026-10-29";
+export const TERMS_VERSION = "2027-01-01";
 
 export const HANDLE_MIN = 3;
 export const HANDLE_MAX = 20;
@@ -35,8 +35,6 @@ export const meResponseSchema = z.object({
   replyChoicesOn: z.boolean(),
   /** The user instructions for the style and the content of the reply choices. It is empty when the user has none. */
   replyChoicesPrompt: z.string(),
-  /** The proxy that the chat uses, for the model card. It is null when the user has no active proxy. */
-  activeProxy: z.object({ id: z.string(), name: z.string(), model: z.string() }).nullable(),
   /** A handle suggestion for the handle step. It is null when the user has a handle. */
   suggestedHandle: z.string().nullable(),
 });

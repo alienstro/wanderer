@@ -22,13 +22,13 @@ function refillWait(nextRefillAt: string): number {
 }
 
 /**
- * The energy balance of the signed-in user, from GET /energy. The key has the user and the proxy, so a new user or a
- * new model loads the energy again. The query loads again after the refill time and when the user comes back to the tab.
+ * The energy balance of the signed-in user, from GET /energy. The key has the user, so a new user
+ * loads the energy again. The query loads again after the refill time and when the user comes back to the tab.
  */
 export function useEnergy() {
   const { data: me } = useMe();
   return useQuery({
-    queryKey: [...ENERGY_KEY, me?.id ?? null, me?.activeProxy?.id ?? null],
+    queryKey: [...ENERGY_KEY, me?.id ?? null],
     queryFn: () => apiFetch<EnergyView>("/energy"),
     enabled: Boolean(me),
     refetchOnWindowFocus: true,

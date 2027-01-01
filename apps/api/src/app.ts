@@ -11,6 +11,8 @@ import type { Env } from "./config/env.js";
 export async function createApp(env: Env): Promise<NestExpressApplication> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule.forRoot(env), {
     bufferLogs: true,
+    // The billing webhook checks its signature on the exact bytes of the body.
+    rawBody: true,
   });
   return configureApp(app, env);
 }

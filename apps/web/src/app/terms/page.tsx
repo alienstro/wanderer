@@ -47,8 +47,8 @@ const sections: LegalSection[] = [
       <>
         <p>You keep the rights to the characters, the images, and the text that you make on Wanderer.</p>
         <p>
-          When you make a character public, you let Wanderer store it, show it to other users, and send it to the proxy
-          of each user who chats with it. This permission stops when you delete the character.
+          When you make a character public, you let Wanderer store it, show it to other users, and send it to
+          the AI model of each chat with it. This permission stops when you delete the character.
         </p>
         <p>When you delete a character, Wanderer also deletes all chats with it, including the chats of other users.</p>
       </>
@@ -78,8 +78,8 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Each character on Wanderer is an AI character, not a real person. An AI model writes each reply: a free model
-          through OpenRouter, or the model of your own proxy. Wanderer and the creators of characters do not write the
+          Each character on Wanderer is an AI character, not a real person. An AI model writes each reply: a model that
+          Wanderer calls through OpenRouter. Wanderer and the creators of characters do not write the
           replies, and do not check them before you see them.
         </p>
         <p>
@@ -113,13 +113,28 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "proxy",
-    title: "Your proxy",
+    id: "payments",
+    title: "Payments and refunds",
     body: (
-      <p>
-        You are responsible for your own proxy, your API key, and the rules of your AI provider. Wanderer does not
-        control your AI provider, and is not responsible for its costs, its limits, or what it does with your text.
-      </p>
+      <>
+        <p>
+          Wanderer has free energy each day. You can also buy energy packs and a monthly plan. Dodo Payments is the seller
+          of record: it sells you the energy, takes the payment, collects the tax, and sends the receipt.
+        </p>
+        <p>
+          Pack energy does not expire while you have an account. The plan renews each month until you cancel it in
+          Settings. After you cancel, you keep the plan to the end of the month that you paid for. Plan energy that you do
+          not use ends at the next renewal.
+        </p>
+        <p>
+          You can ask for a refund within 14 days of a payment, for energy that you did not use. Send an email to{" "}
+          {contactLink}. A refund takes back the energy that it pays for. Your rights under the law of your country stay.
+        </p>
+        <p>
+          Energy has no cash value, and you cannot sell it or give it to another person. If you delete your account, your
+          plan ends at once and you lose the energy that is left.
+        </p>
+      </>
     ),
   },
   {
@@ -165,7 +180,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Wanderer is a free service, and it comes &ldquo;as is&rdquo;. It can have bugs, lose data, or stop at any
+          Wanderer comes &ldquo;as is&rdquo;. It can have bugs, lose data, or stop at any
           time, with or without notice.
         </p>
         <p>You use Wanderer at your own risk. You are responsible for your decisions and your actions.</p>
@@ -179,7 +194,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           As far as the law allows, {OPERATOR_NAME} is not responsible for harm that comes from your use of Wanderer,
-          from the replies of an AI model, from your proxy or your AI provider, from the content of other users, or from
+          from the replies of an AI model, from the content of other users, or from
           what you do after a chat. This includes personal injury, self-harm, emotional distress, and the loss of data
           or money.
         </p>

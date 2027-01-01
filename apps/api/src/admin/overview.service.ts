@@ -43,8 +43,6 @@ const EVENT_METRIC: Partial<Record<AppEventType, OverviewMetric>> = {
   ai_reply_failed: "failedReplies",
   choices_failed: "failedChoices",
   summary_failed: "failedSummaries",
-  proxy_test_failed: "failedProxyTests",
-  model_list_failed: "failedModelLists",
   energy_too_low: "energyTooLow",
   free_model_busy: "freeModelBusy",
 };

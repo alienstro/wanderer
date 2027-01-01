@@ -5,12 +5,12 @@ import { aiErrorLogFields, toAiError } from "../ai/ai-errors.js";
 import { ChatsService, type ReplyContext, toSceneView } from "../chats/chats.service.js";
 import { buildScenePrompt, cleanScenePrompt, promptUser } from "../chats/prompt.js";
 import { AiChargeService } from "../energy/ai-charge.service.js";
-import { EnergyService } from "../energy/energy.service.js";
+import { type EnergySpend, EnergyService } from "../energy/energy.service.js";
 import { FilesService } from "../files/files.service.js";
 import { InvalidImageError } from "../files/image.js";
 import type { User } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
-import { type LoadedTarget, ProxiesService } from "../proxies/proxies.service.js";
+import { FreeModelsService, type LoadedTarget } from "../free-models/free-models.service.js";
 import { SCENE_IMAGE_CLIENT, type SceneImageClient, SceneImageError, type SceneImageRequest } from "./runpod-client.js";
 import { sceneEnergyPrice } from "./scene-models.js";
 const PROMPT_MAX_TOKENS = 300;
@@ -38,7 +38,7 @@ export class ScenesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly chats: ChatsService,
-    private readonly proxies: ProxiesService,
+    private readonly freeModels: FreeModelsService,
     private readonly files: FilesService,
     private readonly energy: EnergyService,
     private readonly charge: AiChargeService,
@@ -60,27 +60,35 @@ export class ScenesService {
 
   private async make(user: User, chatId: string): Promise<SceneView> {
     const context = await this.chats.loadForReply(chatId, user);
-    const loaded = await this.proxies.loadTarget(user);
+    const loaded = await this.freeModels.loadTarget(user);
     const settings = await this.energy.settings();
     const sceneModel = await this.prisma.sceneModel.findUniqueOrThrow({ where: { key: settings.sceneModelKey } });
-    if (loaded.free) {
-      await this.charge.checkCap(user, settings);
-    }
-    const spend = await this.energy.spend(user.id, sceneEnergyPrice(sceneModel, settings), "scene", {
-      chatId: context.chat.id,
-      freeModelId: loaded.free?.id,
-    });
+    // The scene prompt calls the text model, so it has the same cap rule as a reply.
+    const dailyAllowed = await this.charge.dailyAllowed(user, settings);
+    const spend = await this.energy.spend(
+      user.id,
+      sceneEnergyPrice(sceneModel, settings),
+      "scene",
+      { chatId: context.chat.id, freeModelId: loaded.free.id },
+      { dailyAllowed },
+    );
     try {
-      return await this.draw(user, context, loaded, sceneModel.key as SceneModelKey);
+      return await this.draw(user, context, loaded, sceneModel.key as SceneModelKey, spend);
     } catch (error) {
       await this.energy.refund(spend);
       throw error;
     }
   }
 
-  private async draw(user: User, context: ReplyContext, loaded: LoadedTarget, model: SceneModelKey): Promise<SceneView> {
+  private async draw(
+    user: User,
+    context: ReplyContext,
+    loaded: LoadedTarget,
+    model: SceneModelKey,
+    spend: EnergySpend,
+  ): Promise<SceneView> {
     const { chat, history } = context;
-    const prompt = await this.writePrompt(user, context, loaded);
+    const prompt = await this.writePrompt(user, context, loaded, spend);
     const image = await this.images.generate(sceneImageRequest(model, prompt)).catch((error: unknown) => {
       if (error instanceof SceneImageError) {
         this.logger.warn(`The scene image failed: ${error.message}`);
@@ -101,12 +109,13 @@ export class ScenesService {
     return toSceneView(row);
   }
 
-  /** One short call to the active proxy that describes the scene for the image model. */
-  private async writePrompt(user: User, chat: ReplyContext, loaded: LoadedTarget): Promise<string> {
-    const { target, customPrompt, contextTokens, free } = loaded;
+  /** One short call to the text model that describes the scene for the image model. */
+  private async writePrompt(user: User, chat: ReplyContext, loaded: LoadedTarget, spend: EnergySpend): Promise<string> {
+    const { contextTokens, free } = loaded;
+    const target = this.charge.targetFor(loaded.target, free, spend);
     const { character, history } = chat;
     const messages = buildScenePrompt(
-      { character, customPrompt, contextTokens, memory: chat.chat.memory, ...promptUser(chat.chat, user), history },
+      { character, contextTokens, memory: chat.chat.memory, ...promptUser(chat.chat, user), history },
     );
     let text: string;
     try {
@@ -118,8 +127,8 @@ export class ScenesService {
         );
       text = completion.choices[0]?.message.content ?? "";
     } catch (error) {
-      this.logger.warn({ msg: "Proxy scene prompt failed", ...aiErrorLogFields(error) });
-      throw new HttpException({ error: await this.charge.callError(toAiError(error), user, free) }, 502);
+      this.logger.warn({ msg: "AI scene prompt failed", ...aiErrorLogFields(error) });
+      throw new HttpException({ error: await this.charge.callError(toAiError(error), user, free, spend) }, 502);
     }
     const prompt = cleanScenePrompt(text);
     if (!prompt) {

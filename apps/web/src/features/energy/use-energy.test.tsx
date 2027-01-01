@@ -5,14 +5,15 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useEnergy, useRefreshEnergy } from "./use-energy";
 
-const me = { id: "u1", name: "Tian", activeProxy: null };
+const me = { id: "u1", name: "Tian" };
 
 function energy(nextRefillAt: string): EnergyView {
   return {
     balance: 12,
     dailyEnergy: 50,
+    planEnergy: 0,
+    packEnergy: 0,
     nextRefillAt,
-    model: "free",
     freeModelName: "Gemma",
     prices: { reply: 2, choices: 0.5, memory: 1, scene: 5 },
   };

@@ -3,6 +3,8 @@
 Date: 2026-10-25
 Status: draft for review
 
+> **Update (2027-01-01):** Only the admin sets the AI models now, and a user has no proxy and no API key. See [ADR 0010](../decisions/0010-only-the-admin-sets-the-models.md).
+
 ## Intent
 
 Free models and the daily energy came in PR #61 (release 1.5.0). Each reply, set of reply choices,
