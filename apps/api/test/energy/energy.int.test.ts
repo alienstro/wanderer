@@ -17,6 +17,17 @@ async function balanceOf(userId: string): Promise<number> {
   return (await prisma.user.findUniqueOrThrow({ where: { id: userId } })).energy;
 }
 
+/** Sets the three balances after the first refill of the day, so the next action does not refill. */
+async function setBalances(userId: string, daily: number, plan: number, pack: number): Promise<void> {
+  await energy.balance(userId);
+  await prisma.user.update({ where: { id: userId }, data: { energy: daily, planEnergy: plan, packEnergy: pack } });
+}
+
+async function balancesOf(userId: string) {
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  return { daily: user.energy, plan: user.planEnergy, pack: user.packEnergy };
+}
+
 /** The error body of a refused spend, or null when the spend went through. */
 async function refusal(promise: Promise<unknown>): Promise<unknown> {
   try {
@@ -106,7 +117,7 @@ describe("EnergyService", () => {
     await energy.refund(spend);
 
     expect(await balanceOf(userId)).toBe(2000);
-    expect(await prisma.energyEntry.count({ where: { reason: "refund", refundOfId: spend.id } })).toBe(1);
+    expect(await prisma.energyEntry.count({ where: { reason: "refund", refundOfId: spend.parts[0]?.id } })).toBe(1);
   });
 
   it("a refund after a refill does not raise the balance above the daily amount", async () => {
@@ -160,5 +171,99 @@ describe("EnergyService", () => {
       body: { error: "energy_below_zero" },
     });
     expect(await energy.adjust(userId, { mode: "add", amount: -50 })).toEqual({ before: 50, after: 0 });
+  });
+  describe("the plan and pack balances", () => {
+    it("keeps plan and pack energy after the refill", async () => {
+      await setBalances(userId, 100, 300, 400);
+      await prisma.user.update({ where: { id: userId }, data: { energyRefilledAt: new Date(Date.now() - DAY_MS) } });
+
+      expect(await energy.balance(userId)).toMatchObject({ balance: 2000, planEnergy: 300, packEnergy: 400 });
+    });
+
+    it("spends plan energy when the daily balance is short", async () => {
+      await setBalances(userId, 10, 500, 0);
+
+      const spend = await energy.spend(userId, 30, "scene");
+
+      expect(spend.paid).toBe(true);
+      expect(await balancesOf(userId)).toEqual({ daily: 10, plan: 470, pack: 0 });
+      expect(await prisma.energyEntry.findMany({ where: { userId, reason: "scene" } })).toMatchObject([
+        { amount: -30, bucket: "plan" },
+      ]);
+    });
+
+    it("splits one spend across plan and pack", async () => {
+      await setBalances(userId, 0, 20, 100);
+
+      const spend = await energy.spend(userId, 50, "scene");
+
+      expect(spend.parts.map((part) => [part.bucket, part.amount])).toEqual([
+        ["plan", 20],
+        ["pack", 30],
+      ]);
+      expect(await balancesOf(userId)).toEqual({ daily: 0, plan: 0, pack: 70 });
+    });
+
+    it("uses only paid energy when the daily balance is not allowed", async () => {
+      await setBalances(userId, 2000, 0, 100);
+
+      const spend = await energy.spend(userId, 50, "reply", {}, { dailyAllowed: false });
+
+      expect(spend.paid).toBe(true);
+      expect(await balancesOf(userId)).toEqual({ daily: 2000, plan: 0, pack: 50 });
+    });
+
+    it("refuses a spend with the most that one spend can use as the balance", async () => {
+      await setBalances(userId, 10, 0, 25);
+
+      expect(await refusal(energy.spend(userId, 30, "scene"))).toMatchObject({
+        status: 429,
+        body: { error: "energy_low", balance: 0.25, price: 0.3 },
+      });
+    });
+
+    it("refunds a pack part after the refill", async () => {
+      await setBalances(userId, 0, 0, 100);
+      const spend = await energy.spend(userId, 50, "scene");
+      await prisma.user.update({ where: { id: userId }, data: { energyRefilledAt: new Date(Date.now() - DAY_MS) } });
+      await energy.balance(userId);
+
+      await energy.refund(spend);
+
+      expect(await balancesOf(userId)).toEqual({ daily: 2000, plan: 0, pack: 100 });
+    });
+
+    it("refunds each part of a split spend one time", async () => {
+      await setBalances(userId, 0, 20, 100);
+      const spend = await energy.spend(userId, 50, "scene");
+
+      await energy.refund(spend);
+      await energy.refund(spend);
+
+      expect(await balancesOf(userId)).toEqual({ daily: 0, plan: 20, pack: 100 });
+      expect(await prisma.energyEntry.findMany({ where: { userId, reason: "refund" }, orderBy: { seq: "asc" } })).toMatchObject([
+        { bucket: "plan", amount: 20 },
+        { bucket: "pack", amount: 30 },
+      ]);
+    });
+
+    it("does not count a paid spend in the free requests", async () => {
+      const model = await prisma.freeModel.create({ data: { openrouterId: "paid/test:free", displayName: "Paid" } });
+      await setBalances(userId, 2000, 0, 100);
+
+      await energy.spend(userId, 34, "reply", { freeModelId: model.id }, { dailyAllowed: false });
+
+      expect(await energy.freeRequestsToday()).toBe(0);
+    });
+
+    it("adds pack energy with an admin change", async () => {
+      const result = await energy.adjust(userId, { mode: "add", amount: 500, bucket: "pack" });
+
+      expect(result).toEqual({ before: 0, after: 500 });
+      expect(await balancesOf(userId)).toEqual({ daily: 2000, plan: 0, pack: 500 });
+      expect(await prisma.energyEntry.findMany({ where: { userId, reason: "admin" } })).toMatchObject([
+        { amount: 500, bucket: "pack" },
+      ]);
+    });
   });
 });

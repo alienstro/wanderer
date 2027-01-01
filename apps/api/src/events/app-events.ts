@@ -26,6 +26,13 @@ export const APP_EVENTS = {
   admin_change: "admin.changed",
 } as const satisfies Record<AppEventType, string>;
 
+/** The admin module sends it after a ban is saved. The billing module listens. It is not an app event, so it has no row. */
+export const USER_BANNED = "user.banned";
+
+export interface UserBannedEvent {
+  userId: string;
+}
+
 /**
  * Sends an app event and waits for the listeners, so the row is saved before the response, as before the events.
  * A failed save goes to the log only. It never stops the request of the user.

@@ -14,6 +14,8 @@ const mira: AdminUserEnergy = {
   balance: 12.5,
   dailyEnergy: 20,
   ownDailyEnergy: null,
+  planEnergy: 0,
+  packEnergy: 0,
 };
 
 const oren: AdminUserEnergy = { ...mira, id: "u3", name: "Oren", handle: "oren", email: "oren@example.test", balance: 50, dailyEnergy: 50, ownDailyEnergy: 50 };
@@ -123,10 +125,21 @@ describe("AdminUserEnergyList", () => {
     await userEvent.click(within(panel).getByRole("button", { name: "Take away" }));
     await userEvent.click(within(panel).getByRole("button", { name: "Set balance" }));
     expect(writes(fetchMock)).toEqual([
-      { call: "POST /admin/energy/users/u2/adjust", body: { mode: "add", amount: 10 } },
-      { call: "POST /admin/energy/users/u2/adjust", body: { mode: "add", amount: -10 } },
-      { call: "POST /admin/energy/users/u2/adjust", body: { mode: "set", amount: 10 } },
+      { call: "POST /admin/energy/users/u2/adjust", body: { mode: "add", amount: 10, bucket: "daily" } },
+      { call: "POST /admin/energy/users/u2/adjust", body: { mode: "add", amount: -10, bucket: "daily" } },
+      { call: "POST /admin/energy/users/u2/adjust", body: { mode: "set", amount: 10, bucket: "daily" } },
     ]);
+  });
+
+  it("the admin can add pack energy, and the message gives the new pack balance", async () => {
+    const fetchMock = stubApi({ "POST /admin/energy/users/u2/adjust": { body: { ...mira, packEnergy: 10 } } });
+    renderView();
+    const panel = await openManage("Mira");
+    await userEvent.click(within(panel).getByRole("radio", { name: "Pack" }));
+    await userEvent.type(within(panel).getByLabelText(/Amount/), "10");
+    await userEvent.click(within(panel).getByRole("button", { name: "Add" }));
+    expect(writes(fetchMock)).toEqual([{ call: "POST /admin/energy/users/u2/adjust", body: { mode: "add", amount: 10, bucket: "pack" } }]);
+    expect(await within(panel).findByText("The pack balance is now 10.")).toBeTruthy();
   });
 
   it("a take-away below 0 shows what went wrong", async () => {

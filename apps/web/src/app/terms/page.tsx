@@ -123,6 +123,31 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: "payments",
+    title: "Payments and refunds",
+    body: (
+      <>
+        <p>
+          Wanderer has free energy each day. You can also buy energy packs and a monthly plan. Dodo Payments is the seller
+          of record: it sells you the energy, takes the payment, collects the tax, and sends the receipt.
+        </p>
+        <p>
+          Pack energy does not expire while you have an account. The plan renews each month until you cancel it in
+          Settings. After you cancel, you keep the plan to the end of the month that you paid for. Plan energy that you do
+          not use ends at the next renewal.
+        </p>
+        <p>
+          You can ask for a refund within 14 days of a payment, for energy that you did not use. Send an email to{" "}
+          {contactLink}. A refund takes back the energy that it pays for. Your rights under the law of your country stay.
+        </p>
+        <p>
+          Energy has no cash value, and you cannot sell it or give it to another person. If you delete your account, your
+          plan ends at once and you lose the energy that is left.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "reports",
     title: "Reports and moderation",
     body: (
@@ -165,7 +190,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Wanderer is a free service, and it comes &ldquo;as is&rdquo;. It can have bugs, lose data, or stop at any
+          Wanderer comes &ldquo;as is&rdquo;. It can have bugs, lose data, or stop at any
           time, with or without notice.
         </p>
         <p>You use Wanderer at your own risk. You are responsible for your decisions and your actions.</p>

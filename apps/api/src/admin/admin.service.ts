@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import { EventEmitter2 } from "@nestjs/event-emitter";
 import {
   ADMIN_PAGE_SIZE,
   type AdminReport,
@@ -12,6 +13,7 @@ import { CharactersService, deleteCharacter, hideCharacter, hideCharactersOf } f
 import { decodeReportCursor, encodeReportCursor } from "../characters/cursor.js";
 import { deleteComment, deleteCommentsOf } from "../comments/comments.service.js";
 import { isUuid } from "../common/uuid.js";
+import { USER_BANNED, type UserBannedEvent } from "../events/app-events.js";
 import type { Prisma, User } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { closeCharacterReports, closeCommentReports, closeReport } from "../reports/reports.service.js";
@@ -54,6 +56,7 @@ export class AdminService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly characters: CharactersService,
+    private readonly emitter: EventEmitter2,
   ) {}
 
   /**
@@ -137,6 +140,7 @@ export class AdminService {
     }
     const closed = { status: "closed" as const, action, resolvedById: admin.id, resolvedAt: new Date() };
 
+    let bannedId: string | null = null;
     const avatarFileId = await this.prisma.$transaction(async (tx) => {
       if (!(await closeReport(tx, report.id, closed))) {
         throw new ConflictException({ error: "report_closed" });
@@ -145,13 +149,14 @@ export class AdminService {
         return null;
       }
       if (report.target === "comment" && commentId !== null) {
-        await this.resolveCommentInTransaction(tx, commentId, action, closed);
+        bannedId = await this.resolveCommentInTransaction(tx, commentId, action, closed);
         return null;
       }
       await closeCharacterReports(tx, characterId, closed);
       if (action === "banned") {
         const character = await tx.character.findUniqueOrThrow({ where: { id: characterId } });
         await this.banInTransaction(tx, character.creatorId);
+        bannedId = character.creatorId;
         return null;
       }
       if (action === "hidden") {
@@ -160,6 +165,9 @@ export class AdminService {
       }
       return deleteCharacter(tx, characterId);
     });
+    if (bannedId) {
+      await this.sendBanned(bannedId);
+    }
     if (avatarFileId) {
       await this.characters.removeAvatarFile(avatarFileId);
     }
@@ -167,20 +175,21 @@ export class AdminService {
     return toAdminReport(row);
   }
 
-  /** Does the action of a comment report and closes the other open reports of the comment. */
+  /** Does the action of a comment report and closes the other open reports of the comment. Gives the id of a banned author. */
   private async resolveCommentInTransaction(
     tx: Prisma.TransactionClient,
     commentId: string,
     action: Exclude<ReportAction, "none">,
     closed: Prisma.ReportUpdateManyMutationInput,
-  ): Promise<void> {
+  ): Promise<string | null> {
     await closeCommentReports(tx, commentId, closed);
     const comment = await tx.characterComment.findUniqueOrThrow({ where: { id: commentId } });
     if (action === "banned") {
       await this.banInTransaction(tx, comment.authorId);
-      return;
+      return comment.authorId;
     }
     await deleteComment(tx, commentId, comment.characterId);
+    return null;
   }
 
   /** Bans a user. The ban ends their sessions at once and hides their published characters and their comments. */
@@ -189,6 +198,12 @@ export class AdminService {
       throw new NotFoundException({ error: "not_found" });
     }
     await this.prisma.$transaction((tx) => this.banInTransaction(tx, userId));
+    await this.sendBanned(userId);
+  }
+
+  /** Tells the other modules about a saved ban. */
+  private async sendBanned(userId: string): Promise<void> {
+    await this.emitter.emitAsync(USER_BANNED, { userId } satisfies UserBannedEvent);
   }
 
   /** A second ban keeps the time of the first ban. An admin cannot be banned. */

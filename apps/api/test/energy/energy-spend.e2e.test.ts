@@ -140,6 +140,42 @@ describe("energy spend on text actions", () => {
     await send().expect(200);
   });
 
+  describe("paid energy", () => {
+    const setPack = (packEnergy: number) => prisma.user.update({ where: { id: user.user.id }, data: { packEnergy } });
+    const pack = async () => (await prisma.user.findUniqueOrThrow({ where: { id: user.user.id } })).packEnergy;
+
+    it("calls the free model id when the daily balance covers the price", async () => {
+      await setPack(1000);
+
+      await send().expect(200);
+
+      expect(fake.requests.at(-1)?.body.model).toBe("google/gemma-4-31b-it:free");
+      expect(await pack()).toBe(1000);
+    });
+
+    it("calls the paid model id when the cap is full and the user has pack energy", async () => {
+      await prisma.energySettings.update({ where: { id: 1 }, data: { freeDailyCap: 0 } });
+      await setPack(1000);
+
+      await send().expect(200);
+
+      expect(fake.requests.at(-1)?.body.model).toBe("google/gemma-4-31b-it");
+      expect(await pack()).toBe(1000 - REPLY_PRICE);
+      expect(await prisma.appEvent.count({ where: { type: "free_model_busy" } })).toBe(0);
+    });
+
+    it("a paid reply that gets an OpenRouter 429 does not say that the free model is busy", async () => {
+      await prisma.energySettings.update({ where: { id: 1 }, data: { freeDailyCap: 0 } });
+      await setPack(1000);
+      fake.next({ status: 429 });
+
+      const res = await send().expect(200);
+
+      expect(parseEvents(res.body as string).at(-1)).toMatchObject({ type: "error", error: "rate_limited" });
+      expect(await pack()).toBe(1000);
+    });
+  });
+
   it("choices with the switch off on a free model give 409 choices_off and take nothing", async () => {
     await prisma.user.update({ where: { id: user.user.id }, data: { replyChoicesOn: false } });
     const calls = fake.requests.length;

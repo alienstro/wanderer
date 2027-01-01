@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api";
-import { energyLowText, refillTimeText } from "./energy-text";
+import { energyLowText, paidEnergyLines, refillTimeText, totalEnergy } from "./energy-text";
 
 /** 00:00 UTC is 8:00 AM in Manila (UTC+8, no summer time). */
 const REFILL = "2026-10-26T00:00:00.000Z";
@@ -37,5 +37,18 @@ describe("energy text", () => {
     expect(energyLowText(new ApiError(429, null), "reply")).toBeNull();
     expect(energyLowText(new ApiError(429, "energy_low"), "reply")).toBeNull();
     expect(energyLowText(new Error("network"), "scene")).toBeNull();
+  });
+});
+
+describe("paid energy", () => {
+  it("shows the plan and pack lines only when not 0", () => {
+    expect(paidEnergyLines({ planEnergy: 0, packEnergy: 0 })).toEqual([]);
+    expect(paidEnergyLines({ planEnergy: 300, packEnergy: 0 })).toEqual([{ label: "Plan", value: 300 }]);
+    expect(paidEnergyLines({ planEnergy: 0, packEnergy: -2.5 })).toEqual([{ label: "Pack", value: -2.5 }]);
+  });
+
+  it("the total adds the paid balances, and a pack below 0 counts as 0", () => {
+    expect(totalEnergy({ balance: 19.5, planEnergy: 0.1, packEnergy: 0.2 })).toBe(19.8);
+    expect(totalEnergy({ balance: 12, planEnergy: 3, packEnergy: -5 })).toBe(15);
   });
 });

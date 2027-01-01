@@ -70,19 +70,20 @@ export class MemoryService {
     }
     // Only a draft that calls the model costs energy. Each failure below gives the energy back.
     const spend = await this.charge.chargeText(user, free, "memory", chat.id);
+    const call = this.charge.targetFor(target, free, spend);
     let text: string;
     try {
       const completion = await this.clients
-        .create(target)
+        .create(call)
         .chat.completions.create(
-          { model: target.model, messages: buildSummaryPrompt({ ...input, history: sent }), max_tokens: SUMMARY_MAX_TOKENS },
+          { model: call.model, messages: buildSummaryPrompt({ ...input, history: sent }), max_tokens: SUMMARY_MAX_TOKENS },
           { timeout: SUMMARY_TIMEOUT_MS },
         );
       text = completion.choices[0]?.message.content?.trim() ?? "";
     } catch (error) {
       this.logger.warn({ msg: "Proxy summary failed", ...aiErrorLogFields(error) });
       await this.charge.refund(spend);
-      const code = await this.charge.callError(toAiError(error), user, free);
+      const code = await this.charge.callError(toAiError(error), user, free, spend);
       await sendAppEvent(this.emitter, "summary_failed", { userId: user.id, characterId: chat.characterId, reason: code });
       throw new HttpException({ error: code }, 502);
     }

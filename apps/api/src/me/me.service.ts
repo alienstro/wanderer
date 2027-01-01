@@ -1,5 +1,6 @@
 import { ConflictException, Injectable } from "@nestjs/common";
 import { type MeResponse, suggestHandle, type UpdateMeRequest } from "@wanderer/shared";
+import { BillingService } from "../billing/billing.service.js";
 import { deleteCommentsOf } from "../comments/comments.service.js";
 import { Prisma, type User } from "../generated/prisma/client.js";
 import { FilesService } from "../files/files.service.js";
@@ -38,14 +39,16 @@ export class MeService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly files: FilesService,
+    private readonly billing: BillingService,
   ) {}
 
   /**
    * Deletes the account. The cascades remove the characters, chats, comments, proxies, sessions, and file rows.
    * The comments first leave the comment counts. Reports by the user and about their characters stay without
-   * the link. The file bytes go last.
+   * the link. The paid plan ends first, so nobody pays for a deleted account. The file bytes go last.
    */
   async remove(user: User): Promise<void> {
+    await this.billing.cancelPlans(user.id);
     const paths = await this.files.pathsOf(user.id);
     await this.prisma.$transaction(async (tx) => {
       await deleteCommentsOf(tx, user.id);

@@ -373,7 +373,7 @@ describe("chat page", () => {
       if (url.endsWith("/me")) {
         return Response.json(me);
       }
-      if (url.endsWith("/energy") || url.includes("/characters/")) {
+      if (url.endsWith("/energy") || url.endsWith("/billing/catalog") || url.includes("/characters/")) {
         return Response.json({ error: "not_found" }, { status: 404 });
       }
       const messages = saved ? [...detail.messages, message("m3", "assistant", "Half a reply", 3)] : detail.messages;
@@ -573,6 +573,8 @@ describe("chat page", () => {
     const energy: EnergyView = {
       balance: 12,
       dailyEnergy: 50,
+      planEnergy: 0,
+      packEnergy: 0,
       nextRefillAt: REFILL,
       model: "free",
       freeModelName: "Gemma",
@@ -627,6 +629,21 @@ describe("chat page", () => {
       expect(screen.getByText("A reply costs 2 energy. You have 1.5. Your energy refills at 8:00 AM.")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Use my own model" })).toBeInTheDocument();
       expect(screen.queryByText(/You sent many messages/)).not.toBeInTheDocument();
+    });
+
+    it("when the shop is open, the toast also opens the price page", async () => {
+      const fetchMock = stubEnergy();
+      const answer = fetchMock.getMockImplementation()!;
+      fetchMock.mockImplementation(async (url, init) =>
+        url.endsWith("/billing/catalog")
+          ? Response.json({ products: [{ id: "pack", kind: "pack", name: "Small pack", price: 499, currency: "USD", energy: 350 }] })
+          : answer(url, init),
+      );
+      streamMock.mockRejectedValue(new ApiError(429, "energy_low", lowBody(1.5, 2)));
+      withClient(<ChatView chatId="chat1" />);
+      await typeAndSend("How are you?");
+      expect(await screen.findByRole("button", { name: "Get energy" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Use my own model" })).toBeInTheDocument();
     });
 
     it("a 429 with no energy_low still shows the rate-limit message", async () => {

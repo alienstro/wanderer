@@ -31,6 +31,8 @@ const USER_FIELDS = {
   energy: true,
   energyRefilledAt: true,
   dailyEnergy: true,
+  planEnergy: true,
+  packEnergy: true,
   createdAt: true,
 } as const;
 
@@ -61,6 +63,8 @@ function toView(row: UserRow, settings: EnergySettings, now = new Date()): Admin
     balance: toEnergy(refillDue ? dailyEnergy : row.energy),
     dailyEnergy: toEnergy(dailyEnergy),
     ownDailyEnergy: row.dailyEnergy === null ? null : toEnergy(row.dailyEnergy),
+    planEnergy: toEnergy(row.planEnergy),
+    packEnergy: toEnergy(row.packEnergy),
   };
 }
 
@@ -104,12 +108,16 @@ export class UserEnergyAdminService {
     };
   }
 
-  /** Adds energy to the balance, takes it away, or sets it. The change lasts until the next refill. */
+  /**
+   * Adds energy to the daily or pack balance, takes it away, or sets it. A daily change lasts until the next refill.
+   * A pack change stays.
+   */
   async adjust(admin: User, id: string, body: unknown): Promise<AdminUserEnergy> {
     await this.find(id);
     const change = parse(userEnergyAdjustSchema, body);
     const { before, after } = await this.energy.adjust(id, change);
-    await this.audit(admin, id, { balance: toEnergy(before) }, { balance: toEnergy(after) });
+    const key = change.bucket === "pack" ? "packEnergy" : "balance";
+    await this.audit(admin, id, { [key]: toEnergy(before) }, { [key]: toEnergy(after) });
     return this.view(id);
   }
 

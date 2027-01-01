@@ -44,6 +44,8 @@ const REFILL = "2026-10-26T00:00:00.000Z";
 const ownEnergy: EnergyView = {
   balance: 40,
   dailyEnergy: 50,
+  planEnergy: 0,
+  packEnergy: 0,
   nextRefillAt: REFILL,
   model: "own",
   freeModelName: null,
@@ -182,6 +184,13 @@ describe("top bar", () => {
     const link = await screen.findByRole("link", { name: "Energy 12 / 50. Refills at 8:00 AM." });
     expect(link).toHaveAttribute("href", "/settings/models");
     expect(link).toHaveTextContent("12");
+  });
+
+  it("the energy adds the paid energy to the balance and names each paid balance", async () => {
+    stubApi({ ...me, activeProxy: null }, { ...freeEnergy, planEnergy: 3, packEnergy: 5 });
+    renderWithClient(<TopBar />);
+    const link = await screen.findByRole("link", { name: "Energy 12 / 50. Plan 3. Pack 5. Refills at 8:00 AM." });
+    expect(link).toHaveTextContent("20");
   });
 
   it('a user with an own model sees "Energy for scenes"', async () => {

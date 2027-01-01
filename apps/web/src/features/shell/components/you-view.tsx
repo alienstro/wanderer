@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useShopOpen } from "@/features/billing";
 import { EnergyMeter, useEnergy } from "@/features/energy";
 import { useRequireLogin } from "@/lib/use-require-login";
 import { useLogOut } from "./use-log-out";
@@ -10,11 +11,13 @@ export function YouView() {
   const me = useRequireLogin();
   const { data: energy } = useEnergy();
   const logOut = useLogOut();
+  const shopOpen = useShopOpen();
   if (!me) {
     return null;
   }
   const model = me.activeProxy?.name ?? (energy?.model === "free" ? energy.freeModelName : null) ?? "Add a model";
   const links = [
+    ...(shopOpen ? [{ href: "/pricing", label: "Get energy" }] : []),
     { href: "/my-characters", label: "My characters" },
     { href: "/settings/models", label: "Model", value: model },
     { href: "/settings", label: "Settings" },

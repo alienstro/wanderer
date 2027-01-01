@@ -57,6 +57,8 @@ describe("admin energy of users", () => {
       balance: 20,
       dailyEnergy: 20,
       ownDailyEnergy: null,
+      planEnergy: 0,
+      packEnergy: 0,
     });
 
     const found = await send("get", "?q=USER_2").expect(200);
@@ -90,6 +92,28 @@ describe("admin energy of users", () => {
         details: { userId: member.user.id, old: { balance: 20 }, new: { balance: 30 } },
       },
     ]);
+  });
+
+  it("an admin adds pack energy, and the audit event names the pack balance", async () => {
+    const res = await send("post", `/${member.user.id}/adjust`, { mode: "add", amount: 50, bucket: "pack" }).expect(200);
+
+    expect(res.body).toMatchObject({ balance: 20, planEnergy: 0, packEnergy: 50 });
+    expect(await prisma.appEvent.findMany({ where: { type: "admin_change" } })).toMatchObject([
+      { details: { userId: member.user.id, old: { packEnergy: 0 }, new: { packEnergy: 50 } } },
+    ]);
+  });
+
+  it("a pack change keeps the daily balance", async () => {
+    await send("post", `/${member.user.id}/adjust`, { mode: "add", amount: 10 }).expect(200);
+
+    await send("post", `/${member.user.id}/adjust`, { mode: "set", amount: 7, bucket: "pack" }).expect(200);
+
+    const row = await prisma.user.findUniqueOrThrow({ where: { id: member.user.id } });
+    expect([row.energy, row.packEnergy]).toEqual([3000, 700]);
+  });
+
+  it("refuses a plan change, because only a plan renewal sets the plan balance", async () => {
+    await send("post", `/${member.user.id}/adjust`, { mode: "add", amount: 5, bucket: "plan" }).expect(400);
   });
 
   it("a set gives an exact balance, and a take-away below 0 or a value with 3 decimal places is refused", async () => {

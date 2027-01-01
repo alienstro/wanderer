@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { ApiError, apiFetch, fileSrc } from "@/lib/api";
 import { streamChat } from "@/features/chats/chat-stream";
 import { useFirstMessage } from "@/features/chats/use-first-message";
+import { useShopOpen } from "@/features/billing";
 import { ENERGY_LOW_TITLE, energyLowText, useEnergy, useRefreshEnergy } from "@/features/energy";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { useRequireLogin } from "@/lib/use-require-login";
@@ -65,6 +66,7 @@ export function ChatView({ chatId }: { chatId: string }) {
     queryFn: () => apiFetch<ChatDetail>(`/chats/${chatId}`),
     enabled: me !== undefined,
   });
+  const shopOpen = useShopOpen();
   const [text, setText] = useState("");
   // The character panel shows at the start on a computer, and stays closed on a phone, where it covers the chat.
   const isPhone = useMediaQuery("(max-width: 760px)");
@@ -148,11 +150,13 @@ export function ChatView({ chatId }: { chatId: string }) {
   /** The action costs more than the balance. An own model makes a reply free, but a scene always costs energy. */
   function showEnergyLow(text: string, ownModelHelps = false) {
     if (mountedRef.current) {
+      const ownModel = ownModelHelps ? { label: "Use my own model", onClick: () => router.push("/settings/models") } : undefined;
       toast.error(ENERGY_LOW_TITLE, {
         id: errorToastId(),
         description: text,
         duration: Number.POSITIVE_INFINITY,
-        action: ownModelHelps ? { label: "Use my own model", onClick: () => router.push("/settings/models") } : undefined,
+        action: shopOpen ? { label: "Get energy", onClick: () => router.push("/pricing") } : ownModel,
+        cancel: shopOpen ? ownModel : undefined,
       });
     }
   }

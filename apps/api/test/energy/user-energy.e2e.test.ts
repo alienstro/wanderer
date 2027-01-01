@@ -52,11 +52,19 @@ describe("energy and free models for users", () => {
     expect(res.body).toEqual({
       balance: 20,
       dailyEnergy: 20,
+      planEnergy: 0,
+      packEnergy: 0,
       nextRefillAt: tomorrow.toISOString(),
       model: "free",
       freeModelName: "Gemma",
       prices: { reply: 0.34, choices: 0, memory: 1, scene: 0.3 },
     });
+  });
+
+  it("GET /energy gives the plan and pack energy", async () => {
+    await prisma.user.update({ where: { id: user.user.id }, data: { planEnergy: 30_000, packEnergy: 1250 } });
+
+    expect((await get("/energy").expect(200)).body).toMatchObject({ balance: 20, planEnergy: 300, packEnergy: 12.5 });
   });
 
   it("a user with an own model pays nothing for text, and the scene price stays", async () => {

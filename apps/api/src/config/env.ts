@@ -32,6 +32,19 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((value) => value?.trim() || undefined),
+  /**
+   * Dodo Payments sells the energy. Only the API reads the two keys. With no key, the shop is off. The keys of the
+   * test mode and the live mode are different. The default is the test mode, so a missing value never takes real money.
+   */
+  DODO_PAYMENTS_API_KEY: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined),
+  DODO_PAYMENTS_WEBHOOK_KEY: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined),
+  DODO_PAYMENTS_ENVIRONMENT: z.enum(["test_mode", "live_mode"]).default("test_mode"),
   /** The directory for the uploaded images. In Docker, it is a volume. */
   UPLOAD_DIR: z.string().min(1).default("./uploads"),
   PORT: z.coerce.number().int().positive().default(3001),

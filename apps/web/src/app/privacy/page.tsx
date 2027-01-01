@@ -27,6 +27,7 @@ const sections: LegalSection[] = [
           "Your handle and your settings, such as Reply choices on or off.",
           "Your characters, the avatar images that you upload, your chats, and your reports.",
           "Your proxies: the URL, the model, and your custom prompt. Your API keys stay encrypted (AES-256-GCM), and Wanderer shows only the last 4 characters.",
+          "Your purchases: the plan, the energy of each payment, and the IDs that Dodo Payments gives to you and your payments. Wanderer does not store your card.",
           "The version of these terms that you accepted, and the time.",
           "Your sessions: a hash of each login token, and the time of your last visit.",
         ]}
@@ -83,6 +84,7 @@ const sections: LegalSection[] = [
             "OpenRouter: when you use a free model, Wanderer sends the same data to OpenRouter, and OpenRouter sends it to the company of that model. The privacy policies of OpenRouter and of that company then apply.",
             "OpenRouter, for safety: when you publish a public character, Wanderer sends its text and its picture to OpenRouter, where a safety model checks them for sexual content.",
             "RunPod: when you make a scene image, Wanderer sends the text prompt of the scene to RunPod.",
+            "Dodo Payments: when you buy energy, Wanderer sends your name and your email address to Dodo Payments, which takes the payment and keeps the tax records. The privacy policy of Dodo Payments then applies.",
             "Google: Google handles your login.",
             "Cloudflare: all traffic to Wanderer goes through Cloudflare, and Cloudflare R2 keeps the daily backups.",
           ]}

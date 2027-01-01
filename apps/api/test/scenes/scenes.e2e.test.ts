@@ -141,6 +141,20 @@ describe("scene images", () => {
     expect(await prisma.energyEntry.findMany({ where: { reason: "scene" } })).toMatchObject([{ amount: -30, chatId }]);
   });
 
+  it("pack energy pays a scene when the daily balance is short, and the own model id stays", async () => {
+    await prisma.user.update({
+      where: { id: user.user.id },
+      data: { energy: 10, energyRefilledAt: new Date(), packEnergy: 100 },
+    });
+    fake.next({ pieces: ["A forest."] });
+
+    await generate().expect(201);
+
+    const after = await prisma.user.findUniqueOrThrow({ where: { id: user.user.id } });
+    expect([after.energy, after.packEnergy]).toEqual([10, 70]);
+    expect(fake.requests.at(-1)?.body.model).toBe("fake-model");
+  });
+
   it("a failed image gives the energy back", async () => {
     fake.next({ pieces: ["A forest."] });
     images.next(() => Promise.reject(new SceneImageError("scene_failed", "The RunPod job ended with FAILED")));
