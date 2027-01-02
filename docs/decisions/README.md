@@ -15,6 +15,7 @@ A decision stays true until a new ADR replaces it.
 | [0008](0008-dodo-payments-billing.md) | Dodo Payments sells energy, and the API reads its state at each webhook | Accepted |
 | [0009](0009-content-check-on-publish.md) | A safety model checks each character before it goes public | Accepted |
 | [0010](0010-only-the-admin-sets-the-models.md) | Only the admin sets the AI models | Accepted |
+| [0011](0011-safety-model-on-each-ai-call.md) | A safety model checks the text of each AI call | Accepted |
 
 ## Add an ADR
 

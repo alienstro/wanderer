@@ -9,9 +9,10 @@ import { sendAppEvent } from "../events/app-events.js";
 import type { Message, User } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { FreeModelsService } from "../free-models/free-models.service.js";
+import { SafetyService } from "../safety/safety.service.js";
 import { ChatLocks } from "./chat-locks.js";
 import { ChatsService, toMessageView } from "./chats.service.js";
-import { buildReplyPrompt, promptUser } from "./prompt.js";
+import { buildReplyPrompt, promptUser, REFUSAL_TEXT } from "./prompt.js";
 import { openSse, type SseWriter } from "./sse.js";
 
 export interface ReplyTiming {
@@ -58,6 +59,7 @@ export class ReplyService {
     private readonly freeModels: FreeModelsService,
     private readonly emitter: EventEmitter2,
     private readonly charge: AiChargeService,
+    private readonly safety: SafetyService,
     @Inject(AI_CLIENT_FACTORY) private readonly clients: AiClientFactory,
     @Inject(REPLY_TIMING) private readonly timing: ReplyTiming,
   ) {}
@@ -98,7 +100,7 @@ export class ReplyService {
         ...promptUser(chat, user),
         history: promptHistory,
       });
-      const result = await this.generate(this.charge.targetFor(target, free, spend), prompt, res, sse);
+      const result = await this.generate(this.charge.targetFor(target, free, spend), prompt, lastUserText(promptHistory), res, sse);
       // An empty result keeps the old reply. Only a reply with text replaces it.
       const reply = result.text.trim()
         ? replaced
@@ -147,10 +149,14 @@ export class ReplyService {
     return parsed.data.content;
   }
 
-  /** Calls the model with a stream and sends each piece. A Stop or a time limit aborts the call. */
+  /**
+   * Calls the model with a stream and sends each piece. A Stop or a time limit aborts the call. The safety model
+   * reads the user message during the call, so a safe message loses little time. Then it reads the full reply.
+   */
   private async generate(
     target: AiTarget,
     messages: ReturnType<typeof buildReplyPrompt>,
+    userText: string,
     res: Response,
     sse: SseWriter,
   ): Promise<Generated> {
@@ -172,7 +178,9 @@ export class ReplyService {
     const firstTimer = setTimeout(() => abort("time"), this.timing.firstPieceMs);
     const totalTimer = setTimeout(() => abort("time"), this.timing.totalMs);
     let text = "";
+    let refused = false;
     let error: AiErrorCode | null = null;
+    const sexualMessage = this.safety.isSexual(userText);
     try {
       const stream = await this.clients
         .create(target)
@@ -181,6 +189,11 @@ export class ReplyService {
         const piece = part.choices[0]?.delta?.content ?? "";
         if (piece) {
           clearTimeout(firstTimer);
+          // The browser gets no piece before the verdict on the user message.
+          if (await sexualMessage) {
+            refused = true;
+            break;
+          }
           text += piece;
           sse.send({ type: "delta", text: piece });
         }
@@ -198,6 +211,10 @@ export class ReplyService {
     // The SDK stream can end with no error after an abort, so the abort reason decides the result too.
     if (reason === "time") {
       error = "timeout";
+    }
+    // The saved reply replaces the pieces in the browser, and a stopped reply gets the same check.
+    if (refused || (text.trim() && (await this.safety.isSexual(text, userText)))) {
+      text = REFUSAL_TEXT;
     }
     return { text, error, clientGone: reason === "client" };
   }
@@ -232,6 +249,10 @@ function regenerateTarget(history: Message[]): Message | null {
     return null;
   }
   throw new ConflictException({ error: "nothing_to_regenerate" });
+}
+
+function lastUserText(history: Message[]): string {
+  return history.findLast((message) => message.role === "user")?.content ?? "";
 }
 
 function nextPosition(history: Message[]): number {

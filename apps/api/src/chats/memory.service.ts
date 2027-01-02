@@ -7,6 +7,7 @@ import { AiChargeService } from "../energy/ai-charge.service.js";
 import { sendAppEvent } from "../events/app-events.js";
 import type { Message, User } from "../generated/prisma/client.js";
 import { FreeModelsService } from "../free-models/free-models.service.js";
+import { SafetyService } from "../safety/safety.service.js";
 import { ChatsService } from "./chats.service.js";
 import { buildSummaryPrompt, promptUser, summaryInputTokens, windowStart } from "./prompt.js";
 
@@ -40,6 +41,7 @@ export class MemoryService {
     private readonly freeModels: FreeModelsService,
     private readonly emitter: EventEmitter2,
     private readonly charge: AiChargeService,
+    private readonly safety: SafetyService,
     @Inject(AI_CLIENT_FACTORY) private readonly clients: AiClientFactory,
   ) {}
 
@@ -87,9 +89,9 @@ export class MemoryService {
       await sendAppEvent(this.emitter, "summary_failed", { userId: user.id, characterId: chat.characterId, reason: code });
       throw new HttpException({ error: code }, 502);
     }
-    if (!text) {
+    if (!text || (await this.safety.isSexual(text))) {
       await this.charge.refund(spend);
-      await sendAppEvent(this.emitter, "summary_failed", { userId: user.id, characterId: chat.characterId, reason: "empty_summary" });
+      await sendAppEvent(this.emitter, "summary_failed", { userId: user.id, characterId: chat.characterId, reason: text ? "sexual_summary" : "empty_summary" });
       throw new HttpException({ error: "summary_failed" }, 502);
     }
     return { memory: text.slice(0, MEMORY_MAX), throughPosition: last.position };

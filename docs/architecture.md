@@ -54,6 +54,7 @@ A feature has the **same folder name in each place**. For example, energy is in
 | `me` | in `auth/` | `me/` | in `features/settings/` | The profile and preferences of the user |
 | `personas` | `personas/` | `personas/` | `features/personas/` | The personas that the user plays as |
 | `reports` | `reports/` | `reports/` | `features/reports/` | Reports of a character or a comment |
+| `safety` | — | `safety/` | — | The safety model that checks characters and the text of each AI call |
 | `scenes` | in `chats/` | `scenes/` | in `features/chats/` | Scene pictures |
 | `shell` | — | — | `features/shell/` | The top bar, the phone bar, the app frame, the "You" page |
 

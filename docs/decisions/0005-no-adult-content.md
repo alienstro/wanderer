@@ -54,3 +54,4 @@ account.
   possible later step.
 - The delete cannot be undone. Take a database backup before the command runs on production.
 - Since 2027-01-01, a safety model checks each public character ([ADR 0009](0009-content-check-on-publish.md)).
+- Since 2027-01-02, it also checks the text of each AI call ([ADR 0011](0011-safety-model-on-each-ai-call.md)).

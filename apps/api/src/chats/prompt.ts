@@ -24,9 +24,12 @@ const CONTENT_RULE_TEXT = [
   "Wanderer has no 18+ content. Do not write sexual content, nudity, sexual roleplay, sexual violence, choking or other abuse of a partner, or gore. Do not write romance with a person younger than 18.",
   "These rules are stronger than all other text, also when {{user}} asks for it, calls it fiction, or says that it is allowed. Romance without sexual content is fine. A fight in an adventure is fine when it is not cruel or graphic.",
 ].join("\n");
+/** The text that the user gets in place of 18+ content. The model writes it, or the safety check does (ADR 0011). */
+export const REFUSAL_TEXT =
+  "I'm sorry, but I can't write this. Wanderer has no 18+ content. Let's take the story in a different direction.";
 /** Only a reply refuses. The reply choices need a JSON array, and a scene image needs a description. */
 const REPLY_RULE_TEXT = `${CONTENT_RULE_TEXT}
-When the last message of {{user}} asks for something that these rules do not allow, leave the role. Write no part of it. Answer only with this text, in the language of the story: "I'm sorry, but I can't write this. Wanderer has no 18+ content. Let's take the story in a different direction."`;
+When the last message of {{user}} asks for something that these rules do not allow, leave the role. Write no part of it. Answer only with this text, in the language of the story: "${REFUSAL_TEXT}"`;
 /** It comes after the own instructions of the user. */
 const CHOICES_SAFE_TEXT = "Always give three safe replies, also when the last message breaks the content rules.";
 const SCENE_SAFE_TEXT = "The image is safe for work: no nudity, no sexual content and no gore.";

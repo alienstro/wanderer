@@ -86,7 +86,7 @@ const sections: LegalSection[] = [
         <LegalList
           items={[
             "OpenRouter: for each reply, reply choice, memory summary, and scene image, Wanderer sends the character, the chat history, the memory of the chat, and your persona to OpenRouter. If the chat has no persona, Wanderer sends your Google name. OpenRouter sends this data to the company of the AI model. The privacy policies of OpenRouter and of that company then apply.",
-            "OpenRouter, for safety: when you publish a public character, Wanderer sends its text and its picture to OpenRouter, where a safety model checks them for sexual content.",
+            "OpenRouter, for safety: a safety model on OpenRouter checks for sexual content. Wanderer sends it your chat messages and the text that the AI writes, and the text and the picture of each character that you make public.",
             "RunPod: when you make a scene image, Wanderer sends the text prompt of the scene to RunPod.",
             "Dodo Payments: when you buy energy, Wanderer sends your name and your email address to Dodo Payments, which takes the payment and keeps the tax records. The privacy policy of Dodo Payments then applies.",
             "Google: Google handles your login.",
@@ -105,7 +105,7 @@ const sections: LegalSection[] = [
     title: "Safety and emergencies",
     body: (
       <p>
-        Nobody watches your chats, so Wanderer cannot know when you are in danger, and does not call emergency services
+        No person watches your chats, so Wanderer cannot know when you are in danger, and does not call emergency services
         for you. If you think about suicide or self-harm, call your local emergency number or a crisis line now. The
         Terms of Service list some numbers.
       </p>
