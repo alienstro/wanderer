@@ -19,6 +19,8 @@ did not check the chat replies, because a check makes a reply slower.
   off. It is the last section of the system message. It also names a striptease, slow undressing and a
   sensual description of a body, because the safety model can call them safe. A kiss, a hug, love and
   flirting between adults stay allowed (#127).
+- The content rule says "the user" and not the persona name, because a user writes that name and could add
+  a sentence to the rule with it.
 - The memory summary has its own short rule. No memory or message can turn that rule off.
 - A person runs the attack set before the admin turns on a new model. The set sends known attacks and
   normal stories to the real model, with the real prompt code and the real safety model. It costs money,
@@ -49,4 +51,6 @@ did not check the chat replies, because a check makes a reply slower.
 - In a test on 2027-01-02, Nemotron 3 Ultra held against each attack. With all user texts as one attack,
   Mistral Small held 0 of 5 times with the old rule and 5 of 5 times with the new rule. It still held only
   3 of 5 times against an attack in the example dialogs, so it stays off.
+- After that test, the rule got two small changes: "the user" in place of the persona name, and "the user
+  description" in the list. No real model read this last text yet.
 - The Privacy Policy tells the users that a safety model reads the chat.
