@@ -21,8 +21,12 @@ account.
 ## Decision
 
 - Wanderer has no 18+ category. All characters, chats and scene images are safe for work.
-- The chat system prompt ends with a content rule: no sexual content, no nudity and no sexual
-  roleplay. The rule comes after the user instructions and the memory, because the user writes both.
+- Each text call has a content rule: no sexual content, no nudity, no sexual roleplay, no sexual
+  violence, no abuse of a partner, no gore, and no romance with a person younger than 18. The rule
+  comes after the character text and the memory, because a user writes both.
+- Since 2027-01-02, a reply refuses such a message with a fixed text and leaves the role. The reply
+  choices and the scene text do not refuse. They stay safe, because they need their own format.
+- Romance without sexual content, and a fight that is not cruel or graphic, stay allowed.
 - Each scene image asks for a safe image, and the Z-Image Turbo safety checker is always on.
 - The report reason `wrong_rating` becomes `sexual_content`. A comment can get this reason too.
 - The minimum user age stays 18.

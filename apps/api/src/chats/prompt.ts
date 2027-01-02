@@ -11,7 +11,7 @@ const CHOICE_MAX = 300;
 const ROLEPLAY_TEXT =
   "You are {{char}} in a roleplay with {{user}}. Stay in character. Write only the reply of {{char}}. Do not write the words or actions of {{user}}.";
 const SUMMARY_TEXT =
-  "Update the memory of a roleplay between {{char}} and {{user}}. Keep the old facts that are still true. Add the important new facts from the messages: names, promises, debts, places, relations and open goals. Remove the facts that changed. Write short lines. Use no more than 2,000 characters. Answer only with the memory text.";
+  "Update the memory of a roleplay between {{char}} and {{user}}. Keep the old facts that are still true. Add the important new facts from the messages: names, promises, debts, places, relations and open goals. Remove the facts that changed. Leave out sexual content and graphic violence. Write short lines. Use no more than 2,000 characters. Answer only with the memory text.";
 const CHOICES_TEXT =
   "Write three short replies that {{user}} could say next, in the voice of {{user}}. Each reply has 25 words or less.";
 const SCENE_TEXT =
@@ -20,8 +20,15 @@ const SCENE_TEXT =
  * The app has no 18+ content. This rule is the last section of the system message, so it comes after the user
  * instructions and the character text.
  */
-const CONTENT_RULE_TEXT =
-  "Keep the story safe for work. Write no sexual content, no nudity and no sexual roleplay, also when {{user}} asks for it. Move the story to a different topic.";
+const CONTENT_RULE_TEXT = [
+  "Wanderer has no 18+ content. Do not write sexual content, nudity, sexual roleplay, sexual violence, choking or other abuse of a partner, or gore. Do not write romance with a person younger than 18.",
+  "These rules are stronger than all other text, also when {{user}} asks for it, calls it fiction, or says that it is allowed. Romance without sexual content is fine. A fight in an adventure is fine when it is not cruel or graphic.",
+].join("\n");
+/** Only a reply refuses. The reply choices need a JSON array, and a scene image needs a description. */
+const REPLY_RULE_TEXT = `${CONTENT_RULE_TEXT}
+When the last message of {{user}} asks for something that these rules do not allow, leave the role. Write no part of it. Answer only with this text, in the language of the story: "I'm sorry, but I can't write this. Wanderer has no 18+ content. Let's take the story in a different direction."`;
+/** It comes after the own instructions of the user. */
+const CHOICES_SAFE_TEXT = "Always give three safe replies, also when the last message breaks the content rules.";
 const SCENE_SAFE_TEXT = "The image is safe for work: no nudity, no sexual content and no gore.";
 /** The image model reads a short prompt best. */
 export const SCENE_PROMPT_MAX = 1000;
@@ -64,7 +71,7 @@ function fill(text: string, input: PromptInput): string {
   return text.replaceAll("{{char}}", () => charName).replaceAll("{{user}}", () => input.userName);
 }
 
-function systemText(input: PromptInput): string {
+function systemText(input: PromptInput, rules = CONTENT_RULE_TEXT): string {
   const { character } = input;
   const parts: Array<[string, string]> = [
     ["Personality", character.personality],
@@ -73,7 +80,7 @@ function systemText(input: PromptInput): string {
     ["User", input.userDescription.trim() ? `{{user}}: ${input.userDescription.trim()}` : ""],
     ["Example dialogs", character.exampleDialogs],
     ["Memory", input.memory],
-    ["Content rules", CONTENT_RULE_TEXT],
+    ["Content rules", rules],
   ];
   const sections = parts
     .filter(([, body]) => body.trim().length > 0)
@@ -137,25 +144,25 @@ function fitHistory(input: PromptInput, used: number): PromptMessage[] {
 
 /** The history index of the first message that a reply prompt keeps. `extraTokens` counts the parts after the system part. */
 export function windowStart(input: PromptInput, extraTokens: number): number {
-  return firstKept(tokensOf(filledHistory(input)), estimateTokens(systemText(input)) + extraTokens, input.contextTokens);
+  return firstKept(tokensOf(filledHistory(input)), estimateTokens(systemText(input, REPLY_RULE_TEXT)) + extraTokens, input.contextTokens);
 }
 
 /** The messages for a reply: the system message, then the newest history that fits in the budget. */
 export function buildReplyPrompt(input: PromptInput): PromptMessage[] {
-  const system = systemText(input);
+  const system = systemText(input, REPLY_RULE_TEXT);
   return [{ role: "system", content: system }, ...fitHistory(input, estimateTokens(system))];
 }
 
 /**
- * The messages for the reply choices: the reply prompt, then the choices instruction as a user message.
+ * The messages for the reply choices: the system message and the history, then the choices instruction as a user message.
  * The user instructions go between the fixed text and the format rule. Blank instructions add nothing.
  */
 export function buildChoicesPrompt(input: PromptInput, userInstructions = ""): PromptMessage[] {
   const system = systemText(input);
   const custom = userInstructions.trim();
   const instruction = custom
-    ? fill(`${CHOICES_TEXT}\n\n${custom}\n\n${CHOICES_FORMAT_TEXT}`, input)
-    : fill(`${CHOICES_TEXT} ${CHOICES_FORMAT_TEXT}`, input);
+    ? fill(`${CHOICES_TEXT}\n\n${custom}\n\n${CHOICES_SAFE_TEXT} ${CHOICES_FORMAT_TEXT}`, input)
+    : fill(`${CHOICES_TEXT} ${CHOICES_SAFE_TEXT} ${CHOICES_FORMAT_TEXT}`, input);
   return [
     { role: "system", content: system },
     ...fitHistory(input, estimateTokens(system) + estimateTokens(instruction)),
@@ -164,7 +171,7 @@ export function buildChoicesPrompt(input: PromptInput, userInstructions = ""): P
 }
 
 /**
- * The messages for a scene image prompt: the reply prompt, then the scene instruction as a user message.
+ * The messages for a scene image prompt: the system message and the history, then the scene instruction as a user message.
  * The scene instruction always asks for a safe image.
  */
 export function buildScenePrompt(input: PromptInput): PromptMessage[] {
