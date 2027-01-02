@@ -8,6 +8,7 @@ import type { EnergySpend } from "../energy/energy.service.js";
 import { sendAppEvent } from "../events/app-events.js";
 import type { User } from "../generated/prisma/client.js";
 import { FreeModelsService, type LoadedTarget } from "../free-models/free-models.service.js";
+import { SafetyService } from "../safety/safety.service.js";
 import { ChatsService, type ReplyContext } from "./chats.service.js";
 import { buildChoicesPrompt, parseChoices, promptUser } from "./prompt.js";
 
@@ -25,6 +26,7 @@ export class ChoicesService {
     private readonly freeModels: FreeModelsService,
     private readonly emitter: EventEmitter2,
     private readonly charge: AiChargeService,
+    private readonly safety: SafetyService,
     @Inject(AI_CLIENT_FACTORY) private readonly clients: AiClientFactory,
   ) {}
 
@@ -82,7 +84,7 @@ export class ChoicesService {
         throw new HttpException({ error: code }, 502);
       }
       const choices = parseChoices(text);
-      if (choices) {
+      if (choices && !(await this.safety.isSexual(text))) {
         return { choices };
       }
     }
