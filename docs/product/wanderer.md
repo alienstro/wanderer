@@ -182,7 +182,9 @@ Fields, in the order of the page:
 - Wanderer has no 18+ category. Dodo Payments, the payment provider, does not allow adult content
   ([ADR 0005](../decisions/0005-no-adult-content.md)).
 - The chat system prompt ends with a content rule: no sexual content, no nudity and no sexual
-  roleplay. It comes after the user instructions and the memory.
+  roleplay. It comes after the character, the persona and the memory, and no text of a user can turn it
+  off. A kiss between adults is allowed
+  ([ADR 0011](../decisions/0011-safety-model-on-each-ai-call.md)).
 - Each scene image asks for a safe image, and the image model uses its safety checker.
 - The one-time command `delete-adult-characters` deleted the old 18+ characters.
 

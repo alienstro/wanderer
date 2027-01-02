@@ -21,6 +21,7 @@
     "lint": "eslint .",
     "depcruise": "depcruise src test --config .dependency-cruiser.cjs --output-type err",
     "seed:dev": "tsx prisma/seed-dev.ts",
+    "attack-set": "tsx test/safety/attack-set.ts",
     "test": "vitest run --maxWorkers=1"
   },
   "dependencies": {
