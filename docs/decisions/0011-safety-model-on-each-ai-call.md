@@ -14,9 +14,10 @@ did not check the chat replies, because a check makes a reply slower.
 
 - Two layers protect each text call, for each model: the content rule in the prompt, and a check by the
   safety model of ADR 0009. The same categories count: S3, S4 and S12.
-- **Chat reply:** the safety model reads the user message while the chat model starts. The browser gets no
-  text before the verdict. Then the safety model reads the full reply before the API saves it. A
-  sexual message or reply becomes the fixed refusal text.
+- **Chat reply:** the safety model reads the user message while the chat model writes. Then it reads the
+  full reply. The browser shows typing dots, and gets the text only after both checks. A sexual message or
+  reply becomes the fixed refusal text.
+- A Stop cancels the reply. The API saves no part of it, because the user saw none.
 - **Reply choices, memory summary and scene text:** the safety model reads the result. A sexual result
   counts as a failed call: the choices try one more time, and the user gets the energy back.
 - When the safety model is down or gives no clear answer, the chat continues with the content rule only.
@@ -27,12 +28,12 @@ did not check the chat replies, because a check makes a reply slower.
 
 - **Only the rule in the prompt:** a weak model can ignore it.
 - **Stop each chat when the safety model is down:** it is stricter, but one outage stops all chats.
-- **Hold the full reply until its check ends:** the user sees no live text. Now a sexual reply to a normal
-  message can show for a short time before the refusal replaces it.
+- **Live text, and a check at the end:** the user sees the text sooner, but a sexual reply can show for a
+  short time before the refusal replaces it.
 
 ## Result
 
-- Two checks for a reply cost about $0.0001. The check of the user message adds time only when it is slower
-  than the first text of the reply. The check of the reply adds about one second before the reply is done.
+- Two checks for a reply cost about $0.0001.
+- The user waits for the full reply, and about one second more for its check. A slow model feels slower.
 - In our test, the safety model missed a sexual message in Tagalog. The content rule is the control there.
 - The Privacy Policy tells the users that a safety model reads the chat.

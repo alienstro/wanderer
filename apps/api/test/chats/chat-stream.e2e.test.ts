@@ -49,17 +49,13 @@ describe("streamed replies", () => {
     await fake.close();
   });
 
-  it("a send gives start with the user message, the deltas in order, and done with the saved reply", async () => {
+  it("a send gives start with the user message, the full text in one delta, and done with the saved reply", async () => {
     fake.next({ pieces: ["Hel", "lo", " there"] });
     const res = await postStream(app, user, sendPath(), { content: "Hi Onnit" }).expect(200);
     expect(res.headers["content-type"]).toContain("text/event-stream");
     const events = parseEvents(res.body as string);
     expect(events[0]).toMatchObject({ type: "start", userMessage: { role: "user", content: "Hi Onnit", position: 1 } });
-    expect(events.filter((e) => e.type === "delta").map((e) => (e.type === "delta" ? e.text : ""))).toEqual([
-      "Hel",
-      "lo",
-      " there",
-    ]);
+    expect(events.filter((e) => e.type === "delta").map((e) => (e.type === "delta" ? e.text : ""))).toEqual(["Hello there"]);
     expect(events.at(-1)).toMatchObject({ type: "done", message: { role: "assistant", content: "Hello there", position: 2 } });
     expect((await messages()).map((m) => m.content)).toEqual(["*waves* Hi!", "Hi Onnit", "Hello there"]);
   });
@@ -117,11 +113,15 @@ describe("streamed replies", () => {
     expect(parseEvents(res.body as string).at(-1)).toMatchObject({ type: "done", message: { content: "abc" } });
   });
 
-  it("a client abort after two pieces saves those two pieces as the reply", async () => {
+  it("a client abort after two pieces saves no reply, because the user saw none, and a regenerate makes one", async () => {
     fake.next({ pieces: ["One ", "two ", "three"], delayMs: 150 });
-    await openStream(baseUrl, user, sendPath(), { content: "Hi" }, 2);
-    await waitFor(async () => (await messages()).length === 3);
-    expect((await messages()).at(-1)).toMatchObject({ role: "assistant", content: "One two " });
+    const events = await openStream(baseUrl, user, sendPath(), { content: "Hi" }, 200);
+    expect(events.map((event) => event.type)).toEqual(["start"]);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect((await messages()).map((message) => message.role)).toEqual(["assistant", "user"]);
+    fake.next({ pieces: ["Hello"] });
+    await postStream(app, user, `/chats/${chatId}/regenerate`).expect(200);
+    expect((await messages()).at(-1)).toMatchObject({ role: "assistant", content: "Hello" });
   });
 
   it("a second send while a stream runs gives 409 chat_busy, and a send after an error works", async () => {
@@ -147,7 +147,7 @@ describe("streamed replies", () => {
   it("a send at once after a client abort never gives a 500", async () => {
     for (let round = 0; round < 10; round++) {
       fake.next({ pieces: ["One ", "two ", "three"], delayMs: 40 }, { pieces: ["Next"] });
-      await openStream(baseUrl, user, sendPath(), { content: `Stop ${round}` }, 1);
+      await openStream(baseUrl, user, sendPath(), { content: `Stop ${round}` }, 20);
       const res = await postStream(app, user, sendPath(), { content: `Again ${round}` });
       expect([200, 409]).toContain(res.status);
       // Let the first stream end before the next round.

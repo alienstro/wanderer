@@ -7,7 +7,7 @@ import { REPLY_TIMING } from "../../src/chats/reply.service.js";
 import { PrismaService } from "../../src/prisma/prisma.service.js";
 import { createTestApp } from "../support/app.js";
 import { createCharacter } from "../support/characters.js";
-import { listen, openStream, postStream, startChat, waitFor } from "../support/chat-stream.js";
+import { listen, openStream, postStream, startChat } from "../support/chat-stream.js";
 import { testEnv, WEB_ORIGIN } from "../support/env.js";
 import {
   type FakeAiServer,
@@ -73,8 +73,8 @@ describe("app events", () => {
 
   it("a Stop of the user records no event", async () => {
     fake.next({ pieces: ["a", "b", "c", "d"], delayMs: 100 });
-    await openStream(baseUrl, user, `/chats/${chatId}/messages`, { content: "Hi" }, 1);
-    await waitFor(async () => (await prisma.message.count({ where: { chatId, role: "assistant" } })) === 2);
+    await openStream(baseUrl, user, `/chats/${chatId}/messages`, { content: "Hi" }, 150);
+    await new Promise((resolve) => setTimeout(resolve, 300));
     expect(await events()).toEqual([]);
   });
 

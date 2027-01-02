@@ -66,6 +66,7 @@ async function answer(behavior: FakeBehavior, body: FakeRequest["body"], res: Se
     return;
   }
   if (!body.stream) {
+    await sleep(behavior.firstDelayMs ?? 0);
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify(completion(behavior.pieces.join(""))));
     return;

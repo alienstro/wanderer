@@ -22,7 +22,7 @@ their own AI model through an OpenAI-compatible proxy. So Wanderer pays for no A
 ### Goals
 
 - A user logs in with Google, makes a character, and chats with it in a few minutes.
-- The chat feels like the prototype: replies stream word by word, and three reply choices help a
+- The chat feels like the prototype: typing dots while the AI writes, and three reply choices help a
   user who does not want to type.
 - Any OpenAI-compatible provider works through one form: OpenRouter, Gemini, DeepSeek, and others.
 - The owner can remove bad content and ban users without a database tool.
@@ -156,7 +156,8 @@ Fields, in the order of the page:
   On a phone the portrait stands behind the top of the chat, and the panel covers the chat.
 - A chat on a phone has no bar at the bottom. A link at the top goes back to the chats.
 - Text in `*asterisks*` shows in italics as an action.
-- The AI reply streams word by word. A Stop button ends the stream.
+- The chat shows typing dots, then the full AI reply after its safety check ([ADR 0011](../decisions/0011-safety-model-on-each-ai-call.md)).
+  A Stop button cancels the reply.
 - **Regenerate** replaces the last AI reply with a new one. *(My call: no list of old versions.)*
 - The user can edit or delete their own messages. An edit does not start a new AI reply.
 - **Reply choices:** after each AI reply, three short replies in the user's voice show above the
@@ -345,7 +346,7 @@ The API replaces `{{char}}` with the Chat name and `{{user}}` with the user's na
 ### 9.3 Streaming
 
 - The API calls the proxy with `stream: true` and sends each piece to the browser as an SSE event.
-- The API saves the reply when the stream ends. A Stop from the user saves the part that came.
+- The API saves the reply after its safety check. A Stop from the user saves no reply.
 - The API sends SSE comment lines every 15 seconds, so Cloudflare does not close a slow stream.
 - Time limits: 30 seconds to the first piece, 3 minutes for the full reply. No redirects.
 

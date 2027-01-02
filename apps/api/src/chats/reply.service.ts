@@ -150,8 +150,8 @@ export class ReplyService {
   }
 
   /**
-   * Calls the model with a stream and sends each piece. A Stop or a time limit aborts the call. The safety model
-   * reads the user message during the call, so a safe message loses little time. Then it reads the full reply.
+   * Calls the model with a stream, and sends the full text after the safety check (ADR 0011). The safety model reads
+   * the user message during the call, then the reply. A Stop or a time limit aborts the call.
    */
   private async generate(
     target: AiTarget,
@@ -168,6 +168,7 @@ export class ReplyService {
         controller.abort();
       }
     };
+    const stopped = () => reason === "client";
     // "close" on the response, not on the request: the request closes when its body is read.
     const onClose = () => {
       if (!res.writableFinished) {
@@ -178,7 +179,6 @@ export class ReplyService {
     const firstTimer = setTimeout(() => abort("time"), this.timing.firstPieceMs);
     const totalTimer = setTimeout(() => abort("time"), this.timing.totalMs);
     let text = "";
-    let refused = false;
     let error: AiErrorCode | null = null;
     const sexualMessage = this.safety.isSexual(userText);
     try {
@@ -189,13 +189,7 @@ export class ReplyService {
         const piece = part.choices[0]?.delta?.content ?? "";
         if (piece) {
           clearTimeout(firstTimer);
-          // The browser gets no piece before the verdict on the user message.
-          if (await sexualMessage) {
-            refused = true;
-            break;
-          }
           text += piece;
-          sse.send({ type: "delta", text: piece });
         }
       }
     } catch (caught) {
@@ -206,17 +200,22 @@ export class ReplyService {
     } finally {
       clearTimeout(firstTimer);
       clearTimeout(totalTimer);
-      res.off("close", onClose);
     }
     // The SDK stream can end with no error after an abort, so the abort reason decides the result too.
     if (reason === "time") {
       error = "timeout";
     }
-    // The saved reply replaces the pieces in the browser, and a stopped reply gets the same check.
-    if (refused || (text.trim() && (await this.safety.isSexual(text, userText)))) {
+    if (!stopped() && text.trim() && ((await sexualMessage) || (await this.safety.isSexual(text, userText)))) {
       text = REFUSAL_TEXT;
     }
-    return { text, error, clientGone: reason === "client" };
+    // A Stop can also come during the check. The user saw no piece, so there is nothing to keep.
+    if (stopped()) {
+      return { text: "", error, clientGone: true };
+    }
+    if (text.trim()) {
+      sse.send({ type: "delta", text });
+    }
+    return { text, error, clientGone: false };
   }
 
   private async replaceMessage(chatId: string, messageId: string, content: string) {

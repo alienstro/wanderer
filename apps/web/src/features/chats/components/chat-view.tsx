@@ -28,7 +28,7 @@ interface LiveReply {
   text: string;
   /** The text that the user sent and the API did not save yet. It shows at once as the user's message. */
   sending: string | null;
-  /** True after a Stop, while the page waits for the API to save the part that came. */
+  /** True after a Stop, while the page waits for the API to end the reply. */
   stopped?: boolean;
 }
 
@@ -221,7 +221,7 @@ export function ChatView({ chatId }: { chatId: string }) {
     } finally {
       abortRef.current = null;
       if (!ended && controller.signal.aborted) {
-        // Keep the part that came on the page until the chat loads again with the saved part.
+        // Give the API time to end the reply, before the chat loads again.
         setLive((current) => current && { ...current, stopped: true });
         await new Promise((resolve) => setTimeout(resolve, STOP_SETTLE_MS));
       }
