@@ -135,7 +135,6 @@ The check does not see raw SQL (`$executeRaw`).
 | `character_comments` | `comments` | |
 | `chats`, `messages` | `chats` | `persona_name` and `persona_description` are a copy of the default persona when the chat starts. |
 | `files` | `files` | |
-| `proxies`, `api_keys` | none | Old tables that the Prisma schema does not know. The next migration drops them. [ADR 0010](decisions/0010-only-the-admin-sets-the-models.md). |
 | `personas` | `personas` | The limit of 3 and the one default are checked in a transaction with a lock on the user row. |
 | `reports` | `reports` | |
 | `scene_images` | `scenes` | |
