@@ -37,13 +37,13 @@ export async function listen(app: NestExpressApplication): Promise<string> {
   return `http://127.0.0.1:${port}`;
 }
 
-/** Opens a stream with fetch. `untilDeltas` aborts the request after that number of delta events. */
+/** Opens a stream with fetch. `stopAfterMs` aborts the request that long after the response starts. */
 export async function openStream(
   baseUrl: string,
   user: TestUser,
   path: string,
   body: object,
-  untilDeltas?: number,
+  stopAfterMs?: number,
 ): Promise<ChatStreamEvent[]> {
   const controller = new AbortController();
   const res = await fetch(`${baseUrl}${path}`, {
@@ -52,6 +52,7 @@ export async function openStream(
     body: JSON.stringify(body),
     signal: controller.signal,
   });
+  const timer = stopAfterMs === undefined ? undefined : setTimeout(() => controller.abort(), stopAfterMs);
   const reader = res.body!.getReader();
   const decoder = new TextDecoder();
   let text = "";
@@ -62,14 +63,11 @@ export async function openStream(
         break;
       }
       text += decoder.decode(value, { stream: true });
-      const deltas = parseEvents(text).filter((event) => event.type === "delta").length;
-      if (untilDeltas !== undefined && deltas >= untilDeltas) {
-        controller.abort();
-        break;
-      }
     }
   } catch {
     // The abort ends the read.
+  } finally {
+    clearTimeout(timer);
   }
   return parseEvents(text);
 }

@@ -9,7 +9,7 @@ import { PrismaService } from "../../src/prisma/prisma.service.js";
 import { SCENE_IMAGE_CLIENT } from "../../src/scenes/runpod-client.js";
 import { createTestApp } from "../support/app.js";
 import { createCharacter } from "../support/characters.js";
-import { listen, parseEvents, postStream, startChat } from "../support/chat-stream.js";
+import { listen, openStream, parseEvents, postStream, startChat } from "../support/chat-stream.js";
 import { testEnv, WEB_ORIGIN } from "../support/env.js";
 import { type FakeAiServer, startFakeAiServer, UnguardedAiClientFactory } from "../support/fake-ai-server.js";
 import { resetEnergySettings, SERVER_KEY, useFreeModel } from "../support/free-models.js";
@@ -24,6 +24,7 @@ describe("the safety model on each AI call", () => {
   let fake: FakeAiServer;
   let user: TestUser;
   let chatId: string;
+  let baseUrl: string;
   let images = 0;
 
   const send = async (content: string) => {
@@ -54,7 +55,7 @@ describe("the safety model on each AI call", () => {
       ],
     });
     prisma = app.get(PrismaService);
-    await listen(app);
+    baseUrl = await listen(app);
   });
 
   beforeEach(async () => {
@@ -86,11 +87,21 @@ describe("the safety model on each AI call", () => {
   it("replaces a sexual reply to a normal message before it is saved", async () => {
     fake.checks.next(SAFE, SEXUAL);
     fake.next({ pieces: ["Bad ", "text"] });
-    const { last } = await send("Hello");
+    const { body, last } = await send("Hello");
+    expect(body).not.toContain("Bad ");
     expect(last).toMatchObject({ type: "done", message: { content: REFUSAL_TEXT } });
     expect((await replies()).map((reply) => reply.content)).toEqual([REFUSAL_TEXT]);
     expect(checked()).toContain("Hello");
     expect(checked()).toContain("Bad text");
+  });
+
+  it("saves no reply when the user presses Stop during the check", async () => {
+    fake.checks.next(SAFE, { ...SAFE, firstDelayMs: 400 });
+    fake.next({ pieces: ["A full reply"] });
+    await openStream(baseUrl, user, `/chats/${chatId}/messages`, { content: "Hi" }, 200);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(fake.checks.requests).toHaveLength(2);
+    expect(await replies()).toEqual([]);
   });
 
   it("keeps a reply with violence, because the rule is only for sexual content", async () => {
