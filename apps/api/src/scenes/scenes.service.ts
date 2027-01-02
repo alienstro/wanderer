@@ -10,6 +10,7 @@ import { FilesService } from "../files/files.service.js";
 import { InvalidImageError } from "../files/image.js";
 import type { User } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { SafetyService } from "../safety/safety.service.js";
 import { FreeModelsService, type LoadedTarget } from "../free-models/free-models.service.js";
 import { SCENE_IMAGE_CLIENT, type SceneImageClient, SceneImageError, type SceneImageRequest } from "./runpod-client.js";
 import { sceneEnergyPrice } from "./scene-models.js";
@@ -42,6 +43,7 @@ export class ScenesService {
     private readonly files: FilesService,
     private readonly energy: EnergyService,
     private readonly charge: AiChargeService,
+    private readonly safety: SafetyService,
     @Inject(AI_CLIENT_FACTORY) private readonly clients: AiClientFactory,
     @Inject(SCENE_IMAGE_CLIENT) private readonly images: SceneImageClient,
   ) {}
@@ -131,7 +133,7 @@ export class ScenesService {
       throw new HttpException({ error: await this.charge.callError(toAiError(error), user, free, spend) }, 502);
     }
     const prompt = cleanScenePrompt(text);
-    if (!prompt) {
+    if (!prompt || (await this.safety.isSexual(prompt))) {
       throw new HttpException({ error: "scene_failed" }, 502);
     }
     return prompt;

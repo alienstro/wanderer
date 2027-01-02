@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import type { AddressInfo } from "node:net";
 import { fetch as undiciFetch } from "undici";
 import { type AiClientFactory, type AiTarget, createOpenAiClient } from "../../src/ai/ai-client.js";
-import { CHECK_MODEL } from "../../src/characters/content-check.service.js";
+import { CHECK_MODEL } from "../../src/safety/safety.service.js";
 
 /** What the fake server does for one request. */
 export type FakeBehavior =
@@ -66,6 +66,7 @@ async function answer(behavior: FakeBehavior, body: FakeRequest["body"], res: Se
     return;
   }
   if (!body.stream) {
+    await sleep(behavior.firstDelayMs ?? 0);
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify(completion(behavior.pieces.join(""))));
     return;
@@ -125,13 +126,15 @@ export async function startFakeAiServer(): Promise<FakeAiServer> {
  * With `sendTo`, each call goes to that URL, so a call to OpenRouter reaches the http fake server.
  */
 export class UnguardedAiClientFactory implements AiClientFactory {
-  /** The targets of the calls, with the endpoint and the key that the API gave. */
+  /** The targets of the calls, with the endpoint and the key that the API gave. The safety checks are not in it. */
   readonly targets: AiTarget[] = [];
 
   constructor(private readonly sendTo?: string) {}
 
   create(target: AiTarget) {
-    this.targets.push(target);
+    if (target.model !== CHECK_MODEL) {
+      this.targets.push(target);
+    }
     const endpoint = this.sendTo ? `${this.sendTo}/chat/completions` : target.endpoint;
     return createOpenAiClient({ ...target, endpoint }, { fetch: undiciFetch });
   }

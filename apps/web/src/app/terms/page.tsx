@@ -80,7 +80,8 @@ const sections: LegalSection[] = [
         <p>
           Each character on Wanderer is an AI character, not a real person. An AI model writes each reply: a model that
           Wanderer calls through OpenRouter. Wanderer and the creators of characters do not write the
-          replies, and do not check them before you see them.
+          replies, and no person checks them before you see them. An automatic check looks only for sexual content, and it
+          can make mistakes.
         </p>
         <p>
           Everything that a character says is fiction. A reply can be wrong, offensive, upsetting, or strange. Do not
@@ -97,7 +98,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           Wanderer is not a crisis service, a therapy service, or a medical service. A character cannot help you in an
-          emergency, and nobody watches the chats.
+          emergency, and no person watches the chats.
         </p>
         <p>
           If you think about suicide or self-harm, or if you are in danger, stop the chat and get help now. Call your

@@ -3,6 +3,8 @@
 - Date: 2027-01-01
 - Status: Accepted
 
+**Note (2027-01-02):** The chat also gets a check now ([ADR 0011](0011-safety-model-on-each-ai-call.md)).
+
 ## Context
 
 Wanderer has no 18+ content ([ADR 0005](0005-no-adult-content.md)), and its payment provider does not
