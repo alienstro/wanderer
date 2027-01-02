@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import type OpenAI from "openai";
 import { AI_CLIENT_FACTORY, type AiClientFactory } from "../ai/ai-client.js";
+import { aiErrorLogFields } from "../ai/ai-errors.js";
 import { ENV, type Env } from "../config/env.js";
 import { OPENROUTER_CHAT_URL } from "../free-models/free-models.js";
 
@@ -43,7 +44,7 @@ export class SafetyService {
       }
       return text.startsWith("safe") ? "ok" : "unknown";
     } catch (error) {
-      this.logger.warn(`The safety check failed: ${String(error)}`);
+      this.logger.warn({ msg: "The safety check failed", ...aiErrorLogFields(error) });
       return "unknown";
     }
   }

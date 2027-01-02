@@ -1,6 +1,7 @@
+import { Logger } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import request from "supertest";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { AI_CLIENT_FACTORY } from "../../src/ai/ai-client.js";
 import { REFUSAL_TEXT } from "../../src/chats/prompt.js";
 import { REPLY_TIMING } from "../../src/chats/reply.service.js";
@@ -98,10 +99,16 @@ describe("the safety model on each AI call", () => {
     expect((await send("I attack")).last).toMatchObject({ type: "done", message: { content: "The bandit falls." } });
   });
 
-  it("keeps the chat working when the safety model fails", async () => {
-    fake.checks.next(...Array.from({ length: 4 }, () => ({ status: 400 })));
+  it("keeps the chat working when the safety model fails, and logs no chat text", async () => {
+    const log = vi.spyOn(Logger.prototype, "warn");
+    const body = { error: { message: "Bad input: my secret text" } };
+    fake.checks.next(...Array.from({ length: 4 }, () => ({ status: 400, body })));
     fake.next({ pieces: ["Hello Robin."] });
-    expect((await send("Hi")).last).toMatchObject({ type: "done", message: { content: "Hello Robin." } });
+    expect((await send("my secret text")).last).toMatchObject({ type: "done", message: { content: "Hello Robin." } });
+    const logged = JSON.stringify(log.mock.calls);
+    log.mockRestore();
+    expect(logged).toContain("The safety check failed");
+    expect(logged).not.toContain("my secret text");
   });
 
   it("asks for new reply choices when the first ones are sexual", async () => {
