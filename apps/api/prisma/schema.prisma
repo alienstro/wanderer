@@ -32,7 +32,6 @@ model User {
   replyChoicesOn     Boolean   @default(true) @map("reply_choices_on")
   /// The user instructions for the style and the content of the reply choices. Empty means none.
   replyChoicesPrompt String    @default("") @map("reply_choices_prompt")
-  activeProxyId      String?   @unique @map("active_proxy_id") @db.Uuid
   /// The energy balance in hundredths, so 0.5 energy is 50. It refills to the daily amount at 00:00 UTC.
   energy             Int       @default(0)
   /// The time of the last refill. Null before the first action that uses energy.
@@ -51,17 +50,14 @@ model User {
   termsAcceptances TermsAcceptance[]
   characters       Character[]
   files            File[]
-  proxies          Proxy[]            @relation("ProxyOwner")
-  apiKeys          ApiKey[]
-  activeProxy      Proxy?             @relation("ActiveProxy", fields: [activeProxyId], references: [id], onDelete: SetNull)
   chats            Chat[]
-  reports          Report[]           @relation("Reporter")
-  resolvedReports  Report[]           @relation("ResolvedBy")
+  reports          Report[]              @relation("Reporter")
+  resolvedReports  Report[]              @relation("ResolvedBy")
   characterLikes   CharacterLike[]
   comments         CharacterComment[]
   appEvents        AppEvent[]
   sceneImages      SceneImage[]
-  freeModel        FreeModel?         @relation(fields: [freeModelId], references: [id], onDelete: SetNull)
+  freeModel        FreeModel?            @relation(fields: [freeModelId], references: [id], onDelete: SetNull)
   energyEntries    EnergyEntry[]
   energySettings   EnergySettings[]
   personas         Persona[]
@@ -210,51 +206,6 @@ model File {
   @@map("files")
 }
 
-/// An OpenAI-compatible proxy of a user. The API key is stored only encrypted (AES-256-GCM).
-model Proxy {
-  id            String   @id @default(uuid()) @db.Uuid
-  userId        String   @map("user_id") @db.Uuid
-  name          String
-  baseUrl       String   @map("base_url")
-  appendPath    Boolean  @default(true) @map("append_path")
-  model         String
-  customPrompt  String   @default("") @map("custom_prompt")
-  contextTokens Int      @default(16000) @map("context_tokens")
-  apiKeyId      String   @map("api_key_id") @db.Uuid
-  createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @updatedAt @map("updated_at")
-
-  user     User   @relation("ProxyOwner", fields: [userId], references: [id], onDelete: Cascade)
-  activeOf User?  @relation("ActiveProxy")
-  /// A key that a proxy uses cannot be deleted. The user picks another key first. NO ACTION checks at the end of
-  /// the statement, so the cascade of a user delete can remove the proxies and the keys in any order.
-  apiKey   ApiKey @relation(fields: [apiKeyId], references: [id], onDelete: NoAction)
-
-  @@index([userId])
-  @@index([apiKeyId])
-  @@map("proxies")
-}
-
-/// A saved API key. Many proxies of one user can use it. The key is encrypted, and the AAD holds the key ID.
-model ApiKey {
-  id            String   @id @default(uuid()) @db.Uuid
-  userId        String   @map("user_id") @db.Uuid
-  name          String
-  keyCiphertext Bytes    @map("key_ciphertext")
-  keyIv         Bytes    @map("key_iv")
-  keyTag        Bytes    @map("key_tag")
-  keyVersion    Int      @map("key_version")
-  keyLast4      String   @map("key_last4")
-  createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @updatedAt @map("updated_at")
-
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  proxies Proxy[]
-
-  @@index([userId])
-  @@map("api_keys")
-}
-
 model Chat {
   id                    String   @id @default(uuid()) @db.Uuid
   userId                String   @map("user_id") @db.Uuid
@@ -296,8 +247,8 @@ model Persona {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId])
   @@unique([userId], map: "personas_one_default_key", where: raw("is_default"))
+  @@index([userId])
   @@map("personas")
 }
 

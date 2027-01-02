@@ -29,7 +29,7 @@ export class MeService {
   ) {}
 
   /**
-   * Deletes the account. The cascades remove the characters, chats, comments, proxies, sessions, and file rows.
+   * Deletes the account. The cascades remove the characters, chats, comments, sessions, and file rows.
    * The comments first leave the comment counts. Reports by the user and about their characters stay without
    * the link. The paid plan ends first, so nobody pays for a deleted account. The file bytes go last.
    */

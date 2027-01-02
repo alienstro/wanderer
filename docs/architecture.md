@@ -126,7 +126,7 @@ The check does not see raw SQL (`$executeRaw`).
 | Table | Owner | Notes |
 |---|---|---|
 | `users`: `email`, `google_sub`, `name`, `picture_url`, `role`, `banned_at` | `auth` | The sign-in columns. A ban goes through `auth`. |
-| `users`: `handle`, `show_adult`, `adult_confirmed_at`, `reply_choices_*`, `active_proxy_id`, `free_model_id` | `me` | The profile columns. `me` also deletes the account. |
+| `users`: `handle`, `show_adult`, `adult_confirmed_at`, `reply_choices_*`, `free_model_id` | `me` | The profile columns. `me` also deletes the account. |
 | `users`: `energy`, `energy_refilled_at`, `daily_energy`, `plan_energy`, `pack_energy` | `energy` | The spend transactions change the three balances. |
 | `sessions`, `terms_acceptances` | `auth` | |
 | `characters` (all columns but the two counts below), `character_openings`, `character_tags`, `character_likes`, `tags` | `characters` | |
@@ -135,7 +135,7 @@ The check does not see raw SQL (`$executeRaw`).
 | `character_comments` | `comments` | |
 | `chats`, `messages` | `chats` | `persona_name` and `persona_description` are a copy of the default persona when the chat starts. |
 | `files` | `files` | |
-| `proxies`, `api_keys` | none | Old tables. No code reads or writes them. [ADR 0010](decisions/0010-only-the-admin-sets-the-models.md). |
+| `proxies`, `api_keys` | none | Old tables that the Prisma schema does not know. The next migration drops them. [ADR 0010](decisions/0010-only-the-admin-sets-the-models.md). |
 | `personas` | `personas` | The limit of 3 and the one default are checked in a transaction with a lock on the user row. |
 | `reports` | `reports` | |
 | `scene_images` | `scenes` | |
