@@ -15,9 +15,6 @@ export const TABLE_OWNERS = {
   chat: ["chats"],
   message: ["chats"],
   file: ["files"],
-  // Old tables with no owner: ADR 0010.
-  proxy: [],
-  apiKey: [],
   persona: ["personas"],
   report: ["reports"],
   sceneImage: ["scenes"],

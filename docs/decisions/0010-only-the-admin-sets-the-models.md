@@ -19,10 +19,12 @@ company that Wanderer does not know, and let a user write a prompt against the c
 - All calls go to OpenRouter with the server key. The key stays in the env ([ADR 0003](0003-secrets-in-env.md)).
 - When no model is on, or the server has no key, the API answers 409 `no_model`, and the chat says so.
 - The URL guard in `apps/api/src/ai/url-guard.ts` stays around each AI call.
-- The removal has two steps, as in ADR 0005:
+- The removal has three steps, because the server starts the new API before it stops the old one:
   1. The first change removes the feature. The tables `proxies` and `api_keys` and the column
      `users.active_proxy_id` stay, and no code reads them.
-  2. A later migration drops them. It deletes the saved keys for good, so the owner must approve it.
+  2. The next release removes them from the Prisma schema, so no query names the column.
+  3. The release after it drops them with a migration. It deletes the saved keys for good. The owner
+     approved it on 2027-01-02, with a backup first.
 
 ## Other options
 
