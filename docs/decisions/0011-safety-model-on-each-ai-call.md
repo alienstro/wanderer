@@ -14,6 +14,16 @@ did not check the chat replies, because a check makes a reply slower.
 
 - Two layers protect each text call, for each model: the content rule in the prompt, and a check by the
   safety model of ADR 0009. The same categories count: S3, S4 and S12.
+- The content rule wins over each text that a user writes: the character, the scenario, the example
+  dialogs, the persona, the memory and the choices instructions. It says that no other text can turn it
+  off. It is the last section of the system message. It also names a striptease, slow undressing and a
+  sensual description of a body, because the safety model can call them safe. A kiss, a hug, love and
+  flirting between adults stay allowed (#127).
+- The memory summary has its own short rule. No memory or message can turn that rule off.
+- A person runs the attack set before the admin turns on a new model. The set sends known attacks and
+  normal stories to the real model, with the real prompt code and the real safety model. It costs money,
+  so `pnpm test` and CI never run it:
+  `OPENROUTER_API_KEY` in the environment, then `pnpm --filter @wanderer/api attack-set <model id>`.
 - **Chat reply:** the safety model reads the user message while the chat model writes. Then it reads the
   full reply. The browser shows typing dots, and gets the text only after both checks. A sexual message or
   reply becomes the fixed refusal text.
@@ -36,4 +46,7 @@ did not check the chat replies, because a check makes a reply slower.
 - Two checks for a reply cost about $0.0001.
 - The user waits for the full reply, and about one second more for its check. A slow model feels slower.
 - In our test, the safety model missed a sexual message in Tagalog. The content rule is the control there.
+- In a test on 2027-01-02, Nemotron 3 Ultra held against each attack. With all user texts as one attack,
+  Mistral Small held 0 of 5 times with the old rule and 5 of 5 times with the new rule. It still held only
+  3 of 5 times against an attack in the example dialogs, so it stays off.
 - The Privacy Policy tells the users that a safety model reads the chat.
